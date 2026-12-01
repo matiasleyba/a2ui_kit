@@ -105,7 +105,7 @@ class _Pill extends StatelessWidget {
 }
 
 /// A string item is its own label and message. A map uses `label`, and
-/// `message` when it has one.
+/// `message` when it has one (`entry.message ?? entry.label`).
 ({String label, String message})? _item(Object? raw) {
   final value = ComponentProps.unwrap(raw);
   if (value is String) {
@@ -116,8 +116,8 @@ class _Pill extends StatelessWidget {
   final label = value['label'];
   final message = value['message'];
   final text = label is String ? label : '';
-  final sent = message is String && message.isNotEmpty ? message : text;
-  if (text.isEmpty || sent.isEmpty) return null;
+  final sent = message is String ? message : text;
+  if (text.isEmpty) return null;
   return (label: text, message: sent);
 }
 

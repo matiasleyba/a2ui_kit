@@ -1012,6 +1012,21 @@ void main() {
       );
     });
 
+    testWidgets('shows the value on its first frame, with no fill-in', (
+      tester,
+    ) async {
+      await pumpComponents(tester, theme: _light, [
+        _root({'component': 'Progress', 'label': 'Used', 'value': 72}),
+      ]);
+      // A first frame at 0 (an animation from empty) would read 0 here.
+      expect(
+        tester
+            .widget<FractionallySizedBox>(find.byType(FractionallySizedBox))
+            .widthFactor,
+        .72,
+      );
+    });
+
     testWidgets('reads a bound value', (tester) async {
       await pumpComponents(
         tester,
@@ -1052,7 +1067,8 @@ void main() {
         _root({'component': 'Rating', 'value': 9}),
       ]);
       expect(find.text('5.0'), findsOneWidget);
-      expect(find.bySemanticsLabel('5.0 out of 5 stars'), findsOneWidget);
+      // `${v} out of 5 stars`: JavaScript writes 5, not 5.0.
+      expect(find.bySemanticsLabel('5 out of 5 stars'), findsOneWidget);
     });
   });
 
