@@ -1,10 +1,11 @@
 import 'package:a2ui_flutter/a2ui_flutter.dart';
 import 'package:a2ui_kit/src/components/playground/common.dart';
 import 'package:a2ui_kit/src/document/props.g.dart';
-import 'package:a2ui_kit/src/foundation/format/decimal.dart';
 import 'package:a2ui_kit/src/foundation/icons/lucide.dart';
 import 'package:a2ui_kit/src/foundation/node_watch.dart';
 import 'package:a2ui_kit/src/foundation/scope.dart';
+import 'package:a2ui_kit/src/functions/calc.dart'
+    show jsNumberString, jsToFixed;
 import 'package:flutter/widgets.dart';
 
 final LucideIconNode _star = lucideImport('Star', LucideRelease.playground);
@@ -15,8 +16,9 @@ final String _starPath = (_star.elements.single as LucidePath).d;
 
 /// The playground `Rating`: five stars for a value from 0 to 5.
 ///
-/// A fractional star is clipped. The number is one decimal, and a review
-/// count, when set, follows it.
+/// A fractional star is clipped. The number is one decimal (`toFixed(1)`),
+/// and a review count, when set, follows it. The stars read as
+/// `${v} out of 5 stars`, the value as JavaScript writes it.
 Widget buildRating(
   BuildContext context,
   KitNode node,
@@ -26,7 +28,6 @@ Widget buildRating(
   final view = RatingProps(props);
   final tokens = playgroundTokens(context);
   final value = _clamp(view.value);
-  final text = _fixed(value);
   final dark = A2uiKitScope.themeOf(context).brightness == Brightness.dark;
   final ink = dark ? const Color(0xffffffff) : const Color(0xff000000);
   final filled = tokens.toneColor(A2uiTone.warning);
@@ -50,7 +51,7 @@ Widget buildRating(
         spacing: 10,
         children: [
           Semantics(
-            label: '$text out of 5 stars',
+            label: '${jsNumberString(value)} out of 5 stars',
             image: true,
             child: ExcludeSemantics(
               child: Row(
@@ -68,17 +69,22 @@ Widget buildRating(
             ),
           ),
           Text(
-            text,
+            jsToFixed(value, 1),
             style: playgroundText(
-              14,
-              weight: FontWeight.w500,
+              13,
+              weight: FontWeight.w600,
               color: tokens.foreground,
+              tabular: true,
             ),
           ),
           if (count != null)
             Text(
               '${formatPlaygroundNumber(count)} reviews',
-              style: playgroundText(12, color: tokens.mutedForeground),
+              style: playgroundText(
+                11.5,
+                color: tokens.mutedForeground,
+                tabular: true,
+              ),
             ),
         ],
       ),
@@ -138,13 +144,6 @@ double _clamp(double? value) {
   final number = value ?? 0;
   if (!number.isFinite) return 0;
   return number.clamp(0, 5).toDouble();
-}
-
-/// One decimal, as JavaScript's `toFixed(1)`.
-String _fixed(num value) {
-  final negative = value.isNegative;
-  final (:whole, :fraction) = roundedDecimalDigits(value.abs(), 1);
-  return '${negative ? '-' : ''}$whole.$fraction';
 }
 
 // PORT STATUS: confidence=high todos=0 upstream=examples/showcases/a2ui-playground/src/a2ui/catalog/renderers/data.tsx

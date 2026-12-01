@@ -5,12 +5,13 @@ import 'package:a2ui_flutter/a2ui_flutter.dart';
 import 'package:a2ui_kit/src/components/standard/inputs/controls.dart';
 import 'package:a2ui_kit/src/document/props.g.dart';
 import 'package:a2ui_kit/src/foundation/css/css_length.dart';
-import 'package:a2ui_kit/src/foundation/format/decimal.dart';
 import 'package:a2ui_kit/src/foundation/interaction/actions.dart';
 import 'package:a2ui_kit/src/foundation/interaction/focus_visible.dart';
 import 'package:a2ui_kit/src/foundation/interaction/links.dart';
 import 'package:a2ui_kit/src/foundation/node_watch.dart';
 import 'package:a2ui_kit/src/foundation/scope.dart';
+import 'package:a2ui_kit/src/functions/calc.dart'
+    show jsNumberString, jsToFixed;
 import 'package:a2ui_kit/src/theme/a2ui_kit_theme.dart';
 import 'package:a2ui_kit/src/theme/tokens.dart';
 import 'package:flutter/services.dart';
@@ -86,7 +87,12 @@ Widget buildEntityCard(
   return LayoutBuilder(
     builder: (context, constraints) {
       final max = constraints.maxWidth;
-      final asked = A2uiLength.steps(view.width)?.resolve();
+      // `spacing(props.width) ?? "100%"`: a step of the theme's spacing, or
+      // CSS, a percent of the parent.
+      final asked = A2uiLength.steps(
+        view.width,
+        step: theme.spacingStep,
+      )?.resolve(percentBase: max.isFinite ? max : null);
       final width = asked == null
           ? (max.isFinite ? max : null)
           : (max.isFinite ? math.min(asked, max) : asked);
@@ -203,7 +209,6 @@ Widget _image(String url, String title, {bool square = false, double? aspect}) {
 Widget _rating(A2uiKitTheme theme, double rating, double? count) {
   final clamped = _clamp(rating, 0, 5);
   final filled = clamped.round();
-  final text = _fixed(clamped);
   final stars = theme.color(A2uiColorToken.rating);
   final empty = theme.color(A2uiColorToken.borderStrong);
   // A Wrap, not a Row: at 320px and text scale 2 the count (e.g. 12840)
@@ -214,7 +219,8 @@ Widget _rating(A2uiKitTheme theme, double rating, double? count) {
     crossAxisAlignment: WrapCrossAlignment.center,
     children: [
       Semantics(
-        label: '$text out of 5',
+        // `${clamped} out of 5`: JavaScript writes 4, not 4.0.
+        label: '${jsNumberString(clamped)} out of 5',
         child: ExcludeSemantics(
           child: Text.rich(
             TextSpan(
@@ -233,9 +239,12 @@ Widget _rating(A2uiKitTheme theme, double rating, double? count) {
           ),
         ),
       ),
-      Text(text, style: _text(theme, secondary: true)),
+      Text(jsToFixed(clamped, 1), style: _text(theme, secondary: true)),
       if (count != null)
-        Text('(${_plain(count)})', style: _text(theme, secondary: true)),
+        Text(
+          '(${jsNumberString(count)})',
+          style: _text(theme, secondary: true),
+        ),
     ],
   );
 }
@@ -395,8 +404,8 @@ class _Action {
 
 List<_Action> _actions(List<Object?> raw) {
   final actions = <_Action>[];
-  for (final item in raw) {
-    if (actions.length == 3) break;
+  // `actions.slice(0, 3)`: the first three entries, valid or not.
+  for (final item in raw.take(3)) {
     final value = ComponentProps.unwrap(item);
     if (value is! Map) continue;
     final label = value['label'];
@@ -414,15 +423,11 @@ List<_Action> _actions(List<Object?> raw) {
   return actions;
 }
 
-String _variant(String? variant, {required bool outlined}) {
-  if (variant == 'solid' ||
-      variant == 'soft' ||
-      variant == 'outline' ||
-      variant == 'ghost') {
-    return variant!;
-  }
-  return outlined ? 'outline' : 'ghost';
-}
+/// `item.variant ?? (item.href || onAction ? "outline" : "ghost")`: any
+/// variant the model wrote is kept, and one the styles don't know draws
+/// with no fill or border, as `ghost` does.
+String _variant(String? variant, {required bool outlined}) =>
+    variant ?? (outlined ? 'outline' : 'ghost');
 
 ({Color background, Color foreground, Color border}) _buttonColors(
   A2uiKitTheme theme,
@@ -450,8 +455,13 @@ String _variant(String? variant, {required bool outlined}) {
   };
 }
 
+/// The CSS `aspect-ratio` of [text]: `16 / 9`, or one number (`1.5`).
 double _aspect(String text) {
   final parts = text.split('/');
+  if (parts.length == 1) {
+    final ratio = double.tryParse(parts.single.trim());
+    return ratio != null && ratio.isFinite && ratio > 0 ? ratio : 4 / 3;
+  }
   if (parts.length != 2) return 4 / 3;
   final width = double.tryParse(parts[0].trim());
   final height = double.tryParse(parts[1].trim());
@@ -464,19 +474,6 @@ double _aspect(String text) {
 double _clamp(double value, double min, double max) {
   if (!value.isFinite) return min;
   return value.clamp(min, max);
-}
-
-String _fixed(num value) {
-  final negative = value.isNegative;
-  final (:whole, :fraction) = roundedDecimalDigits(value.abs(), 1);
-  return '${negative ? '-' : ''}$whole.$fraction';
-}
-
-String _plain(num value) {
-  if (value == value.roundToDouble() && value.abs() < 1e21) {
-    return '${value.toInt()}';
-  }
-  return '$value';
 }
 
 enum _Size { xs, sm, md }
