@@ -74,102 +74,107 @@ Widget buildLocationCard(
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 8,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 2,
-                        children: [
-                          Text(
-                            name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: playgroundText(
-                              15,
-                              weight: FontWeight.w600,
-                              trackingEm: -.025,
-                              color: tokens.foreground,
+                LayoutBuilder(
+                  builder: (context, rowConstraints) {
+                    final hasCategory = category != null && category.isNotEmpty;
+                    // Cap the trailing chip so the title keeps the free space
+                    // and the pill stays on the right at large text scales.
+                    final chipMax = hasCategory
+                        ? (rowConstraints.maxWidth - 12).clamp(
+                            0.0,
+                            rowConstraints.maxWidth * 0.45,
+                          )
+                        : 0.0;
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: 2,
+                            children: [
+                              Text(
+                                name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: playgroundText(
+                                  15,
+                                  weight: FontWeight.w600,
+                                  trackingEm: -.025,
+                                  color: tokens.foreground,
+                                ),
+                              ),
+                              if (address != null && address.isNotEmpty)
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 3),
+                                      child: LucideGlyph(
+                                        lucideImport(
+                                          'MapPin',
+                                          LucideRelease.playground,
+                                        ),
+                                        size: 12,
+                                        color: tokens.mutedForeground,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Expanded(
+                                      child: Text(
+                                        address,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: playgroundText(
+                                          12.5,
+                                          weight: FontWeight.w400,
+                                          color: tokens.mutedForeground,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                            ],
+                          ),
+                        ),
+                        if (hasCategory) ...[
+                          const SizedBox(width: 12),
+                          // Official Badge secondary: h-5, rounded-4xl,
+                          // px-2 py-0.5, text-xs font-medium + 11px.
+                          // minHeight (not fixed) so large text scales fit.
+                          Container(
+                            constraints: BoxConstraints(
+                              minHeight: 20 * textScale,
+                              maxWidth: chipMax,
+                            ),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 8 * textScale,
+                            ),
+                            decoration: BoxDecoration(
+                              color: tokens.foreground.withValues(alpha: .05),
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(color: tokens.line),
+                            ),
+                            child: Align(
+                              widthFactor: 1,
+                              heightFactor: 1,
+                              child: Text(
+                                category!,
+                                maxLines: 1,
+                                softWrap: false,
+                                overflow: TextOverflow.ellipsis,
+                                style: playgroundText(
+                                  11,
+                                  weight: FontWeight.w500,
+                                  color: tokens.mutedForeground,
+                                ),
+                              ),
                             ),
                           ),
-                          if (address != null && address.isNotEmpty)
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 3),
-                                  child: LucideGlyph(
-                                    lucideImport(
-                                      'MapPin',
-                                      LucideRelease.playground,
-                                    ),
-                                    size: 12,
-                                    color: tokens.mutedForeground,
-                                  ),
-                                ),
-                                const SizedBox(width: 4),
-                                Expanded(
-                                  child: Text(
-                                    address,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: playgroundText(
-                                      12.5,
-                                      weight: FontWeight.w400,
-                                      color: tokens.mutedForeground,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
                         ],
-                      ),
-                    ),
-                    if (category != null && category.isNotEmpty) ...[
-                      const SizedBox(width: 12),
-                      // Official Badge secondary: h-5, rounded-4xl (pill),
-                      // px-2 py-0.5, text-xs font-medium + 11px override.
-                      // minHeight (not fixed height) so large text scales fit.
-                      Flexible(
-                        child: LayoutBuilder(
-                          builder: (context, constraints) {
-                            return Container(
-                              constraints: BoxConstraints(
-                                minHeight: 20 * textScale,
-                                maxWidth: constraints.maxWidth,
-                              ),
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 8 * textScale,
-                              ),
-                              decoration: BoxDecoration(
-                                color: tokens.foreground.withValues(alpha: .05),
-                                borderRadius: BorderRadius.circular(999),
-                                border: Border.all(color: tokens.line),
-                              ),
-                              // width/heightFactor keep the pill tight; Align
-                              // centers the label when minHeight grows.
-                              child: Align(
-                                widthFactor: 1,
-                                heightFactor: 1,
-                                child: Text(
-                                  category,
-                                  maxLines: 1,
-                                  softWrap: false,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: playgroundText(
-                                    11,
-                                    weight: FontWeight.w500,
-                                    color: tokens.mutedForeground,
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ],
-                  ],
+                      ],
+                    );
+                  },
                 ),
                 if (rating != null || (hours != null && hours.isNotEmpty))
                   Wrap(
