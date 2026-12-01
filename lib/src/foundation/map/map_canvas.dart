@@ -745,10 +745,7 @@ class _NumberedPin extends StatelessWidget {
     // active: 0 0 0 4px rgba(167,139,250,0.28), 0 8px 18px -4px rgba(0,0,0,0.8)
     final shadows = <BoxShadow>[
       if (active)
-        BoxShadow(
-          color: violetActive.withValues(alpha: .28),
-          spreadRadius: 4,
-        ),
+        BoxShadow(color: violetActive.withValues(alpha: .28), spreadRadius: 4),
       BoxShadow(
         color: const Color(0xff000000).withValues(alpha: active ? .8 : .7),
         blurRadius: active ? 18 : 14,

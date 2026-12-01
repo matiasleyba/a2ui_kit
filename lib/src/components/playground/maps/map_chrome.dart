@@ -103,12 +103,7 @@ class MapNumberDot extends StatelessWidget {
         color: active ? violet : tokens.foreground.withValues(alpha: .07),
         borderRadius: BorderRadius.circular(999),
         boxShadow: active
-            ? [
-                BoxShadow(
-                  color: violet.withValues(alpha: .22),
-                  spreadRadius: 3,
-                ),
-              ]
+            ? [BoxShadow(color: violet.withValues(alpha: .22), spreadRadius: 3)]
             : null,
       ),
       child: Text(
@@ -126,10 +121,7 @@ class MapNumberDot extends StatelessWidget {
   }
 }
 
-final LucideIconNode _mapStar = lucideImport(
-  'Star',
-  LucideRelease.playground,
-);
+final LucideIconNode _mapStar = lucideImport('Star', LucideRelease.playground);
 
 /// Path used by [MapRating]; lucide strokes it, official fill paints it.
 final String _mapStarPath = (_mapStar.elements.single as LucidePath).d;
