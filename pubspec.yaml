@@ -1,9 +1,9 @@
 name: a2ui_kit
 description: >-
-  Generative UI for Flutter: 60 ready-made A2UI components (charts, tables,
+  Generative UI for Flutter: 65 ready-made A2UI components (charts, tables,
   LaTeX maths, Markdown, forms, SVG) on a2ui_flutter, matching CopilotKit's
   A2UI Playground catalog.
-version: 0.1.0
+version: 0.2.0
 repository: https://github.com/vritravaibhav/a2ui_kit
 issue_tracker: https://github.com/vritravaibhav/a2ui_kit/issues
 topics:

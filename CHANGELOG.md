@@ -1,4 +1,4 @@
-## Unreleased
+## 0.2.0
 
 - TagList, Quote, PulseIndicator, Carousel and CarouselItem draw. 65 of the
   catalog's 121 components render; the other 56 validate and draw nothing
