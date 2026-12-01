@@ -132,30 +132,40 @@ Widget buildLocationCard(
                       // px-2 py-0.5, text-xs font-medium + 11px override.
                       // minHeight (not fixed height) so large text scales fit.
                       Flexible(
-                        child: Container(
-                          constraints: BoxConstraints(
-                            minHeight: 20 * textScale,
-                          ),
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 8 * textScale,
-                            vertical: 2 * textScale,
-                          ),
-                          decoration: BoxDecoration(
-                            color: tokens.foreground.withValues(alpha: .05),
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(color: tokens.line),
-                          ),
-                          child: Text(
-                            category,
-                            maxLines: 1,
-                            softWrap: false,
-                            overflow: TextOverflow.ellipsis,
-                            style: playgroundText(
-                              11,
-                              weight: FontWeight.w500,
-                              color: tokens.mutedForeground,
-                            ),
-                          ),
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            return Container(
+                              constraints: BoxConstraints(
+                                minHeight: 20 * textScale,
+                                maxWidth: constraints.maxWidth,
+                              ),
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 8 * textScale,
+                              ),
+                              decoration: BoxDecoration(
+                                color: tokens.foreground.withValues(alpha: .05),
+                                borderRadius: BorderRadius.circular(999),
+                                border: Border.all(color: tokens.line),
+                              ),
+                              // width/heightFactor keep the pill tight; Align
+                              // centers the label when minHeight grows.
+                              child: Align(
+                                widthFactor: 1,
+                                heightFactor: 1,
+                                child: Text(
+                                  category,
+                                  maxLines: 1,
+                                  softWrap: false,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: playgroundText(
+                                    11,
+                                    weight: FontWeight.w500,
+                                    color: tokens.mutedForeground,
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
                         ),
                       ),
                     ],
