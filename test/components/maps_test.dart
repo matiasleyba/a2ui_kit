@@ -1,0 +1,163 @@
+// Widget tests of MapView, RouteMap, LocationCard and PlaceList.
+
+import 'package:a2ui_kit/a2ui_kit.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../helpers/harness.dart';
+
+CatalogImplementation _catalog({A2uiOpenUrl? onOpenUrl}) => a2uiKitCatalog(
+  options: A2uiKitOptions(
+    mapTiles: A2uiMapTiles.offlineTiles,
+    onOpenUrl: onOpenUrl,
+  ),
+);
+
+void main() {
+  group('MapView', () {
+    testWidgets('draws the title, place count and marker chips', (
+      tester,
+    ) async {
+      await pumpComponents(tester, catalog: _catalog(), width: 420, [
+        {
+          'id': 'root',
+          'component': 'MapView',
+          'title': 'Weekend in Lisbon',
+          'height': 240,
+          'markers': [
+            {'name': 'Belém Tower', 'lat': 38.6916, 'lon': -9.216},
+            {'name': 'LX Factory', 'lat': 38.7036, 'lon': -9.1786},
+          ],
+        },
+      ]);
+      expect(find.text('Weekend in Lisbon'), findsOneWidget);
+      expect(find.text('2 places'), findsOneWidget);
+      expect(find.text('Belém Tower'), findsOneWidget);
+      expect(find.text('LX Factory'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('RouteMap', () {
+    testWidgets('draws from → to, distance and duration', (tester) async {
+      await pumpComponents(tester, catalog: _catalog(), width: 420, [
+        {
+          'id': 'root',
+          'component': 'RouteMap',
+          'title': 'Cycling route',
+          'from': 'Golden Gate Park',
+          'to': 'Ferry Building',
+          'distance': '8.4 km',
+          'duration': '32 min',
+          'height': 240,
+          'coordinates': [
+            [-122.4862, 37.7694],
+            [-122.4192, 37.7752],
+            [-122.3936, 37.7955],
+          ],
+        },
+      ]);
+      expect(find.text('Cycling route'), findsOneWidget);
+      expect(find.textContaining('Golden Gate Park'), findsOneWidget);
+      expect(find.textContaining('Ferry Building'), findsOneWidget);
+      expect(find.text('8.4 km'), findsOneWidget);
+      expect(find.text('32 min'), findsOneWidget);
+      expect(find.text('Start'), findsOneWidget);
+      expect(find.text('Destination'), findsOneWidget);
+      expect(find.text('3 waypoints'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('shows a skeleton when the route is too short', (tester) async {
+      await pumpComponents(tester, catalog: _catalog(), [
+        {
+          'id': 'root',
+          'component': 'RouteMap',
+          'from': 'A',
+          'to': 'B',
+          'coordinates': [
+            [-122.4, 37.7],
+          ],
+        },
+      ]);
+      expect(find.text('Plotting route'), findsOneWidget);
+    });
+  });
+
+  group('LocationCard', () {
+    testWidgets('draws the place and opens Directions / Open map', (
+      tester,
+    ) async {
+      final opened = <Uri>[];
+      await pumpComponents(tester, catalog: _catalog(onOpenUrl: opened.add), [
+        {
+          'id': 'root',
+          'component': 'LocationCard',
+          'name': 'Blue Bottle Coffee',
+          'address': '66 Mint St, San Francisco, CA 94103',
+          'lat': 37.7825,
+          'lon': -122.4073,
+          'category': 'Coffee shop',
+          'rating': 4.6,
+          'hours': 'Open until 6 PM',
+        },
+      ]);
+      expect(find.text('Blue Bottle Coffee'), findsOneWidget);
+      expect(find.text('66 Mint St, San Francisco, CA 94103'), findsOneWidget);
+      expect(find.text('Coffee shop'), findsOneWidget);
+      expect(find.text('4.6'), findsOneWidget);
+      expect(find.text('Open until 6 PM'), findsOneWidget);
+
+      await tester.tap(find.text('Directions'));
+      await tester.pump();
+      await tester.tap(find.text('Open map'));
+      await tester.pump();
+
+      expect(opened, hasLength(2));
+      expect(opened[0].host, 'www.google.com');
+      expect(opened[1].host, 'www.openstreetmap.org');
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('PlaceList', () {
+    testWidgets('draws the list and highlights a tapped row', (tester) async {
+      await pumpComponents(tester, catalog: _catalog(), width: 600, [
+        {
+          'id': 'root',
+          'component': 'PlaceList',
+          'title': 'Ramen near Shibuya',
+          'source': 'Sample data',
+          'height': 280,
+          'places': [
+            {
+              'name': 'Ichiran Shibuya',
+              'lat': 35.6614,
+              'lon': 139.7005,
+              'address': '1-22-7 Jinnan, Shibuya',
+              'rating': 4.5,
+              'distanceKm': 0.4,
+            },
+            {
+              'name': 'Afuri Ebisu',
+              'lat': 35.6467,
+              'lon': 139.7087,
+              'address': '1-1-7 Ebisu, Shibuya',
+              'rating': 4.4,
+              'distanceKm': 1.6,
+            },
+          ],
+        },
+      ]);
+      expect(find.text('Ramen near Shibuya'), findsOneWidget);
+      expect(find.text('2 results'), findsOneWidget);
+      expect(find.text('Source: Sample data'), findsOneWidget);
+      expect(find.text('Ichiran Shibuya'), findsOneWidget);
+      expect(find.text('Afuri Ebisu'), findsOneWidget);
+      expect(find.text('400 m'), findsOneWidget);
+
+      await tester.tap(find.text('Afuri Ebisu'));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    });
+  });
+}

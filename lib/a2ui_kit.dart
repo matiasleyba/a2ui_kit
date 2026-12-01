@@ -66,6 +66,8 @@ export 'src/foundation/interaction/form_scope.dart'
         FormFieldValidity,
         FormSubmitButton,
         FormValidationMessages;
+export 'src/foundation/map/blank_tile_provider.dart' show BlankTileProvider;
+export 'src/foundation/map/map_tiles.dart' show A2uiMapBasemap, A2uiMapTiles;
 export 'src/ids/id_normalizer.dart';
 export 'src/macros/macro.dart'
     show

@@ -75,7 +75,8 @@ void main() {
         'Section', 'Heading', 'Stat', 'StatGroup', 'KeyValueList', 'Alert',
         'Callout', 'Agenda', 'Timeline', 'ComparisonTable', 'Progress',
         'Rating', 'FollowUp', 'EntityCard', 'TagList', 'Quote',
-        'PulseIndicator', 'Carousel', 'CarouselItem',
+        'PulseIndicator', 'Carousel', 'CarouselItem', 'MapView', 'RouteMap',
+        'LocationCard', 'PlaceList',
         // Phase 2a.
         'Chart', 'LineChart', 'AreaChart', 'BarChart', 'PieChart', //
         'ScatterChart', 'Sparkline',

@@ -25,3 +25,14 @@ flutter:
   # CopilotKit's recorded playground runs (MIT; see the package's NOTICE.md).
   assets:
     - assets/replays/
+  # Official a2ui.open.bot page font (Geist). Weights used by playground UI.
+  fonts:
+    - family: Geist
+      fonts:
+        - asset: assets/fonts/Geist-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Geist-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Geist-SemiBold.ttf
+          weight: 600
+

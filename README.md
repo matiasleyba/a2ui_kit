@@ -19,8 +19,8 @@ unchanged.
 
 ## Why a2ui_kit
 
-- **65 components today**, more in every release: layout, text, maths,
-  tables, charts, forms, lists, schedules, ratings and media.
+- **69 components today**, more in every release: layout, text, maths,
+  tables, charts, forms, lists, schedules, ratings, maps and media.
 - **The same JSON as the web.** Component names, props and JSON Schemas are
   CopilotKit's, and an agent's messages are checked as CopilotKit checks
   them, with the same error messages back to the agent.
@@ -42,11 +42,17 @@ unchanged.
 | Forms | Form, TextField, Select, CheckBox, RadioGroup, Button |
 | Cards and prompts | EntityCard, FollowUp |
 | Media and notices | Image, Icon, Svg, Alert, Callout, PulseIndicator |
+| Maps | MapView, RouteMap, LocationCard, PlaceList |
 
-All 16 functions run, `calc` and `series` included. The catalog's other 56
-components (practice cards, maps, more charts, business cards and more) are
-in the catalog already, so payloads that use them validate, but they draw
+All 16 functions run, `calc` and `series` included. The catalog's other 52
+components (practice cards, more charts, business cards and more) are in
+the catalog already, so payloads that use them validate, but they draw
 nothing yet: they arrive release by release.
+
+Maps use `flutter_map` with the playground's MapLibre styles: CARTO Voyager /
+Dark Matter for streets and dark, [OpenFreeMap](https://openfreemap.org/)
+Liberty when `basemap` is `liberty`. Pass `A2uiKitOptions(mapTiles: …)` to
+override, or `A2uiMapTiles.offlineTiles` in tests.
 
 `Blueprint` is outside that catalog. The playground's agent emits it while a
 component's props are still streaming (`of`, `h`, `state`, `hideName`).
