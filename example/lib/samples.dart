@@ -5,7 +5,7 @@
 
 import 'dart:collection';
 
-import 'package:a2ui_kit/a2ui_kit.dart';
+import 'package:a2ui_kit/macros.dart' show expandMacroSample;
 
 /// One gallery entry: the surface and, when props bind into it, the data.
 class GallerySample {

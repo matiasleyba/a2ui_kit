@@ -501,7 +501,8 @@ client, following the A2UI Python SDK's `MacroExpander`:
 | WeatherReport | location, unit? (C or F) | Card, Row, Column, Title, Caption, Text, Icon, Chart, List | **fetches** a forecast on the server (Open-Meteo) |
 
 **This package expands FlightCard and WeatherReport** via `a2uiKitMacros`
-(`lib/src/macros/`). `catalog.json` (the render contract) still does not
+(`lib/src/macros/`), in a library of its own (`package:a2ui_kit/macros.dart`)
+that the main import does not export, so rendering never pulls it in. `catalog.json` (the render contract) still does not
 list them: a Flutter app talking to a CopilotKit-style agent that already
 expanded gets plain components, and a stray macro on the wire fails like
 any unknown component. ProductCard still expands only on the server.
@@ -511,8 +512,9 @@ any unknown component. ProductCard still expands only on the server.
    use (including Chart).
 3. It tests that a stray macro on the wire fails the way an unknown component does: `a2ui_core` reports it, and
    nothing crashes.
-4. `fetchWeather` loads Open-Meteo for a live WeatherReport; gallery
-   samples expand a fixed Lisbon forecast with no network.
+4. `fetchWeather` loads Open-Meteo (and Nominatim for a place with a comma)
+   for a live WeatherReport, from the device where upstream fetches on its
+   server; gallery samples expand a fixed Lisbon forecast with no network.
 
 ---
 

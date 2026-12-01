@@ -1,10 +1,14 @@
 ## Unreleased
 
-- TagList, Quote, PulseIndicator, Carousel and CarouselItem draw. Agenda
-  event text wraps to as many lines as it needs. 65 of the catalog's 121
-  components render; the other 56 validate and draw nothing yet.
+- TagList, Quote, PulseIndicator, Carousel and CarouselItem draw. 65 of the
+  catalog's 121 components render; the other 56 validate and draw nothing
+  yet.
 - Agenda, Timeline, ComparisonTable, Progress, Rating, EntityCard and
   FollowUp draw.
+- `package:a2ui_kit/macros.dart` expands the FlightCard and WeatherReport
+  macros into standard components (`a2uiKitMacros`), as the playground's
+  server does. WeatherReport's `fetchWeather` calls Nominatim and
+  Open-Meteo. The main import does not export it.
 - Blueprint, the playground agent's stand-in while a component's props are
   still streaming, draws when `A2uiKitOptions.includeBlueprint` is set. It
   stays out of the exported catalog.
