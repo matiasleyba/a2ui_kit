@@ -9,7 +9,7 @@ import 'package:flutter/widgets.dart';
 ///
 /// The percent is the value rounded to a whole number. The bar fills in the
 /// tone's colour (accent when none is set) over a 6px track, and a caption
-/// sits under it. The fill moves over 150ms.
+/// sits under it. A change of value moves the fill over 150ms.
 Widget buildProgress(
   BuildContext context,
   KitNode node,
@@ -67,8 +67,10 @@ Widget buildProgress(
             fit: StackFit.expand,
             children: [
               ColoredBox(color: track),
+              // No begin: the first frame is the value, as on the web,
+              // and only later changes move.
               TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0, end: value / 100),
+                tween: Tween(end: value / 100),
                 duration: const Duration(milliseconds: 150),
                 builder: (context, fraction, child) => Align(
                   alignment: Alignment.centerLeft,

@@ -374,4 +374,76 @@ void main() {
       expect(view.actions, isEmpty);
     });
   });
+
+  group('beyond composites.test.tsx (ours)', () {
+    testWidgets('EntityCard reads a whole rating as JavaScript writes it', (
+      tester,
+    ) async {
+      await renderStandard(tester, [
+        {'id': 'root', 'component': 'EntityCard', 'title': 'Inn', 'rating': 4},
+      ]);
+      // `${clamped} out of 5`: "4.0 out of 5" would be toFixed's text.
+      expect(find.bySemanticsLabel('4 out of 5'), findsOneWidget);
+      expect(find.text('4.0'), findsOneWidget);
+    });
+
+    testWidgets('EntityCard sizes a percent width against its parent', (
+      tester,
+    ) async {
+      await renderStandard(tester, [
+        {
+          'id': 'root',
+          'component': 'EntityCard',
+          'title': 'Half',
+          'width': '50%',
+        },
+      ]);
+      final card = find
+          .ancestor(of: find.text('Half'), matching: find.byType(ClipRRect))
+          .first;
+      final parent = find
+          .ancestor(of: card, matching: find.byType(Align))
+          .first;
+      // A percent the length can't resolve would fill the whole width.
+      expect(tester.getSize(card).width, tester.getSize(parent).width / 2);
+    });
+
+    testWidgets('EntityCard takes a one-number imageAspectRatio', (
+      tester,
+    ) async {
+      await renderStandard(tester, [
+        {
+          'id': 'root',
+          'component': 'EntityCard',
+          'title': 'Wide',
+          'image': 'https://example.com/a.png',
+          'imageAspectRatio': '1.5',
+        },
+      ]);
+      // CSS `aspect-ratio: 1.5`; the 4 / 3 fallback would read 1.333.
+      expect(
+        tester.widget<AspectRatio>(find.byType(AspectRatio)).aspectRatio,
+        1.5,
+      );
+    });
+
+    testWidgets('FollowUp sends an empty message as written', (tester) async {
+      final view = await renderStandard(tester, [
+        {
+          'id': 'root',
+          'component': 'FollowUp',
+          'items': [
+            {'label': 'Go', 'message': ''},
+          ],
+          'onFollowUp': {
+            'event': {'name': 'follow_up'},
+          },
+        },
+      ]);
+      await tester.tap(_button(tester, 'Go'));
+      await tester.pump();
+      // `entry.message ?? entry.label`: only a missing message falls back.
+      expect(view.actions.single.context, {'message': ''});
+    });
+  });
 }

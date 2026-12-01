@@ -1012,6 +1012,21 @@ void main() {
       );
     });
 
+    testWidgets('shows the value on its first frame, with no fill-in', (
+      tester,
+    ) async {
+      await pumpComponents(tester, theme: _light, [
+        _root({'component': 'Progress', 'label': 'Used', 'value': 72}),
+      ]);
+      // A first frame at 0 (an animation from empty) would read 0 here.
+      expect(
+        tester
+            .widget<FractionallySizedBox>(find.byType(FractionallySizedBox))
+            .widthFactor,
+        .72,
+      );
+    });
+
     testWidgets('reads a bound value', (tester) async {
       await pumpComponents(
         tester,
@@ -1052,7 +1067,8 @@ void main() {
         _root({'component': 'Rating', 'value': 9}),
       ]);
       expect(find.text('5.0'), findsOneWidget);
-      expect(find.bySemanticsLabel('5.0 out of 5 stars'), findsOneWidget);
+      // `${v} out of 5 stars`: JavaScript writes 5, not 5.0.
+      expect(find.bySemanticsLabel('5 out of 5 stars'), findsOneWidget);
     });
   });
 
@@ -1105,8 +1121,12 @@ void main() {
     });
   });
 
-  group('Agenda multiline', () {
-    testWidgets('lets a long description wrap past two lines', (tester) async {
+  group('Agenda text', () {
+    // data.tsx:1254-1270: the title, speaker and location are `truncate`
+    // (one line) and the description `line-clamp-2`.
+    testWidgets('clamps the title to one line and the description to two', (
+      tester,
+    ) async {
       const long =
           'Goals for the week, the demo path, the fallback plan, '
           'and every follow-up the launch owners still owe before Friday.';
@@ -1117,15 +1137,18 @@ void main() {
             {
               'date': '2026-11-24',
               'events': [
-                {'time': '09:30', 'title': 'Kickoff', 'description': long},
+                {'time': '09:30', 'title': long, 'description': long},
               ],
             },
           ],
         }),
       ]);
-      final text = tester.widget<Text>(find.text(long));
-      expect(text.maxLines, isNull);
-      expect(tester.getSize(find.text(long)).height, greaterThan(30));
+      final texts = tester.widgetList<Text>(find.text(long)).toList();
+      expect(texts.map((text) => text.maxLines), [1, 2]);
+      expect(
+        texts.map((text) => text.overflow),
+        everyElement(TextOverflow.ellipsis),
+      );
     });
   });
 }

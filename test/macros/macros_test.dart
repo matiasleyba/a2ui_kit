@@ -1,4 +1,4 @@
-import 'package:a2ui_kit/a2ui_kit.dart';
+import 'package:a2ui_kit/macros.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

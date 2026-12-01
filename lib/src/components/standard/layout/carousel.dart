@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:a2ui_flutter/a2ui_flutter.dart';
 import 'package:a2ui_kit/src/components/node_guard.dart' show isDrawnChild;
@@ -6,6 +7,7 @@ import 'package:a2ui_kit/src/components/standard/inputs/controls.dart';
 import 'package:a2ui_kit/src/components/standard/layout/container_css.dart';
 import 'package:a2ui_kit/src/components/standard/layout/containers.dart';
 import 'package:a2ui_kit/src/components/standard/layout/flex_container.dart';
+import 'package:a2ui_kit/src/components/standard/layout/focusable_scroll_box.dart';
 import 'package:a2ui_kit/src/components/standard/layout/grid.dart';
 import 'package:a2ui_kit/src/document/props.g.dart';
 import 'package:a2ui_kit/src/foundation/icons/lucide.dart';
@@ -43,10 +45,13 @@ Widget buildCarouselItem(
 
 /// The standard `Carousel`: a horizontal snap scroller with arrows.
 ///
-/// Gap defaults to 8px. Scrollbars are hidden. Binding `activeIndex`
-/// smooth-scrolls to that slide; scrolling (debounced 120ms) writes the
-/// nearest slide's index. Arrow buttons (32px, inset 4px) fade in when
-/// the track can move that way. `snap` defaults to proximity: after a
+/// Gap defaults to 8px. Scrollbars are hidden; the track is a tab stop
+/// that the scroll keys move, and a slide is at most the track's width.
+/// A change of `activeIndex` smooth-scrolls to that slide (an index with
+/// no slide does nothing); scrolling (debounced 120ms) writes the nearest
+/// slide's index when it differs from `activeIndex`. Arrow buttons (32px,
+/// inset 4px) fade in when the track can move more than 4px that way, and
+/// Tab, Enter and Space reach them. `snap` defaults to proximity: after a
 /// scroll settles, the nearest slide's left edge is brought into view
 /// (`none` skips that settle). `visibleItems` and `snapAlign` are unused,
 /// as in CopilotKit.
@@ -60,7 +65,9 @@ Widget buildCarousel(
   final position = CardScope.of(context);
   final css = containerCss(context, props);
   containerDefaults(css, props, position);
-  if (!css.hasGap) css.gap = css.steps(2);
+  // `gap: spacing(props.gap ?? 2)` (layout.tsx:706): 8px unless set, with
+  // or without disableAutoSpacing.
+  css.gap = css.steps(props.value('gap') ?? 2);
   final gap = _gapPx(css);
   final children = view.children.where(isDrawnChild).toList();
   Widget content = _CarouselTrack(
@@ -71,7 +78,9 @@ Widget buildCarousel(
     buildChild: buildChild,
     gap: gap,
   );
-  content = CardScope(position: position.child, child: gridBox(css, content));
+  // The Carousel sets no CardDistanceContext (layout.tsx:689-718): a
+  // CarouselItem sits where the Carousel does.
+  content = CardScope(position: position, child: gridBox(css, content));
   final onVisible = view.onVisible;
   if (onVisible != null) {
     content = VisibleOnce(
@@ -80,6 +89,8 @@ Widget buildCarousel(
     );
   }
   final label = view.label;
+  // TODO(port): `role` (props.role, else "region" with a label) and
+  // `aria-roledescription="carousel"` (layout.tsx:696-698).
   return Semantics(
     container: true,
     label: label,
@@ -117,15 +128,22 @@ class _CarouselTrack extends StatefulWidget {
 
 class _CarouselTrackState extends State<_CarouselTrack> {
   final ScrollController _controller = ScrollController();
-  late List<GlobalKey> _keys = [
-    for (var i = 0; i < widget.children.length; i++) GlobalKey(),
-  ];
+
+  /// Each slide's key, by its node: a slide that streams in leaves the
+  /// others' elements (and their state) where they are.
+  final Map<Object, GlobalKey> _keys = {};
   Timer? _debounce;
   bool _canPrev = false;
   bool _canNext = false;
   bool _programmatic = false;
-  int? _lastWritten;
   double? _lastPropIndex;
+
+  /// The track's width once laid out: a slide's maximum (`maxWidth: 100%`,
+  /// layout.tsx:148), so its text wraps instead of running on one line.
+  double? _viewport;
+
+  GlobalKey _keyOf(int index) =>
+      _keys.putIfAbsent(widget.children[index].instanceId, GlobalKey.new);
 
   bool Function(Object? value)? get _write =>
       valueWriter(widget.node, widget.props, 'activeIndex');
@@ -144,10 +162,8 @@ class _CarouselTrackState extends State<_CarouselTrack> {
   @override
   void didUpdateWidget(covariant _CarouselTrack oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.children.length != widget.children.length) {
-      _keys = [for (var i = 0; i < widget.children.length; i++) GlobalKey()];
-      _lastWritten = null;
-    }
+    final live = {for (final child in widget.children) child.instanceId};
+    _keys.removeWhere((id, _) => !live.contains(id));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _updateArrows();
@@ -174,12 +190,18 @@ class _CarouselTrackState extends State<_CarouselTrack> {
   void _updateArrows() {
     if (!_controller.hasClients) return;
     final position = _controller.position;
-    final prev = position.pixels > position.minScrollExtent + .5;
-    final next = position.pixels < position.maxScrollExtent - .5;
-    if (prev == _canPrev && next == _canNext) return;
+    // `scrollLeft > 4` and `scrollLeft + clientWidth < scrollWidth - 4`
+    // (layout.tsx:598-601).
+    final prev = position.pixels > position.minScrollExtent + 4;
+    final next = position.pixels < position.maxScrollExtent - 4;
+    final viewport = position.hasViewportDimension
+        ? position.viewportDimension
+        : null;
+    if (prev == _canPrev && next == _canNext && viewport == _viewport) return;
     setState(() {
       _canPrev = prev;
       _canNext = next;
+      _viewport = viewport;
     });
   }
 
@@ -188,15 +210,19 @@ class _CarouselTrackState extends State<_CarouselTrack> {
     final index = _nearestIndex();
     if (index == null) return;
     final snap = widget.view.snap;
+    // TODO(port): snap is CSS scroll-snap upstream (layout.tsx:708, 816):
+    // proximity snaps only near a slide's edge, and the padding sits inside
+    // the scroller. Here a settle always brings the nearest slide in.
     if (snap != CarouselSnap.none) {
       await _scrollToIndex(index, animate: true);
     }
     _commitIndex(index);
   }
 
+  /// `if (index !== activeIndex) setActiveIndex(index)` (layout.tsx:647):
+  /// compared with the prop as it is now, not with the last write.
   void _commitIndex(int index) {
-    if (_lastWritten == index) return;
-    _lastWritten = index;
+    if (widget.view.activeIndex == index) return;
     _write?.call(index.toDouble());
   }
 
@@ -207,7 +233,7 @@ class _CarouselTrackState extends State<_CarouselTrack> {
     final target = _controller.offset;
     var best = 0;
     var bestDistance = double.infinity;
-    for (var i = 0; i < _keys.length; i++) {
+    for (var i = 0; i < widget.children.length; i++) {
       final offset = _itemOffset(i, origin);
       if (offset == null) continue;
       final distance = (offset - target).abs();
@@ -226,13 +252,15 @@ class _CarouselTrackState extends State<_CarouselTrack> {
   }
 
   double? _itemOffset(int index, double origin) {
-    final box = _keys[index].currentContext?.findRenderObject() as RenderBox?;
+    final box = _keyOf(index).currentContext?.findRenderObject() as RenderBox?;
     if (box == null || !box.hasSize) return null;
     return box.localToGlobal(Offset.zero).dx - origin + _controller.offset;
   }
 
   Future<void> _scrollToIndex(int index, {required bool animate}) async {
-    if (!_controller.hasClients || index < 0 || index >= _keys.length) {
+    if (!_controller.hasClients ||
+        index < 0 ||
+        index >= widget.children.length) {
       return;
     }
     final origin = _trackOrigin();
@@ -263,28 +291,27 @@ class _CarouselTrackState extends State<_CarouselTrack> {
     }
   }
 
+  /// The effect on `activeIndex` (layout.tsx:637-641): it runs when the
+  /// value changes, and `scrollTo` does nothing when no slide has that
+  /// index (it never clamps, so an empty carousel or a fraction is a no-op).
   void _scrollToPropIndex({required bool animate}) {
     final raw = widget.view.activeIndex;
     if (raw == null || !raw.isFinite) return;
-    final index = raw.round().clamp(0, widget.children.length - 1);
-    if (_lastPropIndex == raw && animate) {
-      // Same binding value the scroller already honoured.
-      return;
-    }
-    // A write-back of the index we just settled on should not re-animate.
-    if (_lastWritten != null && index == _lastWritten && animate) {
-      _lastPropIndex = raw;
-      return;
-    }
+    if (_lastPropIndex == raw && animate) return;
     _lastPropIndex = raw;
-    unawaited(_scrollToIndex(index, animate: animate));
+    if (raw != raw.truncateToDouble()) return;
+    unawaited(_scrollToIndex(raw.toInt(), animate: animate));
   }
 
+  /// An arrow: `scrollTo(Math.max(0, nearest() + direction))`
+  /// (layout.tsx:657); the slide it lands nearest is written, as the
+  /// scroll's settle would.
   Future<void> _step(int delta) async {
-    final current = _nearestIndex() ?? 0;
-    final next = (current + delta).clamp(0, widget.children.length - 1);
+    final next = math.max(0, (_nearestIndex() ?? 0) + delta);
     await _scrollToIndex(next, animate: true);
-    _commitIndex(next);
+    if (!mounted) return;
+    final landed = _nearestIndex();
+    if (landed != null) _commitIndex(landed);
   }
 
   @override
@@ -295,26 +322,45 @@ class _CarouselTrackState extends State<_CarouselTrack> {
     // its slides, so a Row inside a SingleChildScrollView matches React.
     // Bounce at the ends the way a browser overflow scroller does on
     // trackpads (CopilotKit's carousel); Material's default clamps on web.
+    // A Carousel always scrolls, so it is a tab stop (`scrollAttributes
+    // (true)`, layout.tsx:695): the one focusable scroll container.
+    // TODO(port): slides keep their own height; upstream's flex row
+    // stretches them and maps `align`/`justify` (layout.tsx:131-132). An
+    // IntrinsicHeight would assert on a slide holding a LayoutBuilder.
+    final slideMax = _viewport ?? double.infinity;
     final track = ScrollConfiguration(
       behavior: const _HiddenScrollbarBehavior(),
-      child: SingleChildScrollView(
-        controller: _controller,
-        scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (var i = 0; i < widget.children.length; i++) ...[
-              if (i > 0) SizedBox(width: widget.gap),
-              KeyedSubtree(
-                key: _keys[i],
-                child: KeyedSubtree(
-                  key: NodeKey(widget.children[i].instanceId),
-                  child: widget.buildChild(widget.children[i]),
-                ),
-              ),
-            ],
-          ],
+      child: FocusableScrollBox(
+        child: NotificationListener<ScrollMetricsNotification>(
+          // The track's width and length change without a scroll (a
+          // resize, a slide streaming in): the arrows and the slides'
+          // maximum follow.
+          onNotification: (_) {
+            _updateArrows();
+            return false;
+          },
+          child: FocusableScrollBox.scrollView(
+            axis: Axis.horizontal,
+            controller: _controller,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var i = 0; i < widget.children.length; i++) ...[
+                  if (i > 0) SizedBox(width: widget.gap),
+                  KeyedSubtree(
+                    key: _keyOf(i),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: slideMax),
+                      child: KeyedSubtree(
+                        key: NodeKey(widget.children[i].instanceId),
+                        child: widget.buildChild(widget.children[i]),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -378,31 +424,39 @@ class _ArrowButton extends StatelessWidget {
     final border = theme.color(A2uiColorToken.borderDefault);
     // Semantics stay on the button even while AnimatedOpacity is 0
     // (Opacity hides semantics at 0).
+    // A real `<button>` (layout.tsx:652): a tab stop that Enter and Space
+    // press while enabled; a disabled one takes no focus or pointer.
     return Semantics(
       button: true,
       enabled: enabled,
       label: label,
+      onTap: enabled ? onPressed : null,
       child: ExcludeSemantics(
         child: AnimatedOpacity(
           opacity: enabled ? 1 : 0,
           duration: const Duration(milliseconds: 150),
           child: IgnorePointer(
             ignoring: !enabled,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: enabled ? onPressed : null,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: fill,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: border),
-                  boxShadow: theme.shadow(A2uiShadowToken.sm),
-                ),
-                child: SizedBox(
-                  width: 32,
-                  height: 32,
-                  child: Center(
-                    child: LucideGlyph(icon, size: 16, color: foreground),
+            child: ExcludeFocus(
+              excluding: !enabled,
+              child: Activatable(
+                onActivate: () {
+                  if (enabled) onPressed();
+                },
+                borderRadius: BorderRadius.circular(9999),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: fill,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: border),
+                    boxShadow: theme.shadow(A2uiShadowToken.sm),
+                  ),
+                  child: SizedBox(
+                    width: 32,
+                    height: 32,
+                    child: Center(
+                      child: LucideGlyph(icon, size: 16, color: foreground),
+                    ),
                   ),
                 ),
               ),
@@ -440,4 +494,4 @@ class _HiddenScrollbarBehavior extends ScrollBehavior {
   };
 }
 
-// PORT STATUS: confidence=high todos=0 upstream=packages/react-core/src/v2/generative-ui/standard/layout.tsx
+// PORT STATUS: confidence=medium todos=3 upstream=packages/react-core/src/v2/generative-ui/standard/layout.tsx

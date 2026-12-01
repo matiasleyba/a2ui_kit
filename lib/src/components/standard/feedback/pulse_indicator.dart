@@ -122,9 +122,8 @@ class _PulseDotState extends State<_PulseDot>
       child: AnimatedBuilder(
         animation: _controller,
         builder: (context, child) {
-          // ease-out: 1 - (1-t)^2, matching CSS ease-out.
-          final t = _controller.value;
-          final eased = 1 - (1 - t) * (1 - t);
+          // CSS `ease-out` is cubic-bezier(0, 0, .58, 1): Curves.easeOut.
+          final eased = Curves.easeOut.transform(_controller.value);
           final scale = 1 + (widget.endScale - 1) * eased;
           final opacity = widget.startOpacity * (1 - eased);
           return Stack(
