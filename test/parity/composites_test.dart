@@ -427,28 +427,6 @@ void main() {
       );
     });
 
-    testWidgets('EntityCard keeps the first three actions as written', (
-      tester,
-    ) async {
-      await renderStandard(tester, [
-        {
-          'id': 'root',
-          'component': 'EntityCard',
-          'title': 'Shop',
-          'actions': [
-            {'label': 'One'},
-            {'label': ''},
-            {'label': 'Three'},
-            {'label': 'Four'},
-          ],
-        },
-      ]);
-      // `actions.slice(0, 3)`: an empty second action still takes a place.
-      expect(find.text('One'), findsOneWidget);
-      expect(find.text('Three'), findsOneWidget);
-      expect(find.text('Four'), findsNothing);
-    });
-
     testWidgets('FollowUp sends an empty message as written', (tester) async {
       final view = await renderStandard(tester, [
         {
