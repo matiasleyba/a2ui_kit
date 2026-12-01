@@ -36,6 +36,7 @@ Widget buildLocationCard(
   final hours = view.hours;
   final rating = view.rating;
   final accent = tokens.toneColor(A2uiTone.accent);
+  final textScale = MediaQuery.textScalerOf(context).scale(1);
 
   return DecoratedBox(
     decoration: playgroundCardDecoration(tokens),
@@ -129,25 +130,30 @@ Widget buildLocationCard(
                       const SizedBox(width: 12),
                       // Official Badge secondary: h-5, rounded-4xl (pill),
                       // px-2 py-0.5, text-xs font-medium + 11px override.
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: tokens.foreground.withValues(alpha: .05),
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(color: tokens.line),
-                        ),
-                        child: SizedBox(
-                          height: 20,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
-                            child: Center(
-                              child: Text(
-                                category,
-                                style: playgroundText(
-                                  11,
-                                  weight: FontWeight.w500,
-                                  color: tokens.mutedForeground,
-                                ),
-                              ),
+                      // minHeight (not fixed height) so large text scales fit.
+                      Flexible(
+                        child: Container(
+                          constraints: BoxConstraints(
+                            minHeight: 20 * textScale,
+                          ),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 8 * textScale,
+                            vertical: 2 * textScale,
+                          ),
+                          decoration: BoxDecoration(
+                            color: tokens.foreground.withValues(alpha: .05),
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(color: tokens.line),
+                          ),
+                          child: Text(
+                            category,
+                            maxLines: 1,
+                            softWrap: false,
+                            overflow: TextOverflow.ellipsis,
+                            style: playgroundText(
+                              11,
+                              weight: FontWeight.w500,
+                              color: tokens.mutedForeground,
                             ),
                           ),
                         ),
@@ -300,27 +306,39 @@ class _ActionButtonState extends State<_ActionButton> {
               borderRadius: BorderRadius.circular(8),
               border: Border.all(color: border),
             ),
-            child: SizedBox(
-              height: 32,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  LucideGlyph(
-                    lucideImport(widget.icon, LucideRelease.playground),
-                    size: 14,
-                    color: ink,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    widget.label,
-                    style: playgroundText(
-                      12.5,
-                      weight: FontWeight.w500,
-                      color: ink,
+            child: Builder(
+              builder: (context) {
+                final scale = MediaQuery.textScalerOf(context).scale(1);
+                return ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: 32 * scale),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 8 * scale),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        LucideGlyph(
+                          lucideImport(widget.icon, LucideRelease.playground),
+                          size: 14,
+                          color: ink,
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            widget.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: playgroundText(
+                              12.5,
+                              weight: FontWeight.w500,
+                              color: ink,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ],
-              ),
+                );
+              },
             ),
           ),
         ),

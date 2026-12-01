@@ -1,6 +1,7 @@
 // Widget tests of MapView, RouteMap, LocationCard and PlaceList.
 
 import 'package:a2ui_kit/a2ui_kit.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/harness.dart';
@@ -116,6 +117,45 @@ void main() {
       expect(opened[0].host, 'www.google.com');
       expect(opened[1].host, 'www.openstreetmap.org');
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('grows the category chip with the text scale', (tester) async {
+      Future<Size> labelAt(double textScale) async {
+        await pumpComponents(
+          tester,
+          catalog: _catalog(),
+          textScale: textScale,
+          // Wide card + short name so the chip is not squeezed by the title.
+          width: 720,
+          [
+            {
+              'id': 'root',
+              'component': 'LocationCard',
+              'name': 'Cafe',
+              'lat': 37.7825,
+              'lon': -122.4073,
+              'category': 'Coffee shop',
+            },
+          ],
+        );
+        expect(tester.takeException(), isNull);
+        return tester.getSize(find.text('Coffee shop'));
+      }
+
+      final normal = await labelAt(1);
+      final huge = await labelAt(2);
+      expect(huge.width, greaterThan(normal.width * 1.8));
+      expect(huge.height, greaterThan(normal.height * 1.8));
+      final chip = tester.getSize(
+        find
+            .ancestor(
+              of: find.text('Coffee shop'),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      expect(chip.width, greaterThanOrEqualTo(huge.width));
+      expect(chip.height, greaterThanOrEqualTo(huge.height));
     });
   });
 
