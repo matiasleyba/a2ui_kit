@@ -1121,8 +1121,12 @@ void main() {
     });
   });
 
-  group('Agenda multiline', () {
-    testWidgets('lets a long description wrap past two lines', (tester) async {
+  group('Agenda text', () {
+    // data.tsx:1254-1270: the title, speaker and location are `truncate`
+    // (one line) and the description `line-clamp-2`.
+    testWidgets('clamps the title to one line and the description to two', (
+      tester,
+    ) async {
       const long =
           'Goals for the week, the demo path, the fallback plan, '
           'and every follow-up the launch owners still owe before Friday.';
@@ -1133,15 +1137,18 @@ void main() {
             {
               'date': '2026-11-24',
               'events': [
-                {'time': '09:30', 'title': 'Kickoff', 'description': long},
+                {'time': '09:30', 'title': long, 'description': long},
               ],
             },
           ],
         }),
       ]);
-      final text = tester.widget<Text>(find.text(long));
-      expect(text.maxLines, isNull);
-      expect(tester.getSize(find.text(long)).height, greaterThan(30));
+      final texts = tester.widgetList<Text>(find.text(long)).toList();
+      expect(texts.map((text) => text.maxLines), [1, 2]);
+      expect(
+        texts.map((text) => text.overflow),
+        everyElement(TextOverflow.ellipsis),
+      );
     });
   });
 }

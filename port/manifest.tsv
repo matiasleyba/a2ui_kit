@@ -7,8 +7,8 @@ n	component	source	group	size	phase	status	dart_file	confidence	todos	parity	sig
 6	Card	standard	Layout	M	1	built	lib/src/components/standard/layout/containers.dart	medium	0	test/parity/layout_parity_test.dart test/parity/layout_test.dart			packages/shared/src/generative-ui/standard/layout.ts
 7	Flow	standard	Layout	M	6	built	lib/src/components/standard/layout/flow.dart	medium	0	test/parity/layout_parity_test.dart test/parity/layout_test.dart			packages/shared/src/generative-ui/standard/layout.ts
 8	FlowItem	standard	Layout	S	6	built	lib/src/components/standard/layout/flow.dart	medium	0	test/parity/layout_test.dart			packages/shared/src/generative-ui/standard/layout.ts
-9	Carousel	standard	Layout	M	4	built	lib/src/components/standard/layout/carousel.dart	high	0			no parity file (2 upstream test files)	packages/shared/src/generative-ui/standard/layout.ts
-10	CarouselItem	standard	Layout	S	4	built	lib/src/components/standard/layout/carousel.dart	high	0			no parity file (2 upstream test files)	packages/shared/src/generative-ui/standard/layout.ts
+9	Carousel	standard	Layout	M	4	built	lib/src/components/standard/layout/carousel.dart	medium	3			no parity file (2 upstream test files)	packages/shared/src/generative-ui/standard/layout.ts
+10	CarouselItem	standard	Layout	S	4	built	lib/src/components/standard/layout/carousel.dart	medium	3			no parity file (2 upstream test files)	packages/shared/src/generative-ui/standard/layout.ts
 11	CarouselMediaItem	standard	Layout	M	4	todo							packages/shared/src/generative-ui/standard/layout.ts
 12	Spacer	standard	Layout	S	1	built	lib/src/components/standard/layout/spacer_divider.dart	high	0	test/parity/layout_parity_test.dart test/parity/layout_test.dart			packages/shared/src/generative-ui/standard/layout.ts
 13	Divider	standard	Layout	S	1	built	lib/src/components/standard/layout/spacer_divider.dart	high	0	test/parity/layout_parity_test.dart test/parity/layout_test.dart			packages/shared/src/generative-ui/standard/layout.ts
