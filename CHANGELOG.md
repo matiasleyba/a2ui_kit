@@ -1,8 +1,10 @@
 ## Unreleased
 
+- TagList, Quote, PulseIndicator, Carousel and CarouselItem draw. 65 of the
+  catalog's 121 components render; the other 56 validate and draw nothing
+  yet.
 - Agenda, Timeline, ComparisonTable, Progress, Rating, EntityCard and
-  FollowUp draw. 60 of the catalog's 121 components render; the other 61
-  validate and draw nothing yet.
+  FollowUp draw.
 - `package:a2ui_kit/macros.dart` expands the FlightCard and WeatherReport
   macros into standard components (`a2uiKitMacros`), as the playground's
   server does. WeatherReport's `fetchWeather` calls Nominatim and
