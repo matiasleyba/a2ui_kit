@@ -408,34 +408,35 @@ void main() {
       expect(tester.getSize(card).width, tester.getSize(parent).width / 2);
     });
 
-    testWidgets('EntityCard in a Grid answers intrinsic width without throwing', (
-      tester,
-    ) async {
-      await renderStandard(tester, [
-        {
-          'id': 'root',
-          'component': 'Grid',
-          'columns': 1,
-          'minChildWidth': 3,
-          'children': ['n1', 'n2'],
-        },
-        {
-          'id': 'n1',
-          'component': 'EntityCard',
-          'title': 'First story',
-          'subtitle': 'News',
-        },
-        {
-          'id': 'n2',
-          'component': 'EntityCard',
-          'title': 'Second story',
-          'subtitle': 'Sports',
-        },
-      ]);
-      expect(find.text('First story'), findsOneWidget);
-      expect(find.text('Second story'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
+    testWidgets(
+      'EntityCard in a Grid answers intrinsic width without throwing',
+      (tester) async {
+        await renderStandard(tester, [
+          {
+            'id': 'root',
+            'component': 'Grid',
+            'columns': 1,
+            'minChildWidth': 3,
+            'children': ['n1', 'n2'],
+          },
+          {
+            'id': 'n1',
+            'component': 'EntityCard',
+            'title': 'First story',
+            'subtitle': 'News',
+          },
+          {
+            'id': 'n2',
+            'component': 'EntityCard',
+            'title': 'Second story',
+            'subtitle': 'Sports',
+          },
+        ]);
+        expect(find.text('First story'), findsOneWidget);
+        expect(find.text('Second story'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets('EntityCard takes a one-number imageAspectRatio', (
       tester,
