@@ -159,7 +159,7 @@ Widget buildLocationCard(
                               widthFactor: 1,
                               heightFactor: 1,
                               child: Text(
-                                category!,
+                                category,
                                 maxLines: 1,
                                 softWrap: false,
                                 overflow: TextOverflow.ellipsis,
