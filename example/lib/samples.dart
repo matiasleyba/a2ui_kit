@@ -515,13 +515,19 @@ final Map<String, GallerySample> gallerySamples = SplayTreeMap.of({
         '150 g cherry tomatoes',
       ],
       'steps': [
-        'Cook the farfalle in well salted water until al dente. '
-            'Save a cup of pasta water.',
-        'Blend basil, pine nuts, garlic and parmesan, then stream in '
-            'the olive oil until smooth.',
+        [
+          'Cook the farfalle in well salted water until al dente. ',
+          'Save a cup of pasta water.',
+        ].join(),
+        [
+          'Blend basil, pine nuts, garlic and parmesan, then stream in ',
+          'the olive oil until smooth.',
+        ].join(),
         'Blister the tomatoes in a hot pan with a little oil, about 3 minutes.',
-        'Toss pasta with pesto and a splash of pasta water until glossy, '
-            'then top with the tomatoes.',
+        [
+          'Toss pasta with pesto and a splash of pasta water until glossy, ',
+          'then top with the tomatoes.',
+        ].join(),
       ],
     },
   ]),
