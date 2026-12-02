@@ -386,9 +386,7 @@ final Map<String, GallerySample> gallerySamples = SplayTreeMap.of({
       'name': 'Maya Chen',
       'role': 'Staff Engineer',
       'company': 'Northwind',
-      // Local asset (official pravatar img=47); DomainCover loads
-      // non-http paths with Image.asset so the gallery stays offline.
-      'avatar': 'assets/images/profile-maya.jpg',
+      'avatar': 'https://i.pravatar.cc/150?img=47',
       'location': 'Seattle, WA',
       'bio':
           'Builds the realtime sync layer and mentors the platform team. '
@@ -434,9 +432,8 @@ final Map<String, GallerySample> gallerySamples = SplayTreeMap.of({
       'id': 'root',
       'component': 'EventCard',
       'title': 'Agentic UI Meetup: Generative interfaces in production',
-      // Local asset (official Unsplash crop); DomainCover loads non-http
-      // paths with Image.asset so the gallery stays offline.
-      'image': 'assets/images/event-meetup.jpg',
+      'image':
+          'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=900&q=80&auto=format&fit=crop',
       'date': '2026-11-14',
       'time': '6:30 PM to 9:00 PM',
       'venue': 'The Foundry, 512 Market St, San Francisco',
@@ -498,9 +495,8 @@ final Map<String, GallerySample> gallerySamples = SplayTreeMap.of({
       'id': 'root',
       'component': 'RecipeCard',
       'title': 'Basil pesto farfalle with blistered tomatoes',
-      // Local asset (official Unsplash crop); DomainCover loads non-http
-      // paths with Image.asset so the gallery stays offline.
-      'image': 'assets/images/recipe-pesto.jpg',
+      'image':
+          'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=1000&q=80&auto=format&fit=crop',
       'time': '25 min',
       'servings': 2,
       'difficulty': 'Easy',

@@ -36,6 +36,31 @@ Future<void> openSafeUrl(BuildContext context, String href) async {
   await launchDefault(uri);
 }
 
+/// Opens a contact row's [href]: an http, https or mailto URL as
+/// [openSafeUrl] does, or a `tel:` URL CopilotKit writes itself from a
+/// phone number (the ProfileCard, `tel:${phone.replace(/[^+\d]/g, "")}`),
+/// through the catalog's [A2uiOpenUrl] or else `url_launcher`. Anything
+/// else does nothing.
+Future<void> openContactUrl(BuildContext context, String href) async {
+  final trimmed = href.trim();
+  if (!_telUrl.hasMatch(trimmed)) {
+    await openSafeUrl(context, trimmed);
+    return;
+  }
+  final uri = Uri.tryParse(trimmed);
+  if (uri == null) return;
+  final onOpenUrl = A2uiKitScope.maybeOf(context)?.options.onOpenUrl;
+  if (onOpenUrl != null) {
+    await onOpenUrl(uri);
+    return;
+  }
+  await launchDefault(uri);
+}
+
+/// A `tel:` URL of a phone number as CopilotKit writes one: digits and a
+/// leading plus only.
+final RegExp _telUrl = RegExp(r'^tel:\+?\d+$', caseSensitive: false);
+
 /// Opens [uri] with `url_launcher`: in a new tab on the web, in the
 /// browser or mail app elsewhere.
 Future<void> launchDefault(Uri uri) async {

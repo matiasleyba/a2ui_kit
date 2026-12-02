@@ -25,7 +25,6 @@ flutter:
   # CopilotKit's recorded playground runs (MIT; see the package's NOTICE.md).
   assets:
     - assets/replays/
-    - assets/images/
   # Official a2ui.open.bot page fonts (Geist + Geist Mono).
   fonts:
     - family: Geist

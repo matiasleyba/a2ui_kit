@@ -120,6 +120,10 @@ Widget buildReceiptCard(
                   ],
                 ),
               ),
+              // TODO(port): the status chip, a line's price and the total are
+              // `shrink-0`: a 17-character status or a seven-figure total at
+              // 320px and text scale 2 overflows its row (CSS lets it spill;
+              // a RenderFlex reports it). These rows need CssFlex.
               if (status != null) _Status(status, dark: dark),
             ],
           ),
@@ -448,4 +452,4 @@ class _Status extends StatelessWidget {
   );
 }
 
-// PORT STATUS: confidence=high todos=0 upstream=examples/showcases/a2ui-playground/src/a2ui/catalog/renderers/domain.tsx
+// PORT STATUS: confidence=high todos=1 upstream=examples/showcases/a2ui-playground/src/a2ui/catalog/renderers/domain.tsx

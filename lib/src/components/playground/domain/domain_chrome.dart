@@ -12,13 +12,13 @@ import 'package:a2ui_kit/src/foundation/icons/lucide.dart';
 import 'package:a2ui_kit/src/foundation/interaction/links.dart';
 import 'package:a2ui_kit/src/foundation/scope.dart';
 import 'package:a2ui_kit/src/functions/calc.dart';
+import 'package:a2ui_kit/src/functions/formatting.dart'
+    show dateOf, formatDatePattern, jsLegacyDate;
 import 'package:a2ui_kit/src/theme/playground_tokens.dart';
 import 'package:a2ui_kit/src/theme/shadows.dart';
 import 'package:a2ui_kit/src/theme/tone_colors.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// The playground's `.a2-card`, clipped to its radius.
 ///
@@ -196,11 +196,12 @@ class DomainChip extends StatelessWidget {
 class DomainCover extends StatefulWidget {
   /// The image at [src], described by [alt].
   ///
-  /// HTTP(S) URLs use [Image.network]; any other path uses [Image.asset]
-  /// so gallery samples can ship a local header without the network.
+  /// Loaded as the shared image loader loads one (`standard/media/image.dart`):
+  /// a network image, relative URLs against the page on the web, and an
+  /// `<img>` fallback there for an image without CORS headers.
   const DomainCover({required this.src, required this.alt, super.key});
 
-  /// A network URL, or an asset path such as `assets/images/foo.jpg`.
+  /// The image's URL.
   final String src;
 
   /// The accessible name.
@@ -212,13 +213,6 @@ class DomainCover extends StatefulWidget {
 
 class _DomainCoverState extends State<DomainCover> {
   String? _failed;
-
-  bool get _network {
-    final src = widget.src;
-    return src.startsWith('http://') ||
-        src.startsWith('https://') ||
-        src.startsWith('//');
-  }
 
   void _markFailed(String src) {
     if (_failed != src) {
@@ -238,20 +232,11 @@ class _DomainCoverState extends State<DomainCover> {
       return const SizedBox.shrink();
     }
 
-    // Gallery samples use a local asset path; CopilotKit URLs stay on
-    // Image.network.
-    if (_network) {
-      return Image.network(
+    return Image(
+      image: NetworkImage(
         widget.src,
-        fit: BoxFit.cover,
-        width: double.infinity,
-        height: double.infinity,
-        semanticLabel: widget.alt,
-        errorBuilder: onError,
-      );
-    }
-    return Image.asset(
-      widget.src,
+        webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
+      ),
       fit: BoxFit.cover,
       width: double.infinity,
       height: double.infinity,
@@ -347,29 +332,10 @@ class DomainCheckbox extends StatelessWidget {
   }
 }
 
-/// Opens [href] when it is http(s), mailto or tel, through `onOpenUrl`
-/// when the catalog sets one.
-Future<void> domainOpen(BuildContext context, String href) async {
-  final uri = Uri.tryParse(href);
-  if (uri == null || !uri.hasScheme) return;
-  final scheme = uri.scheme.toLowerCase();
-  if (scheme != 'http' &&
-      scheme != 'https' &&
-      scheme != 'mailto' &&
-      scheme != 'tel') {
-    return;
-  }
-  final onOpenUrl = A2uiKitScope.maybeOf(context)?.options.onOpenUrl;
-  if (onOpenUrl != null) {
-    await onOpenUrl(uri);
-    return;
-  }
-  if (scheme == 'tel') {
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
-    return;
-  }
-  await openSafeUrl(context, href);
-}
+/// Opens a contact row's [href] (http, https, mailto, or the `tel:` the
+/// card writes from a phone number) through links.dart's [openContactUrl].
+Future<void> domainOpen(BuildContext context, String href) =>
+    openContactUrl(context, href);
 
 /// A 1px dashed rule, dashes three times the width, as a CSS dashed border.
 class DomainDashedRule extends StatelessWidget {
@@ -649,12 +615,10 @@ class DomainWeatherIcon extends StatelessWidget {
   }
 }
 
-final DateFormat _weekday = DateFormat('EEE', 'en_US');
-final DateFormat _month = DateFormat('MMM', 'en_US');
-
 /// CopilotKit's `parseDate`: `YYYY-MM-DD` is local midnight (the month and
-/// day overflow as `Date` does); an ISO timestamp is local; `Nov 14 2026`
-/// and `Nov 14, 2026` parse in en-US. Anything else is null.
+/// day overflow as `Date` does); anything else is `new Date(input)`: ISO
+/// forms through [dateOf], dates in words or with slashes through
+/// [jsLegacyDate]. Free text is null.
 DateTime? domainParseDate(String? input) {
   if (input == null) return null;
   final text = input.trim();
@@ -663,23 +627,18 @@ DateTime? domainParseDate(String? input) {
   if (day != null) {
     return DateTime(int.parse(day[1]!), int.parse(day[2]!), int.parse(day[3]!));
   }
-  final parsed = DateTime.tryParse(text);
-  if (parsed != null) return parsed.toLocal();
-  for (final pattern in ['MMM d yyyy', 'MMM d, yyyy']) {
-    try {
-      return DateFormat(pattern, 'en_US').parseStrict(text);
-    } on FormatException {
-      continue;
-    }
+  try {
+    return dateOf(text);
+  } on Object {
+    return jsLegacyDate(text);
   }
-  return null;
 }
 
 /// `toLocaleDateString("en-US", {month: "short"})`.
-String domainMonth(DateTime date) => _month.format(date);
+String domainMonth(DateTime date) => formatDatePattern(date, 'MMM', 'en_US');
 
 /// `toLocaleDateString("en-US", {weekday: "short"})`.
-String domainWeekday(DateTime date) => _weekday.format(date);
+String domainWeekday(DateTime date) => formatDatePattern(date, 'EEE', 'en_US');
 
 /// CSS `text-transform: capitalize`: the first letter of each word, the
 /// rest unchanged.
@@ -733,6 +692,34 @@ class RenderDomainPullUp extends RenderProxyBox {
     final child = this.child;
     if (child == null) return constraints.smallest;
     return _sizeOf(child.getDryLayout(constraints), constraints);
+  }
+
+  // The box is the child's height less [by], so its intrinsic heights and
+  // baselines are too (RULEBOOK section 2: a RenderBox of ours answers the
+  // baseline its layout has, else its bottom edge).
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      math.max(0, super.computeMinIntrinsicHeight(width) - by);
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      math.max(0, super.computeMaxIntrinsicHeight(width) - by);
+
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) {
+    final distance = super.computeDistanceToActualBaseline(baseline);
+    return distance == null ? null : distance - by;
+  }
+
+  @override
+  double? computeDryBaseline(
+    BoxConstraints constraints,
+    TextBaseline baseline,
+  ) {
+    final distance = child?.getDryBaseline(constraints, baseline);
+    return distance == null
+        ? computeDryLayout(constraints).height
+        : distance - by;
   }
 
   @override
