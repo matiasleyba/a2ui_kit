@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:a2ui_kit/src/components/standard/inputs/controls.dart';
 import 'package:a2ui_kit/src/foundation/interaction/links.dart';
 import 'package:a2ui_kit/src/foundation/map/map_tiles.dart';
 import 'package:a2ui_kit/src/foundation/map/open_free_map_layer.dart';
@@ -146,6 +147,10 @@ class _A2uiMapCanvasState extends State<A2uiMapCanvas>
   Animation<double>? _zoomAnim;
   VoidCallback? _camTick;
 
+  /// The curve over [_cam] of the move in flight; each adds a listener to
+  /// [_cam], so it is disposed when the move stops.
+  CurvedAnimation? _curve;
+
   String _pointsKey(List<LatLng> points) =>
       points.map((p) => '${p.latitude},${p.longitude}').join('|');
 
@@ -157,6 +162,10 @@ class _A2uiMapCanvasState extends State<A2uiMapCanvas>
     super.dispose();
   }
 
+  // TODO(port): the camera as map-canvas.tsx:103-199 moves it: `zoom` only
+  // for points at one spot (`zoom ?? 14`), every fit capped at 15, the
+  // marker's 30px top padding kept on later fits, and a refit on resize
+  // (its ResizeObserver).
   @override
   void didUpdateWidget(A2uiMapCanvas oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -184,6 +193,8 @@ class _A2uiMapCanvasState extends State<A2uiMapCanvas>
     _cam.stop();
     _centerAnim = null;
     _zoomAnim = null;
+    _curve?.dispose();
+    _curve = null;
   }
 
   Future<void> _animateTo(
@@ -207,7 +218,7 @@ class _A2uiMapCanvasState extends State<A2uiMapCanvas>
       return;
     }
     _stopCam();
-    final curved = CurvedAnimation(parent: _cam, curve: curve);
+    final curved = _curve = CurvedAnimation(parent: _cam, curve: curve);
     _centerAnim = _LatLngTween(begin: start, end: dest).animate(curved);
     _zoomAnim = Tween<double>(begin: startZ, end: endZ).animate(curved);
     _cam.duration = duration;
@@ -591,12 +602,17 @@ class _A2uiMapCanvasState extends State<A2uiMapCanvas>
                   onZoomOut: () => _zoomBy(-1),
                 ),
               ),
-            // Compact MapLibre-style (i): OSM credit (no flutter_map logo).
+            // Compact MapLibre-style (i) with the basemap's own credit, as
+            // MapLibre's AttributionControl shows each style's sources
+            // (map-canvas.tsx:271).
             if (widget.showAttribution)
               Positioned(
                 right: 6,
                 bottom: 6,
-                child: _MapAttribution(light: streetsChrome),
+                child: _MapAttribution(
+                  light: streetsChrome,
+                  credit: tiles.creditFor(basemap),
+                ),
               ),
           ],
         ),
@@ -870,9 +886,12 @@ class _NumberedPin extends StatelessWidget {
 /// Streets: black glyph @ 0.6 (map.css `opacity(0.6)`). Dark: white @ 0.55
 /// (`invert(1) opacity(0.55)`).
 class _MapAttribution extends StatefulWidget {
-  const _MapAttribution({required this.light});
+  const _MapAttribution({required this.light, required this.credit});
 
   final bool light;
+
+  /// The credit line and the page it links to.
+  final ({String text, String url}) credit;
 
   @override
   State<_MapAttribution> createState() => _MapAttributionState();
@@ -931,18 +950,12 @@ class _MapAttributionState extends State<_MapAttribution> {
                 padding: const EdgeInsets.only(right: 4),
                 child: MouseRegion(
                   cursor: SystemMouseCursors.click,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () {
-                      unawaited(
-                        openSafeUrl(
-                          context,
-                          'https://www.openstreetmap.org/copyright',
-                        ),
-                      );
+                  child: Activatable(
+                    onActivate: () {
+                      unawaited(openSafeUrl(context, widget.credit.url));
                     },
                     child: Text(
-                      '© OpenStreetMap contributors',
+                      widget.credit.text,
                       style: TextStyle(
                         fontSize: 9.5,
                         height: 1.5,
@@ -958,11 +971,7 @@ class _MapAttributionState extends State<_MapAttribution> {
           // Opaque so the 20×20 chip hits even though the “i” glyph is tiny.
           MouseRegion(
             cursor: SystemMouseCursors.click,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: _toggle,
-              child: infoGlyph,
-            ),
+            child: Activatable(onActivate: _toggle, child: infoGlyph),
           ),
         ],
       ),
@@ -972,11 +981,7 @@ class _MapAttributionState extends State<_MapAttribution> {
     if (!_open) {
       return MouseRegion(
         cursor: SystemMouseCursors.click,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: _toggle,
-          child: chip,
-        ),
+        child: Activatable(onActivate: _toggle, child: chip),
       );
     }
     return chip;
@@ -1160,9 +1165,8 @@ class _ZoomButtonState extends State<_ZoomButton> {
         cursor: SystemMouseCursors.click,
         onEnter: (_) => setState(() => _hover = true),
         onExit: (_) => setState(() => _hover = false),
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: widget.onPressed,
+        child: Activatable(
+          onActivate: widget.onPressed,
           child: ColoredBox(
             color: _hover ? hoverBg : const Color(0x00000000),
             child: SizedBox(
@@ -1254,4 +1258,4 @@ class _TrackpadMapGestureRecognizer extends OneSequenceGestureRecognizer {
   void didStopTrackingLastPointer(int pointer) {}
 }
 
-// PORT STATUS: confidence=high todos=0 upstream=examples/showcases/a2ui-playground/src/a2ui/catalog/renderers/map/map-canvas.tsx
+// PORT STATUS: confidence=medium todos=1 upstream=examples/showcases/a2ui-playground/src/a2ui/catalog/renderers/map/map-canvas.tsx

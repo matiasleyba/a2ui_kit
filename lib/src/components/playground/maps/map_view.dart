@@ -2,6 +2,7 @@ import 'package:a2ui_flutter/a2ui_flutter.dart';
 import 'package:a2ui_kit/src/components/playground/common.dart';
 import 'package:a2ui_kit/src/components/playground/maps/map_chrome.dart';
 import 'package:a2ui_kit/src/components/playground/maps/map_helpers.dart';
+import 'package:a2ui_kit/src/components/standard/inputs/controls.dart';
 import 'package:a2ui_kit/src/document/props.g.dart';
 import 'package:a2ui_kit/src/foundation/map/map_canvas.dart';
 import 'package:a2ui_kit/src/foundation/node_watch.dart';
@@ -16,11 +17,18 @@ Widget buildMapView(
 ) {
   final view = MapViewProps(props);
   final places = parsePlaces(view.markers);
-  return _MapViewBody(
-    title: view.title,
-    height: clampMapHeight(view.height),
-    zoom: view.zoom,
-    places: places,
+  // An inline-size container (PlaceList's `@container`; the other cards'
+  // map has no width of its own in CSS either): the card answers its
+  // intrinsic widths itself, so a Row or Grid asking for them never reaches
+  // flutter_map's LayoutBuilder, which can't answer.
+  return InlineSizeContainer(
+    inset: 2,
+    child: _MapViewBody(
+      title: view.title,
+      height: clampMapHeight(view.height),
+      zoom: view.zoom,
+      places: places,
+    ),
   );
 }
 
@@ -42,26 +50,15 @@ class _MapViewBody extends StatefulWidget {
 }
 
 class _MapViewBodyState extends State<_MapViewBody> {
+  // Upstream's MapView keeps one `active` (maps.tsx:142-189): a chip's
+  // hover sets it, leaving clears it, a click toggles it. Its MapCanvas
+  // gets no `focus` or `followActive`, so the camera stays where the fit
+  // put it and only the highlight moves.
   int? _active;
-  int? _focus;
-  bool _hovering = false;
 
-  int? get _followIndex => _hovering ? _active : _focus;
+  void _set(int? i) => setState(() => _active = i);
 
-  void _onHover(int i, bool inside) {
-    setState(() {
-      _hovering = inside;
-      _active = inside ? i : _focus;
-    });
-  }
-
-  void _onSelect(int i) {
-    setState(() {
-      _focus = _focus == i ? null : i;
-      _active = _focus;
-      _hovering = false;
-    });
-  }
+  void _toggle(int i) => _set(_active == i ? null : i);
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +71,7 @@ class _MapViewBodyState extends State<_MapViewBody> {
           point: places[i].point,
           label: '${i + 1}',
           active: _active == i,
-          onTap: () => _onSelect(i),
+          onTap: () => _toggle(i),
         ),
     ];
     final showHeader = (widget.title?.isNotEmpty ?? false) || places.isNotEmpty;
@@ -109,15 +106,8 @@ class _MapViewBodyState extends State<_MapViewBody> {
                 height: widget.height,
                 zoom: widget.zoom,
                 fitPadding: const EdgeInsets.all(56),
-                activeIndex: _followIndex,
-                focusIndex: _focus,
-                // Smooth ease/fly between chips & pins (official PlaceList feel).
-                followActive: _hovering || _focus != null,
-                onMapTap: () => setState(() {
-                  _active = null;
-                  _focus = null;
-                  _hovering = false;
-                }),
+                activeIndex: _active,
+                onMapTap: () => _set(null),
               ),
             mapFrameBorder(tokens),
             if (places.isNotEmpty)
@@ -132,8 +122,8 @@ class _MapViewBodyState extends State<_MapViewBody> {
                         index: i + 1,
                         name: places[i].name,
                         active: _active == i,
-                        onHover: (inside) => _onHover(i, inside),
-                        onTap: () => _onSelect(i),
+                        onHover: (inside) => _set(inside ? i : null),
+                        onTap: () => _toggle(i),
                       ),
                     ],
                   ],
@@ -168,8 +158,9 @@ class _MarkerChip extends StatelessWidget {
     return MouseRegion(
       onEnter: (_) => onHover(true),
       onExit: (_) => onHover(false),
-      child: GestureDetector(
-        onTap: onTap,
+      child: Activatable(
+        onActivate: onTap,
+        borderRadius: BorderRadius.circular(999),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 220),
           child: AnimatedContainer(

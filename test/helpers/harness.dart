@@ -78,7 +78,15 @@ class TestSurfaces {
   /// A processor over [catalog] (the playground catalog by default).
   TestSurfaces({CatalogImplementation? catalog})
     : processor = MessageProcessor<ComponentImplementation>(
-        catalogs: [catalog ?? a2uiKitCatalog()],
+        // Offline map tiles: no test reaches the network (RULEBOOK §1).
+        catalogs: [
+          catalog ??
+              a2uiKitCatalog(
+                options: const A2uiKitOptions(
+                  mapTiles: A2uiMapTiles.offlineTiles,
+                ),
+              ),
+        ],
         reportErrorsOnly: true,
       ) {
     processor.model.onSurfaceCreated.subscribe((surface) {

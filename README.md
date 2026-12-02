@@ -53,7 +53,10 @@ nothing yet: they arrive release by release.
 Maps use `flutter_map` with the playground's MapLibre styles: CARTO Voyager /
 Dark Matter for streets and dark, [OpenFreeMap](https://openfreemap.org/)
 Liberty when `basemap` is `liberty`. Pass `A2uiKitOptions(mapTiles: …)` to
-override, or `A2uiMapTiles.offlineTiles` in tests.
+override, or `A2uiMapTiles.offlineTiles` in tests. A map fetches its style,
+fonts and tiles from those servers on the user's device: they are
+third-party services with their own terms, credited in the map's (i)
+control. Point `mapTiles` at your own server to keep maps off them.
 
 `Blueprint` is outside that catalog. The playground's agent emits it while a
 component's props are still streaming (`of`, `h`, `state`, `hideName`).

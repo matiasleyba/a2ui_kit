@@ -155,6 +155,9 @@ Widget buildEventCard(
                     )
                   else
                     const Spacer(),
+                  // TODO(port): the RSVP button is `shrink-0`; a long label at
+                  // 320px and text scale 2 overflows the row (CSS lets it
+                  // spill; a RenderFlex reports it). Needs CssFlex here.
                   if (action != null)
                     DomainPrimaryButton(
                       label: view.actionLabel ?? 'RSVP',
@@ -292,7 +295,10 @@ class _EventBody extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 4,
                   children: [
-                    if (when.isNotEmpty) _Meta('Clock', when, tokens),
+                    // The time wraps; venue and host are `truncate`
+                    // (renderers__domain.tsx:676-695).
+                    if (when.isNotEmpty)
+                      _Meta('Clock', when, tokens, wrap: true),
                     if (view.venue case final String venue
                         when venue.isNotEmpty)
                       _Meta('MapPin', venue, tokens),
@@ -321,16 +327,22 @@ BoxShadow _dateShadow(Color color) {
 }
 
 class _Meta extends StatelessWidget {
-  const _Meta(this.icon, this.text, this.tokens);
+  const _Meta(this.icon, this.text, this.tokens, {this.wrap = false});
 
   final String icon;
   final String text;
   final A2uiPlaygroundTokens tokens;
 
+  /// Whether the text wraps instead of ending in an ellipsis.
+  final bool wrap;
+
   @override
   Widget build(BuildContext context) {
     return Row(
       spacing: 6,
+      crossAxisAlignment: wrap
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.center,
       children: [
         LucideGlyph(
           lucideImport(icon, LucideRelease.playground),
@@ -340,8 +352,8 @@ class _Meta extends StatelessWidget {
         Expanded(
           child: Text(
             text,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            maxLines: wrap ? null : 1,
+            overflow: wrap ? null : TextOverflow.ellipsis,
             style: playgroundText(12.5, color: tokens.mutedForeground),
           ),
         ),
@@ -376,4 +388,4 @@ class _Dot extends StatelessWidget {
   }
 }
 
-// PORT STATUS: confidence=high todos=0 upstream=examples/showcases/a2ui-playground/src/a2ui/catalog/renderers/domain.tsx
+// PORT STATUS: confidence=high todos=1 upstream=examples/showcases/a2ui-playground/src/a2ui/catalog/renderers/domain.tsx

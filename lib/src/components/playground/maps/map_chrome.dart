@@ -190,8 +190,10 @@ class MapSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = playgroundTokens(context);
+    // `bg-[#f2efe9] dark:bg-[#0e0e11]` (maps.tsx:33).
+    final dark = A2uiKitScope.themeOf(context).brightness == Brightness.dark;
     return ColoredBox(
-      color: const Color(0xfff2efe9),
+      color: dark ? const Color(0xff0e0e11) : const Color(0xfff2efe9),
       child: CustomPaint(
         painter: const _MapGridPainter(),
         child: Center(

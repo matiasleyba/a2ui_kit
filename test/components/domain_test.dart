@@ -1,6 +1,8 @@
 // Widget tests of the playground's Domain cards.
 
 import 'package:a2ui_kit/a2ui_kit.dart';
+import 'package:a2ui_kit/src/components/playground/domain/domain_chrome.dart'
+    show domainParseDate;
 import 'package:a2ui_kit/src/components/playground/domain/stock_ticker.dart';
 import 'package:a2ui_kit/src/theme/tone_colors.dart';
 import 'package:flutter/widgets.dart';
@@ -545,6 +547,52 @@ void main() {
         textScale: 2,
       );
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('dates as new Date reads them (ours)', () {
+    test('words, slashes and a weekday in front, at local midnight', () {
+      final day = DateTime(2026, 11, 14);
+      for (final text in [
+        'Nov 14 2026',
+        'Nov 14, 2026',
+        'November 14, 2026',
+        'Sat, Nov 14, 2026',
+        'Saturday, November 14, 2026',
+        '14 Nov 2026',
+        '11/14/2026',
+        '2026/11/14',
+      ]) {
+        expect(domainParseDate(text), day, reason: text);
+      }
+    });
+
+    test('a year and month is UTC, as JavaScript reads it', () {
+      expect(domainParseDate('2026-11'), DateTime.utc(2026, 11).toLocal());
+    });
+
+    test('free text is null', () {
+      expect(domainParseDate('Tomorrow evening'), isNull);
+      expect(domainParseDate('Smarch 14 2026'), isNull);
+    });
+  });
+
+  group('EventCard time line (ours)', () {
+    testWidgets('wraps where venue and host stay on one line', (tester) async {
+      const time = 'Doors at 6:30 PM, talks from 7 PM, drinks after 9 PM';
+      await pumpComponents(tester, [
+        {
+          'id': 'root',
+          'component': 'EventCard',
+          'title': 'Long evening',
+          'date': '2026-11-14',
+          'time': time,
+          'venue': 'The Foundry',
+        },
+      ], width: 320);
+      final line = tester.widget<Text>(find.textContaining('Doors at 6:30 PM'));
+      expect(line.maxLines, isNull);
+      expect(tester.widget<Text>(find.text('The Foundry')).maxLines, 1);
     });
   });
 }
