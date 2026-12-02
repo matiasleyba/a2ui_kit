@@ -65,7 +65,8 @@ Widget buildComparisonTable(
             builder: (context, constraints) {
               final scale = MediaQuery.textScalerOf(context).scale(1);
               final featureWidth = 168.0 * scale;
-              final minOption = 112.0 * scale;
+              // Fits the "Recommended" chip at 11px without clipping.
+              final minOption = 128.0 * scale;
               final optionCount = options.length;
               final minTable = featureWidth + minOption * optionCount;
               final viewport = constraints.maxWidth.isFinite
@@ -207,16 +208,18 @@ Widget _optionHeader(
             Container(
               margin: EdgeInsets.only(bottom: 4 * scale),
               constraints: BoxConstraints(minHeight: 20 * scale),
-              padding: EdgeInsets.symmetric(horizontal: 8 * scale),
+              padding: EdgeInsets.symmetric(horizontal: 6 * scale),
+              alignment: Alignment.center,
               decoration: BoxDecoration(
                 // Solid fill + on-accent ink: accent-on-accent washes fail on
                 // pastel chat colors (pink/peach) in light mode.
                 color: accent,
                 borderRadius: BorderRadius.circular(999),
               ),
-              child: Align(
-                widthFactor: 1,
-                heightFactor: 1,
+              // Column cells are narrow; scale the label down instead of
+              // clipping to "Recomende".
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
                 child: Text(
                   'Recommended',
                   maxLines: 1,
