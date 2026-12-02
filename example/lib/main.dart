@@ -274,7 +274,7 @@ class _GalleryHeader extends StatelessWidget {
                 onPressed: () => Scaffold.of(context).openDrawer(),
                 icon: Icon(Icons.menu, color: colors.foreground),
               ),
-            A2uiSiteMark(color: colors.foreground),
+            const FlutterLogoMark(size: 26),
             const SizedBox(width: 10),
             Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -302,8 +302,6 @@ class _GalleryHeader extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(width: 12),
-            const FlutterLogoMark(),
             const SizedBox(width: 16),
             Container(width: 1, height: 28, color: colors.border),
             const SizedBox(width: 16),
