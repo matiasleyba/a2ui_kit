@@ -40,7 +40,7 @@ Widget buildLocationCard(
   final category = view.category;
   final hours = view.hours;
   final rating = view.rating;
-  final accent = tokens.toneColor(A2uiTone.accent);
+  final accent = kitAccent(tokens);
   final textScale = MediaQuery.textScalerOf(context).scale(1);
 
   // An inline-size container (PlaceList's `@container`; the other cards'
@@ -305,14 +305,12 @@ class _ActionButtonState extends State<_ActionButton> {
     final Color border;
     final Color ink;
     if (widget.filled) {
+      final onAccent = kitAccentOn(widget.accent);
       bg = _hover
-          ? Color.alphaBlend(
-              const Color(0xffffffff).withValues(alpha: .2),
-              widget.accent,
-            )
+          ? Color.alphaBlend(onAccent.withValues(alpha: .2), widget.accent)
           : widget.accent;
       border = bg;
-      ink = const Color(0xffffffff);
+      ink = onAccent;
     } else {
       bg = _hover
           ? widget.foreground.withValues(alpha: .06)

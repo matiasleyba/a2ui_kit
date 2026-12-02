@@ -773,6 +773,7 @@ class _NumberedPin extends StatelessWidget {
     // Official: active → 1.18; else hover → 1.10; else 1.0.
     final scale = active ? 1.18 : (hover ? 1.10 : 1.0);
     final fill = active || hover ? accentActive : accent;
+    final onFill = kitAccentOn(fill);
     // Official shadows:
     // idle:  0 6px 14px -4px rgba(0,0,0,0.7)
     // active: 0 0 0 4px rgba(167,139,250,0.28), 0 8px 18px -4px rgba(0,0,0,0.8)
@@ -845,9 +846,7 @@ class _NumberedPin extends StatelessWidget {
                         bottomRight: Radius.circular(4),
                       ),
                       border: Border.all(
-                        color: active
-                            ? const Color(0xffffffff)
-                            : const Color(0xffffffff).withValues(alpha: .85),
+                        color: active ? onFill : onFill.withValues(alpha: .85),
                         width: 1.5,
                       ),
                       boxShadow: shadows,
@@ -858,19 +857,21 @@ class _NumberedPin extends StatelessWidget {
                           ? Container(
                               width: 8,
                               height: 8,
-                              decoration: const BoxDecoration(
-                                color: Color(0xffffffff),
+                              decoration: BoxDecoration(
+                                color: onFill,
                                 shape: BoxShape.circle,
                               ),
                             )
                           : Text(
                               label,
-                              style: const TextStyle(
-                                color: Color(0xffffffff),
+                              style: TextStyle(
+                                color: onFill,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
                                 height: 1,
-                                fontFeatures: [FontFeature.tabularFigures()],
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
                               ),
                             ),
                     ),
@@ -1022,6 +1023,7 @@ class _EndPin extends StatelessWidget {
         ? const Color(0xff6ee7b7).withValues(alpha: .2)
         : accentInk.withValues(alpha: .25);
     final fill = start ? const Color(0xff34d399) : accent;
+    final onFill = kitAccentOn(fill);
     return SizedBox(
       width: 28,
       height: 28,
@@ -1040,7 +1042,10 @@ class _EndPin extends StatelessWidget {
             decoration: BoxDecoration(
               color: fill,
               shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xffffffff), width: 2),
+              border: Border.all(
+                color: start ? const Color(0xffffffff) : onFill,
+                width: 2,
+              ),
               boxShadow: [
                 BoxShadow(
                   color: const Color(0xff000000).withValues(alpha: .45),
@@ -1054,8 +1059,8 @@ class _EndPin extends StatelessWidget {
                 : Container(
                     width: 5,
                     height: 5,
-                    decoration: const BoxDecoration(
-                      color: Color(0xffffffff),
+                    decoration: BoxDecoration(
+                      color: onFill,
                       shape: BoxShape.circle,
                     ),
                   ),
