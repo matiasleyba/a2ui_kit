@@ -26,7 +26,9 @@ class MapCardHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = playgroundTokens(context);
-    const violet = Color(0xff6d28d9);
+    final dark = A2uiKitScope.themeOf(context).brightness == Brightness.dark;
+    final accent = kitAccent(tokens);
+    final accentInk = kitAccentInk(accent, dark: dark);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
       child: Row(
@@ -36,13 +38,13 @@ class MapCardHeader extends StatelessWidget {
             height: 24,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: const Color(0xff8b5cf6).withValues(alpha: .15),
+              color: accent.withValues(alpha: .15),
               borderRadius: BorderRadius.circular(6),
             ),
             child: LucideGlyph(
               lucideImport(icon, LucideRelease.playground),
               size: 14,
-              color: violet,
+              color: accentInk,
             ),
           ),
           const SizedBox(width: 8),
@@ -93,17 +95,17 @@ class MapNumberDot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = playgroundTokens(context);
-    const violet = Color(0xffa78bfa);
+    final accent = kitAccent(tokens);
     return AnimatedContainer(
       duration: const Duration(milliseconds: 150),
       width: 20,
       height: 20,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: active ? violet : tokens.foreground.withValues(alpha: .07),
+        color: active ? accent : tokens.foreground.withValues(alpha: .07),
         borderRadius: BorderRadius.circular(999),
         boxShadow: active
-            ? [BoxShadow(color: violet.withValues(alpha: .22), spreadRadius: 3)]
+            ? [BoxShadow(color: accent.withValues(alpha: .22), spreadRadius: 3)]
             : null,
       ),
       child: Text(
@@ -113,7 +115,7 @@ class MapNumberDot extends StatelessWidget {
           10.5,
           weight: FontWeight.w600,
           height: 1,
-          color: active ? const Color(0xffffffff) : tokens.mutedForeground,
+          color: active ? kitAccentOn(accent) : tokens.mutedForeground,
           tabular: true,
         ),
       ),
@@ -214,7 +216,7 @@ class MapSkeleton extends StatelessWidget {
                 child: LucideGlyph(
                   lucideImport('MapPin', LucideRelease.playground),
                   size: 16,
-                  color: const Color(0xff7c3aed),
+                  color: kitAccent(tokens),
                 ),
               ),
               const SizedBox(height: 8),

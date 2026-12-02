@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:a2ui_kit/src/components/playground/common.dart';
 import 'package:a2ui_kit/src/components/standard/inputs/controls.dart';
 import 'package:a2ui_kit/src/foundation/interaction/links.dart';
 import 'package:a2ui_kit/src/foundation/map/map_tiles.dart';
@@ -441,9 +442,13 @@ class _A2uiMapCanvasState extends State<A2uiMapCanvas>
         ? widget.fitPadding.copyWith(top: widget.fitPadding.top + 30)
         : widget.fitPadding;
 
+    final accent = scope != null
+        ? kitAccent(scope.theme.playground)
+        : const Color(0xff8b5cf6);
     final layers = <Widget>[
       buildMapBasemap(tiles, dark: dark, basemap: widget.basemap),
-      if (widget.route.length >= 2) ..._routeLayers(widget.route, dark: dark),
+      if (widget.route.length >= 2)
+        ..._routeLayers(widget.route, dark: dark, accent: accent),
       if (widget.pins.isNotEmpty)
         MarkerLayer(
           markers: [
@@ -621,21 +626,29 @@ class _A2uiMapCanvasState extends State<A2uiMapCanvas>
   }
 }
 
-List<Widget> _routeLayers(List<LatLng> route, {required bool dark}) {
-  // Official ROUTE light/dark stops (map-canvas.tsx).
-  const violet = Color(0xff8b5cf6);
+List<Widget> _routeLayers(
+  List<LatLng> route, {
+  required bool dark,
+  required Color accent,
+}) {
+  // Official ROUTE light/dark stops (map-canvas.tsx); end uses theme accent.
   final glowOpacity = dark ? 0.55 : 0.28;
   final casing = dark ? const Color(0xff1c1530) : const Color(0xffffffff);
+  final accentMid = kitAccentInk(accent, dark: dark);
   final stops = dark
-      ? const [Color(0xff6ee7b7), Color(0xffa78bfa), Color(0xffc4b5fd)]
-      : const [Color(0xff059669), Color(0xff7c3aed), Color(0xff8b5cf6)];
+      ? [const Color(0xff6ee7b7), accentMid, accent]
+      : [
+          const Color(0xff059669),
+          Color.lerp(const Color(0xff059669), accent, 0.55)!,
+          accent,
+        ];
   return [
     PolylineLayer(
       polylines: [
         Polyline(
           points: route,
           strokeWidth: 14,
-          color: violet.withValues(alpha: glowOpacity),
+          color: accent.withValues(alpha: glowOpacity),
         ),
         Polyline(
           points: route,
@@ -751,17 +764,21 @@ class _NumberedPin extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const violet = Color(0xff8b5cf6);
-    const violetActive = Color(0xffa78bfa); // violet-400
+    final scope = A2uiKitScope.maybeOf(context);
+    final dark = scope?.theme.brightness == Brightness.dark;
+    final accent = scope != null
+        ? kitAccent(scope.theme.playground)
+        : const Color(0xff8b5cf6);
+    final accentActive = kitAccentInk(accent, dark: dark);
     // Official: active → 1.18; else hover → 1.10; else 1.0.
     final scale = active ? 1.18 : (hover ? 1.10 : 1.0);
-    final fill = active || hover ? violetActive : violet;
+    final fill = active || hover ? accentActive : accent;
     // Official shadows:
     // idle:  0 6px 14px -4px rgba(0,0,0,0.7)
     // active: 0 0 0 4px rgba(167,139,250,0.28), 0 8px 18px -4px rgba(0,0,0,0.8)
     final shadows = <BoxShadow>[
       if (active)
-        BoxShadow(color: violetActive.withValues(alpha: .28), spreadRadius: 4),
+        BoxShadow(color: accentActive.withValues(alpha: .28), spreadRadius: 4),
       BoxShadow(
         color: const Color(0xff000000).withValues(alpha: active ? .8 : .7),
         blurRadius: active ? 18 : 14,
@@ -798,7 +815,7 @@ class _NumberedPin extends StatelessWidget {
                             width: 20,
                             height: 20,
                             decoration: BoxDecoration(
-                              color: violetActive.withValues(alpha: .5),
+                              color: accentActive.withValues(alpha: .5),
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -995,10 +1012,16 @@ class _EndPin extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scope = A2uiKitScope.maybeOf(context);
+    final dark = scope?.theme.brightness == Brightness.dark;
+    final accent = scope != null
+        ? kitAccent(scope.theme.playground)
+        : const Color(0xff8b5cf6);
+    final accentInk = kitAccentInk(accent, dark: dark);
     final glow = start
         ? const Color(0xff6ee7b7).withValues(alpha: .2)
-        : const Color(0xffc4b5fd).withValues(alpha: .25);
-    final fill = start ? const Color(0xff34d399) : const Color(0xff8b5cf6);
+        : accentInk.withValues(alpha: .25);
+    final fill = start ? const Color(0xff34d399) : accent;
     return SizedBox(
       width: 28,
       height: 28,

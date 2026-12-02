@@ -7,7 +7,6 @@ import 'package:a2ui_kit/src/foundation/icons/lucide.dart';
 import 'package:a2ui_kit/src/foundation/node_watch.dart';
 import 'package:a2ui_kit/src/functions/calc.dart';
 import 'package:a2ui_kit/src/theme/playground_tokens.dart';
-import 'package:a2ui_kit/src/theme/tone_colors.dart';
 import 'package:flutter/widgets.dart';
 
 /// The playground `RecipeCard`: a title, meta, an ingredient checklist
@@ -64,9 +63,8 @@ class _RecipeCardState extends State<_RecipeCard> {
     ];
     final image = view.image;
     final hasImage = image != null && image.isNotEmpty;
-    final violetInk = dark
-        ? TailwindPalette.violet[200]!
-        : TailwindPalette.violet[800]!;
+    final accent = kitAccent(tokens);
+    final accentInk = kitAccentInk(accent, dark: dark);
     return domainCard(
       tokens: tokens,
       child: LayoutBuilder(
@@ -143,12 +141,9 @@ class _RecipeCardState extends State<_RecipeCard> {
                               DomainChip(
                                 text: tag,
                                 tokens: tokens,
-                                foreground: violetInk,
-                                background: TailwindPalette.violet[500]!
-                                    .withValues(alpha: .1),
-                                border: TailwindPalette.violet[400]!.withValues(
-                                  alpha: .2,
-                                ),
+                                foreground: accentInk,
+                                background: accent.withValues(alpha: .1),
+                                border: accent.withValues(alpha: .2),
                               ),
                           ],
                         ),
@@ -171,6 +166,7 @@ class _RecipeCardState extends State<_RecipeCard> {
                               onToggle: _toggle,
                               tokens: tokens,
                               dark: dark,
+                              accent: accent,
                             ),
                           ),
                           Expanded(
@@ -178,7 +174,8 @@ class _RecipeCardState extends State<_RecipeCard> {
                             child: _Steps(
                               steps: steps,
                               tokens: tokens,
-                              ink: violetInk,
+                              ink: accentInk,
+                              accent: accent,
                             ),
                           ),
                         ],
@@ -192,8 +189,14 @@ class _RecipeCardState extends State<_RecipeCard> {
                             onToggle: _toggle,
                             tokens: tokens,
                             dark: dark,
+                            accent: accent,
                           ),
-                          _Steps(steps: steps, tokens: tokens, ink: violetInk),
+                          _Steps(
+                            steps: steps,
+                            tokens: tokens,
+                            ink: accentInk,
+                            accent: accent,
+                          ),
                         ],
                       ),
               ),
@@ -212,6 +215,7 @@ class _Ingredients extends StatelessWidget {
     required this.onToggle,
     required this.tokens,
     required this.dark,
+    required this.accent,
   });
 
   final List<String> ingredients;
@@ -219,6 +223,7 @@ class _Ingredients extends StatelessWidget {
   final void Function(int index) onToggle;
   final A2uiPlaygroundTokens tokens;
   final bool dark;
+  final Color accent;
 
   @override
   Widget build(BuildContext context) {
@@ -270,7 +275,7 @@ class _Ingredients extends StatelessWidget {
                     width: constraints.maxWidth * fraction,
                     height: 3,
                     decoration: BoxDecoration(
-                      color: TailwindPalette.violet[400],
+                      color: accent,
                       borderRadius: BorderRadius.circular(999),
                     ),
                   ),
@@ -378,11 +383,17 @@ class _IngredientState extends State<_Ingredient> {
 }
 
 class _Steps extends StatelessWidget {
-  const _Steps({required this.steps, required this.tokens, required this.ink});
+  const _Steps({
+    required this.steps,
+    required this.tokens,
+    required this.ink,
+    required this.accent,
+  });
 
   final List<String> steps;
   final A2uiPlaygroundTokens tokens;
   final Color ink;
+  final Color accent;
 
   @override
   Widget build(BuildContext context) {
@@ -409,12 +420,8 @@ class _Steps extends StatelessWidget {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: TailwindPalette.violet[500]!.withValues(alpha: .1),
-                      border: Border.all(
-                        color: TailwindPalette.violet[400]!.withValues(
-                          alpha: .3,
-                        ),
-                      ),
+                      color: accent.withValues(alpha: .1),
+                      border: Border.all(color: accent.withValues(alpha: .3)),
                     ),
                     child: Text(
                       '${i + 1}',

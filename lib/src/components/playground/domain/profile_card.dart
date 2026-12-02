@@ -10,7 +10,6 @@ import 'package:a2ui_kit/src/foundation/icons/lucide.dart';
 import 'package:a2ui_kit/src/foundation/layout/render_css_grid.dart';
 import 'package:a2ui_kit/src/foundation/node_watch.dart';
 import 'package:a2ui_kit/src/theme/playground_tokens.dart';
-import 'package:a2ui_kit/src/theme/tone_colors.dart';
 import 'package:flutter/widgets.dart';
 
 /// The playground `ProfileCard`: a person, with a banner, avatar, role,
@@ -102,6 +101,7 @@ Widget buildProfileCard(
                       src: view.avatar,
                       name: name,
                       ring: tokens.surface,
+                      tokens: tokens,
                       dark: dark,
                     ),
                     if (view.location case final String location
@@ -285,19 +285,20 @@ class _Avatar extends StatelessWidget {
     required this.src,
     required this.name,
     required this.ring,
+    required this.tokens,
     required this.dark,
   });
 
   final String? src;
   final String name;
   final Color ring;
+  final A2uiPlaygroundTokens tokens;
   final bool dark;
 
   @override
   Widget build(BuildContext context) {
-    final fallback = dark
-        ? TailwindPalette.violet[200]!
-        : TailwindPalette.violet[800]!;
+    final accent = kitAccent(tokens);
+    final fallback = kitAccentInk(accent, dark: dark);
     return Container(
       width: 64,
       height: 64,
@@ -307,7 +308,7 @@ class _Avatar extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: ColoredBox(
-        color: TailwindPalette.violet[500]!.withValues(alpha: .2),
+        color: accent.withValues(alpha: .2),
         child: Stack(
           fit: StackFit.expand,
           children: [

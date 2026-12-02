@@ -118,9 +118,10 @@ bool domainDark(BuildContext context) =>
     A2uiKitScope.themeOf(context).brightness == Brightness.dark;
 
 /// `--primary` and `--primary-foreground` (`globals.css`).
-(Color, Color) domainPrimary({required bool dark}) => dark
-    ? (oklch(.72, .17, 292), oklch(.16, .02, 292))
-    : (oklch(.5, .2, 292), oklch(.985, .005, 292));
+(Color, Color) domainPrimary(A2uiPlaygroundTokens tokens) {
+  final fill = kitAccent(tokens);
+  return (fill, kitAccentOn(fill));
+}
 
 /// `--input`: the ink at 15% in the light, white at 11% in the dark.
 Color domainInputBorder(A2uiPlaygroundTokens tokens, {required bool dark}) =>
@@ -264,7 +265,8 @@ class DomainPrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (fill, ink) = domainPrimary(dark: domainDark(context));
+    final tokens = playgroundTokens(context);
+    final (fill, ink) = domainPrimary(tokens);
     const radius = BorderRadius.all(Radius.circular(8));
     return Semantics(
       button: true,
@@ -307,7 +309,7 @@ class DomainCheckbox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = domainDark(context);
-    final (fill, ink) = domainPrimary(dark: dark);
+    final (fill, ink) = domainPrimary(tokens);
     return Container(
       width: 16,
       height: 16,

@@ -1,5 +1,6 @@
 import 'package:a2ui_flutter/a2ui_flutter.dart';
 import 'package:a2ui_kit/src/components/playground/common.dart';
+import 'package:a2ui_kit/src/components/playground/domain/domain_chrome.dart';
 import 'package:a2ui_kit/src/components/playground/maps/map_chrome.dart';
 import 'package:a2ui_kit/src/components/playground/maps/map_helpers.dart';
 import 'package:a2ui_kit/src/document/props.g.dart';
@@ -19,6 +20,7 @@ Widget buildRouteMap(
 ) {
   final view = RouteMapProps(props);
   final tokens = playgroundTokens(context);
+  final accent = kitAccent(tokens);
   final route = parseRouteCoordinates(view.coordinates);
   final from = view.from ?? '';
   final to = view.to ?? '';
@@ -154,14 +156,17 @@ Widget buildRouteMap(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
               child: Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Row(
                       children: [
-                        _LegendDot(color: Color(0xff34d399), label: 'Start'),
-                        SizedBox(width: 12),
+                        const _LegendDot(
+                          color: Color(0xff34d399),
+                          label: 'Start',
+                        ),
+                        const SizedBox(width: 12),
                         Flexible(
                           child: _LegendDot(
-                            color: Color(0xff8b5cf6),
+                            color: accent,
                             label: 'Destination',
                             ring: true,
                           ),
@@ -202,8 +207,11 @@ class _Endpoint extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = playgroundTokens(context);
+    final dark = domainDark(context);
+    final accent = kitAccent(tokens);
+    final accentInk = kitAccentInk(accent, dark: dark);
     final start = tone == _Tone.start;
-    final ink = start ? const Color(0xff047857) : const Color(0xff6d28d9);
+    final ink = start ? const Color(0xff047857) : accentInk;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -214,12 +222,12 @@ class _Endpoint extends StatelessWidget {
           decoration: BoxDecoration(
             color: start
                 ? const Color(0xff34d399).withValues(alpha: .1)
-                : const Color(0xff8b5cf6).withValues(alpha: .15),
+                : accent.withValues(alpha: .15),
             shape: BoxShape.circle,
             border: Border.all(
               color: start
                   ? const Color(0xff34d399).withValues(alpha: .3)
-                  : const Color(0xff8b5cf6).withValues(alpha: .3),
+                  : accent.withValues(alpha: .3),
             ),
           ),
           child: start
@@ -262,6 +270,8 @@ class _StatPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = playgroundTokens(context);
+    final dark = domainDark(context);
+    final iconColor = kitAccentInk(kitAccent(tokens), dark: dark);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: tokens.surface.withValues(alpha: .85),
@@ -283,7 +293,7 @@ class _StatPill extends StatelessWidget {
             LucideGlyph(
               lucideImport(icon, LucideRelease.playground),
               size: 14,
-              color: const Color(0xff7c3aed),
+              color: iconColor,
             ),
             const SizedBox(width: 6),
             Text(
