@@ -19,7 +19,7 @@ unchanged.
 
 ## Why a2ui_kit
 
-- **69 components today**, more in every release: layout, text, maths,
+- **75 components today**, more in every release: layout, text, maths,
   tables, charts, forms, lists, schedules, ratings, maps and media.
 - **The same JSON as the web.** Component names, props and JSON Schemas are
   CopilotKit's, and an agent's messages are checked as CopilotKit checks
@@ -43,8 +43,9 @@ unchanged.
 | Cards and prompts | EntityCard, FollowUp |
 | Media and notices | Image, Icon, Svg, Alert, Callout, PulseIndicator |
 | Maps | MapView, RouteMap, LocationCard, PlaceList |
+| Domain | WeatherCard, ProfileCard, ReceiptCard, EventCard, StockTicker, RecipeCard |
 
-All 16 functions run, `calc` and `series` included. The catalog's other 52
+All 16 functions run, `calc` and `series` included. The catalog's other 46
 components (practice cards, more charts, business cards and more) are in
 the catalog already, so payloads that use them validate, but they draw
 nothing yet: they arrive release by release.

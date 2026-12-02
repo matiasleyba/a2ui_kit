@@ -69,6 +69,66 @@ DateTime? _parseDate(String text) {
 
 String _pad(int value, int width) => '$value'.padLeft(width, '0');
 
+/// JavaScript's `new Date(text)` (V8) for a calendar date written in
+/// words or with slashes, at local midnight: `Nov 14 2026`, `Nov 14, 2026`,
+/// `November 14, 2026`, `Sat, Nov 14, 2026`, `14 Nov 2026`, `11/14/2026`
+/// and `2026/11/14`. A month is any word starting with its first three
+/// letters, as V8 reads it; a weekday in front is skipped. ISO forms are
+/// [dateOf]'s. Null for anything else.
+// TODO(port): the rest of V8's legacy date parser (times, zones, two-digit
+// years); those strings read as null here.
+DateTime? jsLegacyDate(String text) {
+  final trimmed = text.trim().replaceFirst(_leadingWeekday, '');
+  DateTime? local(int year, int month, int day) {
+    if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+    return DateTime(year, month, day);
+  }
+
+  int? monthOf(String word) {
+    final index = _monthPrefixes.indexOf(word.substring(0, 3).toLowerCase());
+    return index < 0 ? null : index + 1;
+  }
+
+  if (_monthDayYear.firstMatch(trimmed) case final m?) {
+    final month = monthOf(m[1]!);
+    return month == null
+        ? null
+        : local(int.parse(m[3]!), month, int.parse(m[2]!));
+  }
+  if (_dayMonthYear.firstMatch(trimmed) case final m?) {
+    final month = monthOf(m[2]!);
+    return month == null
+        ? null
+        : local(int.parse(m[3]!), month, int.parse(m[1]!));
+  }
+  if (_slashMonthFirst.firstMatch(trimmed) case final m?) {
+    return local(int.parse(m[3]!), int.parse(m[1]!), int.parse(m[2]!));
+  }
+  if (_slashYearFirst.firstMatch(trimmed) case final m?) {
+    return local(int.parse(m[1]!), int.parse(m[2]!), int.parse(m[3]!));
+  }
+  return null;
+}
+
+const List<String> _monthPrefixes = [
+  'jan', 'feb', 'mar', 'apr', 'may', 'jun', //
+  'jul', 'aug', 'sep', 'oct', 'nov', 'dec',
+];
+final RegExp _leadingWeekday = RegExp(
+  r'^(sun|mon|tue|wed|thu|fri|sat)[a-z]*\.?,?\s+',
+  caseSensitive: false,
+);
+final RegExp _monthDayYear = RegExp(
+  r'^([a-z]{3,})\.?\s+(\d{1,2}),?\s+(\d{4})$',
+  caseSensitive: false,
+);
+final RegExp _dayMonthYear = RegExp(
+  r'^(\d{1,2})\s+([a-z]{3,})\.?,?\s+(\d{4})$',
+  caseSensitive: false,
+);
+final RegExp _slashMonthFirst = RegExp(r'^(\d{1,2})/(\d{1,2})/(\d{4})$');
+final RegExp _slashYearFirst = RegExp(r'^(\d{4})/(\d{1,2})/(\d{1,2})$');
+
 /// A TR35 field is a run of one letter ("EEE" is one abbreviated weekday,
 /// not three), and text in single quotes is literal. Letters that are not
 /// fields stay as they are.
@@ -239,4 +299,4 @@ Map<String, Object? Function(Map<String, Object?> args)> copilotKitFormatting(
   };
 }
 
-// PORT STATUS: confidence=medium todos=0 upstream=packages/core/src/generative-ui/functions.ts
+// PORT STATUS: confidence=medium todos=1 upstream=packages/core/src/generative-ui/functions.ts
