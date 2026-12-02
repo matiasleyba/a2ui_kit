@@ -70,14 +70,7 @@ List<A2uiMapPlace> parsePlaces(List<Object?> raw) {
     // Official validPoints: keep any object with finite lon/lat; name may be "".
     final lat = _number(map['lat']);
     final lon = _number(map['lon']);
-    if (lat == null ||
-        lon == null ||
-        lat < -90 ||
-        lat > 90 ||
-        lon < -180 ||
-        lon > 180) {
-      continue;
-    }
+    if (lat == null || lon == null || !_isLngLat(lon, lat)) continue;
     out.add(
       A2uiMapPlace(
         id: _optionalString(map['id']),
@@ -101,9 +94,11 @@ List<LatLng> parseRouteCoordinates(List<Object?> raw) {
   for (final item in raw) {
     final value = ComponentProps.unwrap(item);
     if (value is! List || value.length < 2) continue;
+    // geo.ts `validPath`: a pair out of range (lon and lat swapped) is
+    // dropped, as LatLngBounds asserts on it.
     final lon = _number(value[0]);
     final lat = _number(value[1]);
-    if (lat == null || lon == null) continue;
+    if (lat == null || lon == null || !_isLngLat(lon, lat)) continue;
     out.add(LatLng(lat, lon));
   }
   return out;
@@ -116,7 +111,7 @@ double clampMapHeight(
   double min = 160,
   double max = 640,
 }) {
-  final h = height ?? fallback;
+  final h = height != null && height.isFinite ? height : fallback;
   if (h < min) return min;
   if (h > max) return max;
   return h;
@@ -127,13 +122,14 @@ String? _optionalString(Object? raw) {
   return text.isEmpty ? null : text;
 }
 
-double? _number(Object? raw) {
-  final value = ComponentProps.unwrap(raw);
-  return switch (value) {
-    final num n => n.toDouble(),
-    final String s => double.tryParse(s),
-    _ => null,
-  };
-}
+/// geo.ts `finite`: a number, and finite. A string is not one.
+double? _number(Object? raw) => switch (ComponentProps.unwrap(raw)) {
+  final num n when n.isFinite => n.toDouble(),
+  _ => null,
+};
+
+/// geo.ts `isLngLat`: both finite and in range.
+bool _isLngLat(double lon, double lat) =>
+    lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180;
 
 // PORT STATUS: confidence=high todos=0 upstream=examples/showcases/a2ui-playground/src/a2ui/catalog/definitions/maps.ts

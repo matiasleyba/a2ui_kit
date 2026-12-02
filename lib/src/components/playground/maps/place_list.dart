@@ -2,10 +2,13 @@ import 'package:a2ui_flutter/a2ui_flutter.dart';
 import 'package:a2ui_kit/src/components/playground/common.dart';
 import 'package:a2ui_kit/src/components/playground/maps/map_chrome.dart';
 import 'package:a2ui_kit/src/components/playground/maps/map_helpers.dart';
+import 'package:a2ui_kit/src/components/standard/inputs/controls.dart';
 import 'package:a2ui_kit/src/document/props.g.dart';
 import 'package:a2ui_kit/src/foundation/map/map_canvas.dart';
 import 'package:a2ui_kit/src/foundation/map/map_tiles.dart';
 import 'package:a2ui_kit/src/foundation/node_watch.dart';
+import 'package:a2ui_kit/src/functions/calc.dart'
+    show jsMathRound, jsNumberString, jsToFixed;
 import 'package:a2ui_kit/src/theme/playground_tokens.dart';
 import 'package:flutter/widgets.dart';
 
@@ -18,14 +21,28 @@ Widget buildPlaceList(
 ) {
   final view = PlaceListProps(props);
   final places = parsePlaces(view.places);
-  final selected = view.selected?.round();
-  return _PlaceListBody(
-    title: view.title,
-    source: view.source,
-    height: view.height ?? 340,
-    basemap: _basemap(view.basemap),
-    initialSelected: selected,
-    places: places,
+  // TODO(port): the list scrolls a picked row in as `block: "nearest"`
+  // (maps.tsx), only within the list, rows not yet built included, and
+  // has a max-height rather than a fixed one on narrow cards.
+  final raw = view.selected;
+  final selected = raw != null && raw.isFinite ? raw.round() : null;
+  // An inline-size container (PlaceList's `@container`; the other cards'
+  // map has no width of its own in CSS either): the card answers its
+  // intrinsic widths itself, so a Row or Grid asking for them never reaches
+  // flutter_map's LayoutBuilder, which can't answer.
+  return InlineSizeContainer(
+    inset: 2,
+    child: _PlaceListBody(
+      title: view.title,
+      source: view.source,
+      height: switch (view.height) {
+        final h? when h.isFinite && h >= 0 => h,
+        _ => 340,
+      },
+      basemap: _basemap(view.basemap),
+      initialSelected: selected,
+      places: places,
+    ),
   );
 }
 
@@ -282,8 +299,9 @@ class _PlaceRow extends StatelessWidget {
             place.description != null && place.description!.isNotEmpty);
     return MouseRegion(
       onEnter: (_) => onHover(),
-      child: GestureDetector(
-        onTap: onTap,
+      child: Activatable(
+        onActivate: onTap,
+        borderRadius: BorderRadius.circular(10),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           margin: const EdgeInsets.symmetric(vertical: 2),
@@ -354,14 +372,24 @@ class _PlaceRow extends StatelessWidget {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
+                                // TODO(port): upstream hides the category
+                                // below a 420px container (`hidden
+                                // @[420px]:inline`, maps.tsx:440-443); here
+                                // it shows, bounded so the row never overflows.
                                 if (showCategory) ...[
-                                  Text(
-                                    place.category!,
-                                    style: playgroundText(
-                                      11,
-                                      weight: FontWeight.w400,
-                                      color: tokens.mutedForeground.withValues(
-                                        alpha: .8,
+                                  ConstrainedBox(
+                                    constraints: const BoxConstraints(
+                                      maxWidth: 120,
+                                    ),
+                                    child: Text(
+                                      place.category!,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: playgroundText(
+                                        11,
+                                        weight: FontWeight.w400,
+                                        color: tokens.mutedForeground
+                                            .withValues(alpha: .8),
                                       ),
                                     ),
                                   ),
@@ -397,8 +425,8 @@ class _PlaceRow extends StatelessWidget {
 }
 
 String _formatDistance(double km) {
-  if (km < 1) return '${(km * 1000).round()} m';
-  return '${km.toStringAsFixed(1)} km';
+  if (km < 1) return '${jsNumberString(jsMathRound(km * 1000))} m';
+  return '${jsToFixed(km, 1)} km';
 }
 
-// PORT STATUS: confidence=high todos=0 upstream=examples/showcases/a2ui-playground/src/a2ui/catalog/renderers/maps.tsx
+// PORT STATUS: confidence=high todos=2 upstream=examples/showcases/a2ui-playground/src/a2ui/catalog/renderers/maps.tsx

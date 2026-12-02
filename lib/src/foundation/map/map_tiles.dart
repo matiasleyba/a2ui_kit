@@ -28,8 +28,7 @@ class A2uiMapTiles {
     this.darkStyleUri = _darkMatter,
     this.streetsStyleUri = _voyager,
     this.libertyStyleUri = _liberty,
-    // flutter_map's RichAttributionWidget shows OSM + "Made with flutter_map".
-    this.attribution = 'OpenStreetMap contributors',
+    this.attribution,
     this.offline = false,
     this.placeholderColor = const Color(0xfff2efe9),
     this.apiKey,
@@ -63,8 +62,28 @@ class A2uiMapTiles {
   /// MapLibre style URL for [A2uiMapBasemap.liberty].
   final String libertyStyleUri;
 
-  /// Optional extra credit line. The canvas shows OSM via the (i) control.
-  final String attribution;
+  /// The credit the (i) control shows for every basemap, linking to
+  /// OpenStreetMap's copyright page. Null shows each default style's own
+  /// credit: CARTO's for streets and dark, OpenFreeMap's and
+  /// OpenMapTiles' for liberty. Set it when the styles are your own.
+  final String? attribution;
+
+  /// The credit line, and the page it links to, for [basemap].
+  ({String text, String url}) creditFor(A2uiMapBasemap basemap) {
+    final own = attribution;
+    if (own != null) {
+      return (text: own, url: 'https://www.openstreetmap.org/copyright');
+    }
+    return basemap == A2uiMapBasemap.liberty
+        ? (
+            text: 'OpenFreeMap © OpenMapTiles Data from OpenStreetMap',
+            url: 'https://openfreemap.org',
+          )
+        : (
+            text: '© CARTO © OpenStreetMap contributors',
+            url: 'https://carto.com/attributions',
+          );
+  }
 
   /// When true, the canvas paints [placeholderColor] and loads no tiles.
   final bool offline;

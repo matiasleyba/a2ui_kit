@@ -200,4 +200,106 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   });
+
+  group('bad data never throws (ours)', () {
+    testWidgets('a route with lon and lat swapped drops those pairs', (
+      tester,
+    ) async {
+      // geo.ts `validPath`: lat -122 is out of range. Kept, it made
+      // LatLngBounds assert in build.
+      await pumpComponents(tester, catalog: _catalog(), width: 420, [
+        {
+          'id': 'root',
+          'component': 'RouteMap',
+          'from': 'A',
+          'to': 'B',
+          'coordinates': [
+            [37.77, -122.41],
+            [37.78, -122.42],
+            [-122.41, 37.77],
+          ],
+        },
+      ]);
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a map card inside a playground Row', (tester) async {
+      // A CSS flex row asks its children for intrinsic widths; flutter_map's
+      // LayoutBuilder can't answer them.
+      await pumpComponents(tester, catalog: _catalog(), width: 420, [
+        {
+          'id': 'root',
+          'component': 'Row',
+          'children': ['map', 'list'],
+        },
+        {
+          'id': 'map',
+          'component': 'MapView',
+          'markers': [
+            {'name': 'Belém Tower', 'lat': 38.6916, 'lon': -9.216},
+          ],
+        },
+        {
+          'id': 'list',
+          'component': 'PlaceList',
+          'places': [
+            {'name': 'LX Factory', 'lat': 38.7036, 'lon': -9.1786},
+          ],
+        },
+      ]);
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('numbers that are not finite and a negative height', (
+      tester,
+    ) async {
+      // `.round()` of an infinite distance or `selected` threw, and a
+      // negative height broke the box constraints.
+      await pumpComponents(tester, catalog: _catalog(), width: 420, [
+        {
+          'id': 'root',
+          'component': 'PlaceList',
+          'height': -5,
+          'selected': double.infinity,
+          'places': [
+            {
+              'name': 'Far',
+              'lat': 38.7036,
+              'lon': -9.1786,
+              'distanceKm': double.negativeInfinity,
+            },
+          ],
+        },
+      ]);
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(find.text('Far'), findsOneWidget);
+    });
+  });
+
+  group('credits (ours)', () {
+    test('each default style names its own source', () {
+      const tiles = A2uiMapTiles.openFreeMap;
+      expect(
+        tiles.creditFor(A2uiMapBasemap.streets).text,
+        '© CARTO © OpenStreetMap contributors',
+      );
+      expect(
+        tiles.creditFor(A2uiMapBasemap.dark).url,
+        'https://carto.com/attributions',
+      );
+      expect(
+        tiles.creditFor(A2uiMapBasemap.liberty).text,
+        'OpenFreeMap © OpenMapTiles Data from OpenStreetMap',
+      );
+      expect(
+        const A2uiMapTiles(
+          attribution: 'Our tiles',
+        ).creditFor(A2uiMapBasemap.liberty).text,
+        'Our tiles',
+      );
+    });
+  });
 }

@@ -2,6 +2,9 @@ import 'package:a2ui_kit/src/foundation/map/map_tiles.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_map_vector_tiles/flutter_map_vector_tiles.dart' as vt;
 
+// TODO(port): the style placeholder and the offline fill are cream in every
+// look; upstream's background follows the chosen basemap (dark: #0e0e11).
+
 /// Loads an OpenFreeMap / MapLibre style once and draws it as a flutter_map
 /// layer. Styles are cached by URI for the process lifetime.
 class OpenFreeMapLayer extends StatefulWidget {
@@ -108,4 +111,4 @@ Widget buildMapBasemap(
   );
 }
 
-// PORT STATUS: confidence=high todos=0 upstream=none
+// PORT STATUS: confidence=high todos=1 upstream=none
