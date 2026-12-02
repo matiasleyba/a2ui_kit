@@ -290,7 +290,7 @@ class _PlaceRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const violet = Color(0xff8b5cf6);
+    final accent = kitAccent(tokens);
     final subtitle = place.address ?? place.description ?? place.category ?? '';
     final showCategory =
         place.category != null &&
@@ -308,12 +308,12 @@ class _PlaceRow extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
           decoration: BoxDecoration(
             color: active
-                ? violet.withValues(alpha: .09)
+                ? accent.withValues(alpha: .09)
                 : const Color(0x00000000),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
               color: active
-                  ? violet.withValues(alpha: .3)
+                  ? accent.withValues(alpha: .3)
                   : const Color(0x00000000),
             ),
           ),

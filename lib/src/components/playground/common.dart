@@ -1,9 +1,25 @@
+import 'package:a2ui_kit/src/document/props.g.dart';
 import 'package:a2ui_kit/src/foundation/format/decimal.dart';
 import 'package:a2ui_kit/src/foundation/scope.dart';
 import 'package:a2ui_kit/src/functions/calc.dart';
 import 'package:a2ui_kit/src/theme/playground_tokens.dart';
+import 'package:flutter/painting.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+
+/// The playground accent from [tokens] (`A2uiTone.accent`).
+Color kitAccent(A2uiPlaygroundTokens tokens) => tokens.toneColor(A2uiTone.accent);
+
+/// Foreground on an accent fill (black or white by luminance).
+Color kitAccentOn(Color accent) =>
+    accent.computeLuminance() > 0.55 ? const Color(0xff000000) : const Color(0xffffffff);
+
+/// Accent tinted toward ink for icons and secondary chrome.
+Color kitAccentInk(Color accent, {required bool dark}) => Color.lerp(
+      accent,
+      dark ? const Color(0xffffffff) : const Color(0xff000000),
+      dark ? 0.25 : 0.4,
+    )!;
 
 /// The playground's tokens at [context].
 A2uiPlaygroundTokens playgroundTokens(BuildContext context) =>
