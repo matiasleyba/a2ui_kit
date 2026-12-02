@@ -4,20 +4,11 @@ import 'package:a2ui_kit_example/samples.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Opens the sample menu and chooses [name], scrolling the menu when the
-/// entry sits below the fold.
-Future<void> _chooseSample(WidgetTester tester, String name) async {
-  await tester.tap(find.byType(DropdownButton<String>));
-  await tester.pumpAndSettle();
-  final item = find.text(name).last;
-  await tester.scrollUntilVisible(
-    item,
-    48,
-    scrollable: find.byType(Scrollable).last,
-  );
-  await tester.pumpAndSettle();
-  await tester.tap(item);
-  await tester.pumpAndSettle();
+Future<void> _pumpGallery(WidgetTester tester, {String? initialSample}) async {
+  await tester.binding.setSurfaceSize(const Size(1280, 900));
+  addTearDown(() => tester.binding.setSurfaceSize(null));
+  await tester.pumpWidget(GalleryApp(initialSample: initialSample));
+  await tester.pump();
 }
 
 void main() {
@@ -28,10 +19,8 @@ void main() {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-    await tester.pumpWidget(const GalleryApp());
-    expect(find.text('This week'), findsOneWidget);
-    for (final name in gallerySamples.keys.skip(1)) {
-      await _chooseSample(tester, name);
+    for (final name in gallerySamples.keys) {
+      await _pumpGallery(tester, initialSample: name);
       expect(tester.takeException(), isNull, reason: name);
     }
   });
@@ -84,9 +73,7 @@ void main() {
   testWidgets('a replay entry of the menu loads and plays the replay', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      GalleryApp(initialSample: replayEntry('lisbon-weather')),
-    );
+    await _pumpGallery(tester, initialSample: replayEntry('lisbon-weather'));
     // The replay loads from the asset bundle.
     for (var i = 0; i < 10 && find.byType(ReplayView).evaluate().isEmpty; i++) {
       await tester.runAsync(
@@ -95,15 +82,15 @@ void main() {
       await tester.pump();
     }
     expect(find.textContaining('Frame 1 of 2'), findsOneWidget);
-    expect(find.text(replayEntry('lisbon-weather')), findsOneWidget);
+    expect(find.text('lisbon-weather'), findsWidgets);
   });
 
   testWidgets('switches brightness and the three looks', (tester) async {
-    await tester.pumpWidget(const GalleryApp());
+    await _pumpGallery(tester);
     await tester.tap(find.byTooltip('Brightness'));
     await tester.pumpAndSettle();
-    for (var i = 0; i < 3; i++) {
-      await tester.tap(find.byTooltip('Look'));
+    for (final look in ['Playground', 'Standard', 'Material']) {
+      await tester.tap(find.text(look).last);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(find.text('This week'), findsOneWidget);
@@ -111,16 +98,11 @@ void main() {
   });
 
   testWidgets('shows an action with the agent ids', (tester) async {
-    // The walk passes Blueprint, whose outline keeps flowing.
+    // Callout's outline can keep flowing.
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-    await tester.pumpWidget(const GalleryApp());
-    // The menu builds the items near the chosen one: step through them.
-    for (final name in gallerySamples.keys.skip(1)) {
-      await _chooseSample(tester, name);
-      if (name == 'Callout') break;
-    }
+    await _pumpGallery(tester, initialSample: 'Callout');
     await tester.ensureVisible(find.text('Learn more'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Learn more'));
