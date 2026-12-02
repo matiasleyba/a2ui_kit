@@ -4,10 +4,7 @@ import 'package:a2ui_kit_example/samples.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Future<void> _pumpGallery(
-  WidgetTester tester, {
-  String? initialSample,
-}) async {
+Future<void> _pumpGallery(WidgetTester tester, {String? initialSample}) async {
   await tester.binding.setSurfaceSize(const Size(1280, 900));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(GalleryApp(initialSample: initialSample));
@@ -76,10 +73,7 @@ void main() {
   testWidgets('a replay entry of the menu loads and plays the replay', (
     tester,
   ) async {
-    await _pumpGallery(
-      tester,
-      initialSample: replayEntry('lisbon-weather'),
-    );
+    await _pumpGallery(tester, initialSample: replayEntry('lisbon-weather'));
     // The replay loads from the asset bundle.
     for (var i = 0; i < 10 && find.byType(ReplayView).evaluate().isEmpty; i++) {
       await tester.runAsync(
