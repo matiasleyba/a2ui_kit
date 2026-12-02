@@ -4,6 +4,7 @@ import 'package:a2ui_flutter/a2ui_flutter.dart';
 import 'package:a2ui_kit/src/components/playground/common.dart';
 import 'package:a2ui_kit/src/components/playground/domain/domain_chrome.dart';
 import 'package:a2ui_kit/src/document/props.g.dart';
+import 'package:a2ui_kit/src/foundation/css/css_color.dart';
 import 'package:a2ui_kit/src/foundation/format/chart_format.dart';
 import 'package:a2ui_kit/src/foundation/icons/lucide.dart';
 import 'package:a2ui_kit/src/foundation/node_watch.dart';
@@ -206,12 +207,10 @@ class _EventBody extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             boxShadow: [
-              // Theme ink (not a fixed violet): host near-black inks at the
-              // old 0.22/0.6 alphas read much heavier than playground gray.
               _dateShadow(
                 dark
-                    ? tokens.ink.withValues(alpha: .35)
-                    : tokens.ink.withValues(alpha: .1),
+                    ? const Color(0xff000000).withValues(alpha: .6)
+                    : oklch(.21, .012, 285, .22),
               ),
             ],
           ),
