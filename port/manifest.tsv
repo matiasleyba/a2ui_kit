@@ -101,10 +101,10 @@ n	component	source	group	size	phase	status	dart_file	confidence	todos	parity	sig
 100	Treemap	playground	Charts	L	2	todo							examples/showcases/a2ui-playground/src/a2ui/catalog/definitions/charts.ts
 101	SankeyChart	playground	Charts	L	2	todo							examples/showcases/a2ui-playground/src/a2ui/catalog/definitions/charts.ts
 102	Gauge	playground	Charts	S	2	todo							examples/showcases/a2ui-playground/src/a2ui/catalog/definitions/charts.ts
-103	MapView	playground	Maps	L	3	todo							examples/showcases/a2ui-playground/src/a2ui/catalog/definitions/maps.ts
-104	RouteMap	playground	Maps	L	3	todo							examples/showcases/a2ui-playground/src/a2ui/catalog/definitions/maps.ts
-105	LocationCard	playground	Maps	M	3	todo							examples/showcases/a2ui-playground/src/a2ui/catalog/definitions/maps.ts
-106	PlaceList	playground	Maps	L	3	todo							examples/showcases/a2ui-playground/src/a2ui/catalog/definitions/maps.ts
+103	MapView	playground	Maps	L	3	built	lib/src/components/playground/maps/map_view.dart	high	0				examples/showcases/a2ui-playground/src/a2ui/catalog/definitions/maps.ts
+104	RouteMap	playground	Maps	L	3	built	lib/src/components/playground/maps/route_map.dart	high	1				examples/showcases/a2ui-playground/src/a2ui/catalog/definitions/maps.ts
+105	LocationCard	playground	Maps	M	3	built	lib/src/components/playground/maps/location_card.dart	high	0				examples/showcases/a2ui-playground/src/a2ui/catalog/definitions/maps.ts
+106	PlaceList	playground	Maps	L	3	built	lib/src/components/playground/maps/place_list.dart	high	2				examples/showcases/a2ui-playground/src/a2ui/catalog/definitions/maps.ts
 107	Combobox	playground	Inputs	M	4	todo							examples/showcases/a2ui-playground/src/a2ui/catalog/definitions/inputs.ts
 108	Switch	playground	Inputs	S	4	todo							examples/showcases/a2ui-playground/src/a2ui/catalog/definitions/inputs.ts
 109	DatePicker	playground	Inputs	M	4	todo							examples/showcases/a2ui-playground/src/a2ui/catalog/definitions/inputs.ts

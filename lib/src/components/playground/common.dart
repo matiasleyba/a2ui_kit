@@ -32,6 +32,9 @@ BoxDecoration playgroundCardDecoration(A2uiPlaygroundTokens tokens) {
 /// A playground text style: [size] pixels (Tailwind's `text-[13px]`),
 /// with an optional weight, line height (a multiple of the size) and
 /// letter spacing in em (`tracking-tight` is -0.025).
+///
+/// Does not set [TextStyle.fontFamily]: the surface's [DefaultTextStyle]
+/// (and the app's Geist / host font) carries through, as on a2ui.open.bot.
 TextStyle playgroundText(
   double size, {
   Color? color,

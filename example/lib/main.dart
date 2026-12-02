@@ -34,8 +34,14 @@ class _GalleryAppState extends State<GalleryApp> {
   double _textScale = 1;
   late String _sample = widget.initialSample ?? gallerySamples.keys.first;
 
+  /// Playground look with Geist, matching a2ui.open.bot (`next/font` Geist).
+  static final A2uiKitTypography _geistType =
+      const A2uiKitTypography.playground().copyWith(fontFamily: 'Geist');
+
   A2uiKitTheme get _kit => switch (_look) {
-    _Look.playground => A2uiKitTheme.playground(_brightness),
+    _Look.playground => A2uiKitTheme.playground(
+      _brightness,
+    ).copyWith(typography: _geistType),
     _Look.standard => A2uiKitTheme.standard(_brightness),
     _Look.material => A2uiKitTheme.fromColorScheme(
       ColorScheme.fromSeed(
@@ -60,7 +66,11 @@ class _GalleryAppState extends State<GalleryApp> {
       title: 'a2ui_kit gallery',
       scaffoldMessengerKey: _messenger,
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(brightness: _brightness, extensions: [kit]),
+      theme: ThemeData(
+        brightness: _brightness,
+        fontFamily: _look == _Look.playground ? 'Geist' : null,
+        extensions: [kit],
+      ),
       home: Scaffold(
         appBar: AppBar(
           title: const Text('a2ui_kit'),

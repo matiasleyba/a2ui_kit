@@ -17,6 +17,10 @@ import 'package:a2ui_kit/src/components/playground/data_display/tag_list.dart';
 import 'package:a2ui_kit/src/components/playground/data_display/timeline.dart';
 import 'package:a2ui_kit/src/components/playground/feedback/alert_callout.dart';
 import 'package:a2ui_kit/src/components/playground/layout/section.dart';
+import 'package:a2ui_kit/src/components/playground/maps/location_card.dart';
+import 'package:a2ui_kit/src/components/playground/maps/map_view.dart';
+import 'package:a2ui_kit/src/components/playground/maps/place_list.dart';
+import 'package:a2ui_kit/src/components/playground/maps/route_map.dart';
 import 'package:a2ui_kit/src/components/standard/composites/entity_card.dart';
 import 'package:a2ui_kit/src/components/standard/composites/follow_up.dart';
 import 'package:a2ui_kit/src/components/standard/data/chart.dart';
@@ -116,6 +120,11 @@ const Map<String, ComponentWidgetBuilder> kitBuilders = {
   'TagList': buildTagList,
   'Alert': buildAlert,
   'Callout': buildCallout,
+  // Playground: maps.
+  'MapView': buildMapView,
+  'RouteMap': buildRouteMap,
+  'LocationCard': buildLocationCard,
+  'PlaceList': buildPlaceList,
   // Playground: charts.
   'LineChart': buildLineChart,
   'AreaChart': buildAreaChart,

@@ -1,3 +1,10 @@
+## Unreleased
+
+- MapView, RouteMap, LocationCard and PlaceList draw on `flutter_map` with
+  the playground's MapLibre styles (CARTO Voyager / Dark Matter, OpenFreeMap
+  Liberty). 69 of the catalog's 121 components render; the other 52 validate
+  and draw nothing yet.
+
 ## 0.2.0
 
 - TagList, Quote, PulseIndicator, Carousel and CarouselItem draw. 65 of the

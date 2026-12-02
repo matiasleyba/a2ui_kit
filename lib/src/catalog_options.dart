@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:a2ui_flutter/a2ui_flutter.dart';
+import 'package:a2ui_kit/src/foundation/map/map_tiles.dart';
 import 'package:a2ui_kit/src/theme/a2ui_kit_theme.dart';
 import 'package:flutter/foundation.dart';
 
@@ -18,6 +19,7 @@ class A2uiKitOptions {
     this.onOpenUrl,
     this.locale = 'en-US',
     this.includeBlueprint = false,
+    this.mapTiles = A2uiMapTiles.openFreeMap,
   });
 
   /// The look a surface takes when the app's `ThemeData` has no
@@ -45,6 +47,11 @@ class A2uiKitOptions {
   /// declare is still refused. Turn it on for an agent that writes the
   /// playground's frames.
   final bool includeBlueprint;
+
+  /// Basemap styles for MapView, RouteMap, LocationCard and PlaceList.
+  /// Defaults to OpenFreeMap (no API key). Use
+  /// [A2uiMapTiles.offlineTiles] in tests so maps never hit the network.
+  final A2uiMapTiles mapTiles;
 }
 
 // PORT STATUS: confidence=high todos=0 upstream=none
