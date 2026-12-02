@@ -68,53 +68,66 @@ class A2uiToneColors with Diagnosticable {
 /// Tailwind 4's palette colours that the playground's Alert and Callout
 /// use (`sky`, `emerald`, `amber`, `rose`, `violet`), by shade.
 abstract final class TailwindPalette {
-  /// `sky-100` to `sky-800`.
+  /// `sky-100` to `sky-800` (Tailwind CSS 4.1.17 `theme.css`).
   static final Map<int, Color> sky = {
     100: oklch(.951, .026, 236.824),
     200: oklch(.901, .058, 230.902),
     300: oklch(.828, .111, 230.318),
     400: oklch(.746, .16, 232.661),
+    500: oklch(.685, .169, 237.323),
     600: oklch(.588, .158, 241.966),
+    700: oklch(.5, .134, 242.749),
     800: oklch(.443, .11, 240.79),
   };
 
-  /// `emerald-100` to `emerald-800`.
+  /// `emerald-100` to `emerald-800` (Tailwind CSS 4.1.17 `theme.css`).
   static final Map<int, Color> emerald = {
     100: oklch(.95, .052, 163.051),
     200: oklch(.905, .093, 164.15),
     300: oklch(.845, .143, 164.978),
     400: oklch(.765, .177, 163.223),
     600: oklch(.596, .145, 163.225),
+    700: oklch(.508, .118, 165.612),
     800: oklch(.432, .095, 166.913),
   };
 
-  /// `amber-100` to `amber-800`.
+  /// `amber-100` to `amber-800` (Tailwind CSS 4.1.17 `theme.css`).
   static final Map<int, Color> amber = {
     100: oklch(.962, .059, 95.617),
     200: oklch(.924, .12, 95.746),
     300: oklch(.879, .169, 91.605),
     400: oklch(.828, .189, 84.429),
+    500: oklch(.769, .188, 70.08),
     600: oklch(.666, .179, 58.318),
     800: oklch(.473, .137, 46.201),
   };
 
-  /// `rose-100` to `rose-800`.
+  /// `rose-100` to `rose-800` (Tailwind CSS 4.1.17 `theme.css`).
   static final Map<int, Color> rose = {
     100: oklch(.941, .03, 12.58),
     200: oklch(.892, .058, 10.001),
     300: oklch(.81, .117, 11.638),
     400: oklch(.712, .194, 13.428),
     600: oklch(.586, .253, 17.585),
+    700: oklch(.514, .222, 16.935),
     800: oklch(.455, .188, 13.697),
   };
 
-  /// `violet-200` to `violet-800`.
+  /// `slate-300` and `slate-400` (Tailwind CSS 4.1.17 `theme.css`).
+  static final Map<int, Color> slate = {
+    300: oklch(.869, .022, 252.894),
+    400: oklch(.704, .04, 256.788),
+  };
+
+  /// `violet-200` to `violet-800` (Tailwind CSS 4.1.17 `theme.css`).
   static final Map<int, Color> violet = {
     200: oklch(.894, .057, 293.283),
+    300: oklch(.811, .111, 293.571),
     400: oklch(.702, .183, 293.541),
     500: oklch(.606, .25, 292.717),
+    600: oklch(.541, .281, 293.009),
     800: oklch(.432, .232, 292.759),
   };
 }
 
-// PORT STATUS: confidence=high todos=0 upstream=examples/showcases/a2ui-playground/src/a2ui/catalog/renderers/feedback.tsx
+// PORT STATUS: confidence=high todos=0 upstream=examples/showcases/a2ui-playground/src/a2ui/catalog/renderers/feedback.tsx, examples/showcases/a2ui-playground/src/a2ui/catalog/renderers/domain.tsx

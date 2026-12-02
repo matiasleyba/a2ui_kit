@@ -34,9 +34,13 @@ class _GalleryAppState extends State<GalleryApp> {
   double _textScale = 1;
   late String _sample = widget.initialSample ?? gallerySamples.keys.first;
 
-  /// Playground look with Geist, matching a2ui.open.bot (`next/font` Geist).
+  /// Playground look with Geist / Geist Mono, matching a2ui.open.bot.
   static final A2uiKitTypography _geistType =
-      const A2uiKitTypography.playground().copyWith(fontFamily: 'Geist');
+      const A2uiKitTypography.playground().copyWith(
+        fontFamily: 'Geist',
+        monoFontFamily: 'Geist Mono',
+        monoFontFamilyFallback: const ['monospace'],
+      );
 
   A2uiKitTheme get _kit => switch (_look) {
     _Look.playground => A2uiKitTheme.playground(

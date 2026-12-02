@@ -15,6 +15,12 @@ import 'package:a2ui_kit/src/components/playground/data_display/rating.dart';
 import 'package:a2ui_kit/src/components/playground/data_display/stat.dart';
 import 'package:a2ui_kit/src/components/playground/data_display/tag_list.dart';
 import 'package:a2ui_kit/src/components/playground/data_display/timeline.dart';
+import 'package:a2ui_kit/src/components/playground/domain/event_card.dart';
+import 'package:a2ui_kit/src/components/playground/domain/profile_card.dart';
+import 'package:a2ui_kit/src/components/playground/domain/receipt_card.dart';
+import 'package:a2ui_kit/src/components/playground/domain/recipe_card.dart';
+import 'package:a2ui_kit/src/components/playground/domain/stock_ticker.dart';
+import 'package:a2ui_kit/src/components/playground/domain/weather_card.dart';
 import 'package:a2ui_kit/src/components/playground/feedback/alert_callout.dart';
 import 'package:a2ui_kit/src/components/playground/layout/section.dart';
 import 'package:a2ui_kit/src/components/playground/maps/location_card.dart';
@@ -120,6 +126,13 @@ const Map<String, ComponentWidgetBuilder> kitBuilders = {
   'TagList': buildTagList,
   'Alert': buildAlert,
   'Callout': buildCallout,
+  // Playground: domain.
+  'WeatherCard': buildWeatherCard,
+  'ProfileCard': buildProfileCard,
+  'ReceiptCard': buildReceiptCard,
+  'EventCard': buildEventCard,
+  'StockTicker': buildStockTicker,
+  'RecipeCard': buildRecipeCard,
   // Playground: maps.
   'MapView': buildMapView,
   'RouteMap': buildRouteMap,

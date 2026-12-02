@@ -1,9 +1,11 @@
 ## Unreleased
 
+- WeatherCard, ProfileCard, ReceiptCard, EventCard, StockTicker and
+  RecipeCard draw. 75 of the catalog's 121 components render; the other 46
+  validate and draw nothing yet.
 - MapView, RouteMap, LocationCard and PlaceList draw on `flutter_map` with
   the playground's MapLibre styles (CARTO Voyager / Dark Matter, OpenFreeMap
-  Liberty). 69 of the catalog's 121 components render; the other 52 validate
-  and draw nothing yet.
+  Liberty).
 
 ## 0.2.0
 
