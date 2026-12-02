@@ -196,7 +196,8 @@ class _Node extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final positive = tokens.toneColor(A2uiTone.positive);
-    final accent = tokens.toneColor(A2uiTone.accent);
+    final accent = kitAccent(tokens);
+    final onAccent = kitAccentOn(accent);
     final icon = lucideIcon(iconName, release: LucideRelease.playground);
     final done = status == 'done';
     final current = status == 'current';
@@ -211,10 +212,12 @@ class _Node extends StatelessWidget {
         border: Border.all(color: const Color(0x00000000)),
       );
     } else if (current) {
-      foreground = accent;
+      // Solid fill + on-accent ink: accent glyph on an accent wash fails on
+      // pastel chat colors (same issue as ComparisonTable Recommended).
+      foreground = onAccent;
       decoration = BoxDecoration(
         shape: BoxShape.circle,
-        color: accent.withValues(alpha: .16),
+        color: accent,
         border: Border.all(color: accent),
         boxShadow: [
           BoxShadow(color: accent.withValues(alpha: .12), spreadRadius: 4),
@@ -254,7 +257,7 @@ class _Node extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: current
-                    ? accent
+                    ? onAccent
                     : tokens.mutedForeground.withValues(alpha: .4),
               ),
             ),
