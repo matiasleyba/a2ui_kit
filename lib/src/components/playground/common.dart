@@ -8,18 +8,26 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 /// The playground accent from [tokens] (`A2uiTone.accent`).
-Color kitAccent(A2uiPlaygroundTokens tokens) => tokens.toneColor(A2uiTone.accent);
+Color kitAccent(A2uiPlaygroundTokens tokens) =>
+    tokens.toneColor(A2uiTone.accent);
 
 /// Foreground on an accent fill (black or white by luminance).
-Color kitAccentOn(Color accent) =>
-    accent.computeLuminance() > 0.55 ? const Color(0xff000000) : const Color(0xffffffff);
+///
+/// Uses Material's [ThemeData.estimateBrightnessForColor] threshold so pastel
+/// accents (chat pink/peach) get black ink instead of low-contrast white.
+Color kitAccentOn(Color accent) {
+  final luminance = accent.computeLuminance();
+  // `(L + 0.05)^2 > 0.15` — same cutoff as ThemeData.estimateBrightnessForColor.
+  final lightFill = (luminance + 0.05) * (luminance + 0.05) > 0.15;
+  return lightFill ? const Color(0xff000000) : const Color(0xffffffff);
+}
 
 /// Accent tinted toward ink for icons and secondary chrome.
 Color kitAccentInk(Color accent, {required bool dark}) => Color.lerp(
-      accent,
-      dark ? const Color(0xffffffff) : const Color(0xff000000),
-      dark ? 0.25 : 0.4,
-    )!;
+  accent,
+  dark ? const Color(0xffffffff) : const Color(0xff000000),
+  dark ? 0.25 : 0.4,
+)!;
 
 /// The playground's tokens at [context].
 A2uiPlaygroundTokens playgroundTokens(BuildContext context) =>
