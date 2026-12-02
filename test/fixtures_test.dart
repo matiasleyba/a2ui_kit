@@ -80,12 +80,16 @@ void main() {
   testWidgets('standard-all renders under the standard catalog too', (
     tester,
   ) async {
-    final surfaces = TestSurfaces(catalog: a2uiKitStandardCatalog())
-      ..create(
-        _standardAll,
-        data: _standardAllData,
-        catalogId: kA2uiStandardCatalogId,
-      );
+    final surfaces =
+        TestSurfaces(
+          catalog: a2uiKitStandardCatalog(
+            options: const A2uiKitOptions(mapTiles: A2uiMapTiles.offlineTiles),
+          ),
+        )..create(
+          _standardAll,
+          data: _standardAllData,
+          catalogId: kA2uiStandardCatalogId,
+        );
     addTearDown(surfaces.dispose);
     await tester.pumpWidget(surfaceApp(surfaces.surface));
     expect(tester.takeException(), isNull);

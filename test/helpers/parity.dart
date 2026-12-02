@@ -175,7 +175,10 @@ Future<ParitySurface> renderStandard(
   Brightness brightness = Brightness.light,
   A2uiKitTheme? theme,
   TextStyle? host,
-  A2uiKitOptions options = const A2uiKitOptions(look: A2uiKitLook.standard),
+  A2uiKitOptions options = const A2uiKitOptions(
+    look: A2uiKitLook.standard,
+    mapTiles: A2uiMapTiles.offlineTiles,
+  ),
 }) async {
   final app = ReadmeApp(a2uiKitStandardCatalog(options: options));
   addTearDown(app.dispose);
