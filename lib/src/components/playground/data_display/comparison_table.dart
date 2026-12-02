@@ -31,7 +31,7 @@ Widget buildComparisonTable(
       highlightValue != null && highlightValue == highlightValue.roundToDouble()
       ? highlightValue.toInt()
       : -1;
-  final accent = tokens.toneColor(A2uiTone.accent);
+  final accent = kitAccent(tokens);
   final tint = accent.withValues(alpha: .07);
   return InlineSizeContainer(
     inset: 2,
@@ -209,8 +209,9 @@ Widget _optionHeader(
               constraints: BoxConstraints(minHeight: 20 * scale),
               padding: EdgeInsets.symmetric(horizontal: 8 * scale),
               decoration: BoxDecoration(
-                color: accent.withValues(alpha: .14),
-                border: Border.all(color: accent.withValues(alpha: .26)),
+                // Solid fill + on-accent ink: accent-on-accent washes fail on
+                // pastel chat colors (pink/peach) in light mode.
+                color: accent,
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Align(
@@ -223,7 +224,7 @@ Widget _optionHeader(
                   style: playgroundText(
                     11,
                     weight: FontWeight.w500,
-                    color: accent,
+                    color: kitAccentOn(accent),
                   ),
                 ),
               ),
