@@ -66,13 +66,17 @@ Widget buildWeatherCard(
   // Tailwind preflight line boxes split the extra leading evenly, which is
   // how the 56px figure and the °C beside it sit on a2ui.open.bot. Flutter's
   // default leading follows the font's ascender, so the degree rides too low.
-  return DefaultTextStyle.merge(
-    textHeightBehavior: const TextHeightBehavior(
-      leadingDistribution: TextLeadingDistribution.even,
-    ),
-    child: domainCard(
-      tokens: tokens,
-      child: Stack(
+  // Intrinsic widths stop here: hourly/daily strips use LayoutBuilder, and a
+  // parent Flex/Grid asking for them would throw (same idea as MapView).
+  return InlineSizeContainer(
+    inset: 0,
+    child: DefaultTextStyle.merge(
+      textHeightBehavior: const TextHeightBehavior(
+        leadingDistribution: TextLeadingDistribution.even,
+      ),
+      child: domainCard(
+        tokens: tokens,
+        child: Stack(
         children: [
           Positioned(
             right: -64 - 128,
@@ -268,6 +272,7 @@ Widget buildWeatherCard(
         ],
       ),
     ),
+  ),
   );
 }
 

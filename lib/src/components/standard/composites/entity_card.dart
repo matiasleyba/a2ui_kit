@@ -14,6 +14,7 @@ import 'package:a2ui_kit/src/functions/calc.dart'
     show jsNumberString, jsToFixed;
 import 'package:a2ui_kit/src/theme/a2ui_kit_theme.dart';
 import 'package:a2ui_kit/src/theme/tokens.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -84,24 +85,109 @@ Widget buildEntityCard(
           ),
         )
       : card;
-  return LayoutBuilder(
-    builder: (context, constraints) {
-      final max = constraints.maxWidth;
-      // `spacing(props.width) ?? "100%"`: a step of the theme's spacing, or
-      // CSS, a percent of the parent.
-      final asked = A2uiLength.steps(
-        view.width,
-        step: theme.spacingStep,
-      )?.resolve(percentBase: max.isFinite ? max : null);
-      final width = asked == null
-          ? (max.isFinite ? max : null)
-          : (max.isFinite ? math.min(asked, max) : asked);
-      return Align(
-        alignment: Alignment.topLeft,
-        child: SizedBox(width: width, child: framed),
-      );
-    },
+  // LayoutBuilder can't answer intrinsic queries; CssGrid/CssFlex ask for
+  // them, so width is resolved in a render object instead.
+  return Align(
+    alignment: Alignment.topLeft,
+    child: _EntityCardWidth(
+      width: view.width,
+      spacingStep: theme.spacingStep,
+      child: framed,
+    ),
   );
+}
+
+/// Sizes an EntityCard to `width` (spacing steps or a percent) without a
+/// LayoutBuilder, so a Grid measuring the card does not throw.
+class _EntityCardWidth extends SingleChildRenderObjectWidget {
+  const _EntityCardWidth({
+    required this.width,
+    required this.spacingStep,
+    required Widget child,
+  }) : super(child: child);
+
+  final Object? width;
+  final double spacingStep;
+
+  @override
+  _RenderEntityCardWidth createRenderObject(BuildContext context) =>
+      _RenderEntityCardWidth(width: width, spacingStep: spacingStep);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    covariant _RenderEntityCardWidth renderObject,
+  ) {
+    renderObject
+      ..width = width
+      ..spacingStep = spacingStep;
+  }
+}
+
+class _RenderEntityCardWidth extends RenderProxyBox {
+  _RenderEntityCardWidth({required Object? width, required double spacingStep})
+    : _width = width,
+      _spacingStep = spacingStep;
+
+  Object? _width;
+  Object? get width => _width;
+  set width(Object? value) {
+    if (_width == value) return;
+    _width = value;
+    markNeedsLayout();
+  }
+
+  double _spacingStep;
+  double get spacingStep => _spacingStep;
+  set spacingStep(double value) {
+    if (_spacingStep == value) return;
+    _spacingStep = value;
+    markNeedsLayout();
+  }
+
+  double? _resolvedWidth(double maxWidth) {
+    final asked = A2uiLength.steps(
+      _width,
+      step: _spacingStep,
+    )?.resolve(percentBase: maxWidth.isFinite ? maxWidth : null);
+    if (asked == null) return maxWidth.isFinite ? maxWidth : null;
+    return maxWidth.isFinite ? math.min(asked, maxWidth) : asked;
+  }
+
+  @override
+  void performLayout() {
+    final child = this.child;
+    if (child == null) {
+      size = constraints.smallest;
+      return;
+    }
+    final width = _resolvedWidth(constraints.maxWidth);
+    final childConstraints = width == null
+        ? constraints
+        : BoxConstraints(
+            minWidth: width,
+            maxWidth: width,
+            maxHeight: constraints.maxHeight,
+          );
+    child.layout(childConstraints, parentUsesSize: true);
+    size = constraints.constrain(
+      Size(width ?? child.size.width, child.size.height),
+    );
+  }
+
+  @override
+  double computeMinIntrinsicWidth(double height) {
+    final asked = A2uiLength.steps(_width, step: _spacingStep)?.resolve();
+    if (asked != null) return asked;
+    return child?.getMinIntrinsicWidth(height) ?? 0;
+  }
+
+  @override
+  double computeMaxIntrinsicWidth(double height) {
+    final asked = A2uiLength.steps(_width, step: _spacingStep)?.resolve();
+    if (asked != null) return asked;
+    return child?.getMaxIntrinsicWidth(height) ?? 0;
+  }
 }
 
 Widget _body(
