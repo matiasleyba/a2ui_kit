@@ -32,165 +32,162 @@ Widget buildRouteMap(
   // flutter_map's LayoutBuilder, which can't answer.
   return InlineSizeContainer(
     inset: 2,
-    child: DecoratedBox(
-      decoration: playgroundCardDecoration(tokens),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(tokens.radius),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Official: px-4 pt-3.5 pb-3, gap-2.5 between title and endpoints.
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 10,
-                children: [
-                  if (view.title != null && view.title!.isNotEmpty)
-                    Text(
-                      view.title!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      // .a2-label: 12.5px / 500 / muted
-                      style: playgroundLabelStyle(tokens),
+    child: playgroundOverflowCard(
+      tokens: tokens,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Official: px-4 pt-3.5 pb-3, gap-2.5 between title and endpoints.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 10,
+              children: [
+                if (view.title != null && view.title!.isNotEmpty)
+                  Text(
+                    view.title!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    // .a2-label: 12.5px / 500 / muted
+                    style: playgroundLabelStyle(tokens),
+                  ),
+                // Official: gap-2.5 between endpoints and dashed connector.
+                Row(
+                  children: [
+                    Flexible(
+                      child: _Endpoint(tone: _Tone.start, label: from),
                     ),
-                  // Official: gap-2.5 between endpoints and dashed connector.
-                  Row(
-                    children: [
-                      Flexible(
-                        child: _Endpoint(tone: _Tone.start, label: from),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(minWidth: 24),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: SizedBox(
-                                  height: 1,
-                                  child: CustomPaint(
-                                    painter: _DashedLinePainter(
-                                      color: tokens.foreground.withValues(
-                                        alpha: .15,
-                                      ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minWidth: 24),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: SizedBox(
+                                height: 1,
+                                child: CustomPaint(
+                                  painter: _DashedLinePainter(
+                                    color: tokens.foreground.withValues(
+                                      alpha: .15,
                                     ),
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 4),
-                              LucideGlyph(
-                                lucideImport(
-                                  'ArrowRight',
-                                  LucideRelease.playground,
-                                ),
-                                size: 14,
-                                color: tokens.mutedForeground.withValues(
-                                  alpha: .6,
-                                ),
+                            ),
+                            const SizedBox(width: 4),
+                            LucideGlyph(
+                              lucideImport(
+                                'ArrowRight',
+                                LucideRelease.playground,
                               ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Flexible(
-                        child: _Endpoint(tone: _Tone.end, label: to),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            mapFrameBorder(tokens),
-            SizedBox(
-              height: height,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  if (route.length < 2)
-                    const MapSkeleton(label: 'Plotting route')
-                  else
-                    A2uiMapCanvas(
-                      points: route,
-                      pins: [
-                        A2uiMapPin(
-                          point: route.first,
-                          kind: A2uiMapPinKind.routeStart,
-                        ),
-                        A2uiMapPin(
-                          point: route.last,
-                          kind: A2uiMapPinKind.routeEnd,
-                        ),
-                      ],
-                      route: route,
-                      height: height,
-                      // Official RouteMap: padding={48}, no marker top bonus.
-                      fitPadding: const EdgeInsets.all(48),
-                      markerTopBonus: false,
-                    ),
-                  if (route.length >= 2 &&
-                      (view.distance != null || view.duration != null))
-                    Positioned(
-                      left: 12,
-                      top: 12,
-                      child: IgnorePointer(
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          spacing: 6,
-                          children: [
-                            if (view.distance != null)
-                              _StatPill(icon: 'Route', value: view.distance!),
-                            if (view.duration != null)
-                              _StatPill(icon: 'Clock', value: view.duration!),
+                              size: 14,
+                              color: tokens.mutedForeground.withValues(
+                                alpha: .6,
+                              ),
+                            ),
                           ],
                         ),
                       ),
                     ),
-                ],
-              ),
-            ),
-            mapFrameBorder(tokens),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Row(
-                      children: [
-                        const _LegendDot(
-                          color: Color(0xff34d399),
-                          label: 'Start',
-                        ),
-                        const SizedBox(width: 12),
-                        Flexible(
-                          child: _LegendDot(
-                            color: accent,
-                            label: 'Destination',
-                            ring: true,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (route.isNotEmpty) ...[
-                    const SizedBox(width: 8),
-                    Text(
-                      '${route.length} waypoints',
-                      style: playgroundText(
-                        11.5,
-                        weight: FontWeight.w400,
-                        color: tokens.mutedForeground,
-                        tabular: true,
-                      ),
+                    const SizedBox(width: 10),
+                    Flexible(
+                      child: _Endpoint(tone: _Tone.end, label: to),
                     ),
                   ],
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+          mapFrameBorder(tokens),
+          SizedBox(
+            height: height,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (route.length < 2)
+                  const MapSkeleton(label: 'Plotting route')
+                else
+                  A2uiMapCanvas(
+                    points: route,
+                    pins: [
+                      A2uiMapPin(
+                        point: route.first,
+                        kind: A2uiMapPinKind.routeStart,
+                      ),
+                      A2uiMapPin(
+                        point: route.last,
+                        kind: A2uiMapPinKind.routeEnd,
+                      ),
+                    ],
+                    route: route,
+                    height: height,
+                    // Official RouteMap: padding={48}, no marker top bonus.
+                    fitPadding: const EdgeInsets.all(48),
+                    markerTopBonus: false,
+                  ),
+                if (route.length >= 2 &&
+                    (view.distance != null || view.duration != null))
+                  Positioned(
+                    left: 12,
+                    top: 12,
+                    child: IgnorePointer(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: 6,
+                        children: [
+                          if (view.distance != null)
+                            _StatPill(icon: 'Route', value: view.distance!),
+                          if (view.duration != null)
+                            _StatPill(icon: 'Clock', value: view.duration!),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          mapFrameBorder(tokens),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Row(
+                    children: [
+                      const _LegendDot(
+                        color: Color(0xff34d399),
+                        label: 'Start',
+                      ),
+                      const SizedBox(width: 12),
+                      Flexible(
+                        child: _LegendDot(
+                          color: accent,
+                          label: 'Destination',
+                          ring: true,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (route.isNotEmpty) ...[
+                  const SizedBox(width: 8),
+                  Text(
+                    '${route.length} waypoints',
+                    style: playgroundText(
+                      11.5,
+                      weight: FontWeight.w400,
+                      color: tokens.mutedForeground,
+                      tabular: true,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
     ),
   );

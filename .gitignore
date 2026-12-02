@@ -17,3 +17,6 @@ third_party_src/
 
 # Some parent repositories ignore media/ folders; this one is code.
 !lib/src/components/standard/media/
+
+# macOS
+.DS_Store

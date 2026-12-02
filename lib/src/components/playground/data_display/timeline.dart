@@ -219,9 +219,6 @@ class _Node extends StatelessWidget {
         shape: BoxShape.circle,
         color: accent,
         border: Border.all(color: accent),
-        boxShadow: [
-          BoxShadow(color: accent.withValues(alpha: .12), spreadRadius: 4),
-        ],
       );
     } else if (upcoming) {
       foreground = tokens.mutedForeground;
@@ -237,7 +234,9 @@ class _Node extends StatelessWidget {
         border: Border.all(color: tokens.line),
       );
     }
-    return Container(
+    // Circular halo behind `current` — BoxShadow spread follows the rect
+    // bounds and reads as a square on Impeller.
+    final mark = Container(
       width: 20,
       height: 20,
       alignment: Alignment.center,
@@ -261,6 +260,28 @@ class _Node extends StatelessWidget {
                     : tokens.mutedForeground.withValues(alpha: .4),
               ),
             ),
+    );
+    if (!current) return mark;
+    return SizedBox(
+      width: 20,
+      height: 20,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.center,
+        children: [
+          IgnorePointer(
+            child: Container(
+              width: 28,
+              height: 28,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: accent.withValues(alpha: .12),
+              ),
+            ),
+          ),
+          mark,
+        ],
+      ),
     );
   }
 }

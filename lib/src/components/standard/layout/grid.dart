@@ -19,24 +19,35 @@ import 'package:flutter/widgets.dart';
 const double _gridMinTrackPx = 520;
 
 /// CopilotKit's `gridTemplateColumns` as a [GridColumns]: a string is a
-/// CSS template; `minChildWidth` fills the row with columns at least that
-/// wide; a number (2 by default) is an auto-fit count whose columns
-/// collapse towards one when narrower than round(max(120, 520 / count)).
+/// CSS template; a number (2 by default) is an auto-fit count whose columns
+/// collapse towards one when narrower than round(max(120, 520 / count));
+/// `minChildWidth` alone fills the row with columns at least that wide.
+///
+/// An explicit numeric [columns] wins over [minChildWidth]. Agents often
+/// write `Grid(children, columns, gap)` but the third positional prop is
+/// `minChildWidth`, so both arrive together — honouring columns keeps a
+/// one-column stack instead of ~12px tracks from a gap step.
 GridColumns gridColumnsOf(
   Object? columns,
   Object? minChildWidth,
   ContainerCss css,
 ) {
   if (columns is String) return parseGridTemplate(columns, css);
+  if (columns is num) {
+    final count = math.max(1, columns.floor());
+    if (count == 1) return const GridColumns.tracks([GridTrack(fraction: 1)]);
+    return GridColumns.autoFit(
+      count: count,
+      minTrack: math.max(120, _gridMinTrackPx / count).roundToDouble(),
+    );
+  }
   if (minChildWidth != null) {
     final min = css.steps(minChildWidth)?.resolve(fontSize: css.fontSize);
     return GridColumns.autoFill(minTrack: min ?? 0);
   }
-  final count = math.max(1, (columns is num ? columns : 2).floor());
-  if (count == 1) return const GridColumns.tracks([GridTrack(fraction: 1)]);
   return GridColumns.autoFit(
-    count: count,
-    minTrack: math.max(120, _gridMinTrackPx / count).roundToDouble(),
+    count: 2,
+    minTrack: math.max(120, _gridMinTrackPx / 2).roundToDouble(),
   );
 }
 

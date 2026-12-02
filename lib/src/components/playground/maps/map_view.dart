@@ -76,61 +76,58 @@ class _MapViewBodyState extends State<_MapViewBody> {
     ];
     final showHeader = (widget.title?.isNotEmpty ?? false) || places.isNotEmpty;
 
-    return DecoratedBox(
-      decoration: playgroundCardDecoration(tokens),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(tokens.radius),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (showHeader)
-              MapCardHeader(
-                icon: 'Map',
-                title: widget.title?.isNotEmpty == true ? widget.title! : 'Map',
-                meta: places.isEmpty
-                    ? null
-                    : '${places.length} '
-                          '${places.length == 1 ? 'place' : 'places'}',
-              ),
-            mapFrameBorder(tokens),
-            if (places.isEmpty)
-              SizedBox(
-                height: widget.height,
-                child: const MapSkeleton(label: 'Waiting for locations'),
-              )
-            else
-              A2uiMapCanvas(
-                points: points,
-                pins: pins,
-                height: widget.height,
-                zoom: widget.zoom,
-                fitPadding: const EdgeInsets.all(56),
-                activeIndex: _active,
-                onMapTap: () => _set(null),
-              ),
-            mapFrameBorder(tokens),
-            if (places.isNotEmpty)
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-                child: Row(
-                  children: [
-                    for (var i = 0; i < places.length; i++) ...[
-                      if (i > 0) const SizedBox(width: 6),
-                      _MarkerChip(
-                        index: i + 1,
-                        name: places[i].name,
-                        active: _active == i,
-                        onHover: (inside) => _set(inside ? i : null),
-                        onTap: () => _toggle(i),
-                      ),
-                    ],
+    return playgroundOverflowCard(
+      tokens: tokens,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (showHeader)
+            MapCardHeader(
+              icon: 'Map',
+              title: widget.title?.isNotEmpty == true ? widget.title! : 'Map',
+              meta: places.isEmpty
+                  ? null
+                  : '${places.length} '
+                        '${places.length == 1 ? 'place' : 'places'}',
+            ),
+          mapFrameBorder(tokens),
+          if (places.isEmpty)
+            SizedBox(
+              height: widget.height,
+              child: const MapSkeleton(label: 'Waiting for locations'),
+            )
+          else
+            A2uiMapCanvas(
+              points: points,
+              pins: pins,
+              height: widget.height,
+              zoom: widget.zoom,
+              fitPadding: const EdgeInsets.all(56),
+              activeIndex: _active,
+              onMapTap: () => _set(null),
+            ),
+          mapFrameBorder(tokens),
+          if (places.isNotEmpty)
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+              child: Row(
+                children: [
+                  for (var i = 0; i < places.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 6),
+                    _MarkerChip(
+                      index: i + 1,
+                      name: places[i].name,
+                      active: _active == i,
+                      onHover: (inside) => _set(inside ? i : null),
+                      onTap: () => _toggle(i),
+                    ),
                   ],
-                ),
+                ],
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }

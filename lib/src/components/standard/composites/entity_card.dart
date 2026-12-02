@@ -450,34 +450,43 @@ class _CardPressState extends State<_CardPress> {
   }
 
   @override
-  Widget build(BuildContext context) => FocusableActionDetector(
-    focusNode: _node,
-    mouseCursor: SystemMouseCursors.click,
-    shortcuts: const {
-      SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
-      SingleActivator(LogicalKeyboardKey.numpadEnter): ActivateIntent(),
-      SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
-    },
-    actions: {
-      ActivateIntent: CallbackAction<ActivateIntent>(
-        onInvoke: (_) {
-          if (_node.hasPrimaryFocus) widget.onPress();
-          return null;
-        },
-      ),
-    },
-    child: _focus.listen(
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: widget.onPress,
-        child: FocusRing(
-          visible: _focus.visible,
-          borderRadius: widget.borderRadius,
-          child: widget.child,
+  Widget build(BuildContext context) {
+    // Chat wraps GenUI in SelectionArea; without this the I-beam wins over
+    // the click cursor on title/description text.
+    return SelectionContainer.disabled(
+      child: DefaultSelectionStyle.merge(
+        mouseCursor: SystemMouseCursors.click,
+        child: FocusableActionDetector(
+          focusNode: _node,
+          mouseCursor: SystemMouseCursors.click,
+          shortcuts: const {
+            SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
+            SingleActivator(LogicalKeyboardKey.numpadEnter): ActivateIntent(),
+            SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
+          },
+          actions: {
+            ActivateIntent: CallbackAction<ActivateIntent>(
+              onInvoke: (_) {
+                if (_node.hasPrimaryFocus) widget.onPress();
+                return null;
+              },
+            ),
+          },
+          child: _focus.listen(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: widget.onPress,
+              child: FocusRing(
+                visible: _focus.visible,
+                borderRadius: widget.borderRadius,
+                child: widget.child,
+              ),
+            ),
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _Action {

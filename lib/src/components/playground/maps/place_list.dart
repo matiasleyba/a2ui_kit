@@ -195,77 +195,72 @@ class _PlaceListBodyState extends State<_PlaceListBody> {
             onMapTap: () => _setSelected(null),
           );
 
-    return DecoratedBox(
-      decoration: playgroundCardDecoration(tokens),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(tokens.radius),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            MapCardHeader(
-              icon: 'MapPin',
-              title: widget.title?.isNotEmpty == true
-                  ? widget.title!
-                  : 'Places',
-              meta: places.isEmpty ? null : '${places.length} results',
-            ),
-            mapFrameBorder(tokens),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final wide = constraints.maxWidth >= 540;
-                if (wide) {
-                  return SizedBox(
-                    height: widget.height,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Expanded(
-                          flex: 100,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              border: Border(
-                                right: BorderSide(color: tokens.line),
-                              ),
+    return playgroundOverflowCard(
+      tokens: tokens,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          MapCardHeader(
+            icon: 'MapPin',
+            title: widget.title?.isNotEmpty == true ? widget.title! : 'Places',
+            meta: places.isEmpty ? null : '${places.length} results',
+          ),
+          mapFrameBorder(tokens),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final wide = constraints.maxWidth >= 540;
+              if (wide) {
+                return SizedBox(
+                  height: widget.height,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        flex: 100,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            border: Border(
+                              right: BorderSide(color: tokens.line),
                             ),
-                            child: list,
                           ),
+                          child: list,
                         ),
-                        Expanded(flex: 115, child: map),
-                      ],
-                    ),
-                  );
-                }
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        border: Border(bottom: BorderSide(color: tokens.line)),
                       ),
-                      child: SizedBox(height: 240, child: map),
-                    ),
-                    SizedBox(height: widget.height, child: list),
-                  ],
-                );
-              },
-            ),
-            if (widget.source != null && widget.source!.isNotEmpty) ...[
-              mapFrameBorder(tokens),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                child: Text(
-                  'Source: ${widget.source}',
-                  style: playgroundText(
-                    11,
-                    weight: FontWeight.w400,
-                    color: tokens.mutedForeground.withValues(alpha: .8),
+                      Expanded(flex: 115, child: map),
+                    ],
                   ),
+                );
+              }
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: Border(bottom: BorderSide(color: tokens.line)),
+                    ),
+                    child: SizedBox(height: 240, child: map),
+                  ),
+                  SizedBox(height: widget.height, child: list),
+                ],
+              );
+            },
+          ),
+          if (widget.source != null && widget.source!.isNotEmpty) ...[
+            mapFrameBorder(tokens),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              child: Text(
+                'Source: ${widget.source}',
+                style: playgroundText(
+                  11,
+                  weight: FontWeight.w400,
+                  color: tokens.mutedForeground.withValues(alpha: .8),
                 ),
               ),
-            ],
+            ),
           ],
-        ),
+        ],
       ),
     );
   }

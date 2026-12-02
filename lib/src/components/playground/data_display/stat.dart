@@ -201,15 +201,20 @@ Widget buildStatGroup(
               CssGridItem(placement: GridPlacement.cell, child: cell(item)),
           ],
         );
+  // Clip only the inner grid (radius - 1) so the card's border corners are
+  // not cut — same pattern as ProfileCard's stats strip.
+  final radius = tokens.radius;
   return InlineSizeContainer(
     inset: 2,
     child: Container(
       decoration: playgroundCardDecoration(tokens),
-      clipBehavior: Clip.antiAlias,
-      child: DefaultTextStyle.merge(
-        style: TextStyle(color: tokens.foreground),
-        // The grid's gaps show its line-coloured background.
-        child: ColoredBox(color: tokens.line, child: grid),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(math.max(0, radius - 1)),
+        child: DefaultTextStyle.merge(
+          style: TextStyle(color: tokens.foreground),
+          // The grid's gaps show its line-coloured background.
+          child: ColoredBox(color: tokens.line, child: grid),
+        ),
       ),
     ),
   );

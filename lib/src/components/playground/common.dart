@@ -53,6 +53,28 @@ BoxDecoration playgroundCardDecoration(A2uiPlaygroundTokens tokens) {
   );
 }
 
+/// Official `.a2-card.overflow-hidden`: clip children to the padding box so
+/// they sit inside the 1px border (CSS `border-box` + `overflow: hidden`).
+///
+/// [DecoratedBox] does not inset children by the border, so a full-radius
+/// [ClipRRect] paints map/media over the top stroke — especially at the
+/// rounded corners. [Container] + radius − border matches chart_kit.
+Widget playgroundOverflowCard({
+  required A2uiPlaygroundTokens tokens,
+  required Widget child,
+}) {
+  const borderWidth = 1.0;
+  return Container(
+    decoration: playgroundCardDecoration(tokens),
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(
+        (tokens.radius - borderWidth).clamp(0, tokens.radius),
+      ),
+      child: child,
+    ),
+  );
+}
+
 /// A playground text style: [size] pixels (Tailwind's `text-[13px]`),
 /// with an optional weight, line height (a multiple of the size) and
 /// letter spacing in em (`tracking-tight` is -0.025).

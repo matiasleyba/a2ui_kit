@@ -964,6 +964,16 @@ void main() {
       );
     });
 
+    testWidgets('numeric columns wins over minChildWidth', (tester) async {
+      // Agents write Grid(children, 1, 3) meaning columns + gap; the third
+      // positional is minChildWidth (12px tracks) and must not override.
+      await pumpComponents(tester, grid({'columns': 1, 'minChildWidth': 3}));
+      expect(
+        tester.widget<CssGrid>(find.byType(CssGrid)).columns,
+        const GridColumns.tracks([GridTrack(fraction: 1)]),
+      );
+    });
+
     // Review 2a regen Q4 (RR30): `auto` is CSS's auto track, not `1fr`.
     testWidgets('a template "auto 1fr": the auto column fits its icon, the fr '
         'column takes the rest', (tester) async {
