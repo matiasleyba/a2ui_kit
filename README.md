@@ -19,7 +19,7 @@ unchanged.
 
 ## Why a2ui_kit
 
-- **75 components today**, more in every release: layout, text, maths,
+- **76 components today**, more in every release: layout, text, maths,
   tables, charts, forms, lists, schedules, ratings, maps and media.
 - **The same JSON as the web.** Component names, props and JSON Schemas are
   CopilotKit's, and an agent's messages are checked as CopilotKit checks
@@ -40,12 +40,12 @@ unchanged.
 | Data | Table, TableSection, TableRow, TableCell, List, ListItem, KeyValueList, Stat, StatGroup, Agenda, ComparisonTable, Progress, Rating, TagList, Timeline |
 | Charts | LineChart, AreaChart, BarChart, PieChart, ScatterChart, Sparkline, Chart |
 | Forms | Form, TextField, Select, CheckBox, RadioGroup, Button |
-| Cards and prompts | EntityCard, FollowUp |
+| Cards and prompts | LinkCard, EntityCard, FollowUp |
 | Media and notices | Image, Icon, Svg, Alert, Callout, PulseIndicator |
 | Maps | MapView, RouteMap, LocationCard, PlaceList |
 | Domain | WeatherCard, ProfileCard, ReceiptCard, EventCard, StockTicker, RecipeCard |
 
-All 16 functions run, `calc` and `series` included. The catalog's other 46
+All 16 functions run, `calc` and `series` included. The catalog's other 45
 components (practice cards, more charts, business cards and more) are in
 the catalog already, so payloads that use them validate, but they draw
 nothing yet: they arrive release by release.
@@ -57,6 +57,11 @@ override, or `A2uiMapTiles.offlineTiles` in tests. A map fetches its style,
 fonts and tiles from those servers on the user's device: they are
 third-party services with their own terms, credited in the map's (i)
 control. Point `mapTiles` at your own server to keep maps off them.
+
+A LinkCard shows its link's favicon from Google's favicon service, as
+CopilotKit's does: the device sends the link's host name to Google. An
+agent leaves it out per card with `favicon: false`; an app that wants no
+such request overrides `LinkCard` ([Overrides](#overrides)).
 
 `Blueprint` is outside that catalog. The playground's agent emits it while a
 component's props are still streaming (`of`, `h`, `state`, `hideName`).

@@ -99,6 +99,14 @@ final class WhatwgUrl {
   /// [input] against [base]; null on failure.
   static WhatwgUrl? basicParse(String input, {WhatwgUrl? base}) =>
       _Parser(input, base).run();
+
+  /// `URL.prototype.hostname`: the host serializer, or the empty string when
+  /// there is no host (URL Standard, section 4.5).
+  String get hostname {
+    final host = this.host;
+    if (host == null) return '';
+    return _serializeHost(host);
+  }
 }
 
 /// The failure of a parser step (url-state-machine.js:26, `failure`).

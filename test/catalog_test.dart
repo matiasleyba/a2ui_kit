@@ -74,7 +74,7 @@ void main() {
         'CheckBox', 'RadioGroup', 'List', 'ListItem', 'Image', 'Icon',
         'Section', 'Heading', 'Stat', 'StatGroup', 'KeyValueList', 'Alert',
         'Callout', 'Agenda', 'Timeline', 'ComparisonTable', 'Progress',
-        'Rating', 'FollowUp', 'EntityCard', 'TagList', 'Quote',
+        'Rating', 'FollowUp', 'EntityCard', 'LinkCard', 'TagList', 'Quote',
         'PulseIndicator', 'Carousel', 'CarouselItem', 'MapView', 'RouteMap',
         'LocationCard', 'PlaceList', 'WeatherCard', 'ProfileCard',
         'ReceiptCard', 'EventCard', 'StockTicker', 'RecipeCard',

@@ -1024,6 +1024,118 @@ final Map<String, GallerySample> gallerySamples = SplayTreeMap.of({
     {'id': 'narrow_t', 'component': 'Title', 'text': 'Owner'},
     {'id': 'narrow_c', 'component': 'Caption', 'text': 'One column.'},
   ]),
+  // Wide cells go down first. The squares that follow pack back into the
+  // gaps those cells leave (`layout` "pack", the default).
+  'Flow': GallerySample([
+    {
+      'id': 'root',
+      'component': 'Flow',
+      'columns': 3,
+      'gap': 3,
+      'children': [
+        'notes',
+        'oncall',
+        'deploys',
+        'reviews',
+        'alerts',
+        'latency',
+        'people',
+      ],
+    },
+    ..._flowCell(
+      id: 'notes',
+      title: 'Ship notes',
+      caption: 'Twelve deploys, three reviews still open.',
+      span: 2,
+      aspectRatio: '2 / 1',
+      align: 'start',
+      background: 'surface-secondary',
+    ),
+    ..._flowCell(
+      id: 'oncall',
+      title: 'On call',
+      caption: 'Ada is primary until Friday. Smaller cells pack beside these.',
+      span: 2,
+      aspectRatio: '2 / 1',
+      align: 'start',
+      background: 'surface-secondary',
+    ),
+    ..._flowCell(
+      id: 'deploys',
+      icon: 'rocket',
+      title: '12',
+      caption: 'Deploys',
+      background: 'success',
+    ),
+    ..._flowCell(
+      id: 'reviews',
+      icon: 'check',
+      title: '3',
+      caption: 'Reviews',
+      background: 'info',
+    ),
+    ..._flowCell(
+      id: 'alerts',
+      icon: 'bell',
+      title: '1',
+      caption: 'Incident',
+      background: 'warning',
+    ),
+    ..._flowCell(
+      id: 'latency',
+      icon: 'zap',
+      title: '42ms',
+      caption: 'p95',
+      background: 'discovery',
+    ),
+    ..._flowCell(id: 'people', icon: 'users', title: '6', caption: 'Rotation'),
+  ]),
+  'FlowItem': GallerySample([
+    {
+      'id': 'root',
+      'component': 'Flow',
+      'columns': 3,
+      'gap': 3,
+      'children': ['wide', 'side', 'a', 'b', 'c'],
+    },
+    ..._flowCell(
+      id: 'wide',
+      title: 'span 2',
+      caption: 'Twice as wide, and half as tall as that width.',
+      span: 2,
+      aspectRatio: '2 / 1',
+      align: 'start',
+      background: 'surface-secondary',
+    ),
+    ..._flowCell(
+      id: 'side',
+      icon: 'square',
+      title: '1×1',
+      caption: 'Default cell',
+      background: 'info',
+    ),
+    ..._flowCell(
+      id: 'a',
+      icon: 'circle',
+      title: 'A',
+      caption: 'Also a cell',
+      background: 'success',
+    ),
+    ..._flowCell(
+      id: 'b',
+      icon: 'triangle',
+      title: 'B',
+      caption: 'Also a cell',
+      background: 'warning',
+    ),
+    ..._flowCell(
+      id: 'c',
+      icon: 'star',
+      title: 'C',
+      caption: 'Also a cell',
+      background: 'discovery',
+    ),
+  ]),
   'Carousel': GallerySample(_carousel),
   'Carousel cards': GallerySample(_carouselCards),
   'CarouselItem': GallerySample(_carousel),
@@ -1418,6 +1530,40 @@ final Map<String, GallerySample> gallerySamples = SplayTreeMap.of({
   // Official macro samples, already expanded into standard components.
   'FlightCard': GallerySample(expandMacroSample('FlightCard')),
   'WeatherReport': GallerySample(expandMacroSample('WeatherReport')),
+  'LinkCard': GallerySample([
+    {
+      'id': 'root',
+      'component': 'Column',
+      'gap': 3,
+      'children': ['a2ui', 'kit', 'flutter'],
+    },
+    {
+      'id': 'a2ui',
+      'component': 'LinkCard',
+      'href': 'https://a2ui.org',
+      'title': 'A2UI',
+      'description':
+          'A protocol for agents to describe a UI as JSON a client renders.',
+    },
+    {
+      'id': 'kit',
+      'component': 'LinkCard',
+      'href':
+          'https://docs.copilotkit.ai/generative-ui/components/standard-catalog',
+      'title': 'The standard catalog',
+      'description':
+          'Tables, charts, forms and cards an agent can emit on its own.',
+      'domain': 'CopilotKit docs',
+    },
+    {
+      'id': 'flutter',
+      'component': 'LinkCard',
+      'href': 'https://docs.flutter.dev',
+      'title': 'Flutter documentation',
+      'description': 'Build and ship the app that draws those surfaces.',
+      'image': 'https://picsum.photos/id/1015/192/192',
+    },
+  ]),
   'EntityCard': GallerySample([
     {
       'id': 'root',
@@ -1495,6 +1641,47 @@ List<Map<String, Object?>> _series(
 ]) => [
   for (var i = 0; i < values.length; i++)
     {'x': xs[i], 'y': values[i], 'series': name},
+];
+
+/// A FlowItem [id]: an icon, a title and a caption on a tinted card.
+///
+/// [span] and [aspectRatio] size the cell. A wide cell leaves the icon out
+/// so the title and caption can sit on the left.
+List<Map<String, Object?>> _flowCell({
+  required String id,
+  required String title,
+  required String caption,
+  String? icon,
+  String background = 'surface',
+  int span = 1,
+  String aspectRatio = '1 / 1',
+  String align = 'center',
+  String justify = 'center',
+}) => [
+  {
+    'id': id,
+    'component': 'FlowItem',
+    'span': span,
+    'aspectRatio': aspectRatio,
+    'background': background,
+    'padding': 4,
+    'gap': 2,
+    'radius': 'lg',
+    'border': true,
+    'align': align,
+    'justify': justify,
+    'children': [if (icon != null) '${id}_i', '${id}_t', '${id}_c'],
+  },
+  if (icon != null)
+    {
+      'id': '${id}_i',
+      'component': 'Icon',
+      'name': icon,
+      'size': 'lg',
+      'label': title,
+    },
+  {'id': '${id}_t', 'component': 'Title', 'text': title},
+  {'id': '${id}_c', 'component': 'Caption', 'text': caption},
 ];
 
 /// A caption over an xl title, the Grid preview's cells.

@@ -61,10 +61,6 @@
 // by no parity test: they stand on these reads alone.
 //
 // Later phase (no Dart yet):
-// - standard-helpers.test.ts:154 "reads the host of a URL with or without a
-//   scheme", :161 "gives undefined for text that is not a URL" and :166
-//   "builds the favicon URL with the host encoded" (`hostOf`, `faviconSrc`:
-//   Favicon, LinkCard).
 // - standard-helpers.test.ts:343 "guards numeric property comparisons with
 //   a has check, at any depth", :362 "leaves comparisons that do not compare
 //   a property with a number", :371 "guards the filter of each style layer
@@ -276,6 +272,37 @@ void main() {
       await tester.pump();
       // Nothing reaches the platform: upstream's spy sees every open.
       expect(launcher.launches, isEmpty);
+    });
+  });
+
+  group('hostOf and faviconSrc', () {
+    // standard-helpers.test.ts:154
+    test('reads the host of a URL with or without a scheme', () {
+      expect(hostOf('https://docs.example.com/page?q=1'), 'docs.example.com');
+      expect(hostOf('example.com/page'), 'example.com');
+    });
+
+    // standard-helpers.test.ts:161
+    test('gives undefined for text that is not a URL', () {
+      expect(hostOf(''), isNull);
+      expect(hostOf('http://'), isNull);
+    });
+
+    // standard-helpers.test.ts:166
+    test('builds the favicon URL with the host encoded', () {
+      expect(
+        faviconSrc('a b.com'),
+        'https://www.google.com/s2/favicons?domain=a%20b.com&sz=64',
+      );
+    });
+  });
+
+  group('beyond standard-helpers.test.ts (ours)', () {
+    // `new URL("file:///a").hostname` is "" (URL Standard 4.5: a URL with
+    // an empty host serializes it as ""); hostOf passes it on, and a
+    // LinkCard reads "" as no host. Null here would differ from url.ts.
+    test('hostOf gives "" for a URL with an empty host', () {
+      expect(hostOf('file:///a'), '');
     });
   });
 }

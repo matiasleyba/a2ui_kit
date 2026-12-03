@@ -4,10 +4,10 @@
 // composites.test.tsx (MIT, (c) Atai Barkai). Each test names its upstream
 // line.
 //
-// Parity for: Image, Button, FollowUp, EntityCard
+// Parity for: Image, Button, FollowUp, EntityCard, LinkCard
 //
-// FollowUp and EntityCard are ported below. The rest of the composites
-// are later phase. The manifest test (:21) reads the group object
+// FollowUp, EntityCard and LinkCard are ported below. The rest of the
+// composites are later phase. The manifest test (:21) reads the group object
 // `compositeComponents`; here
 // its facts come from the catalog document: the group is the run of five
 // names in the standard catalog's order, and the events are the generated
@@ -29,9 +29,6 @@
 //   check mark the copied state shows is tested instead.
 //
 // Later phase (no Dart yet):
-// - :40 "LinkCard renders a new-tab link with domain, title and
-//   description" and :57 "LinkCard with a bound onClick is a button that
-//   sends the event": LinkCard.
 // - :71 "Citation shows its source on click" (beside an inline Text in a
 //   Row): Citation.
 // - :188 "ImageGrid renders every image and opens the lightbox on click"
@@ -271,6 +268,65 @@ void main() {
         findsOneWidget,
       );
     });
+  });
+
+  group('LinkCard', () {
+    // composites.test.tsx:40
+    testWidgets(
+      'LinkCard renders a new-tab link with domain, title and description',
+      (tester) async {
+        final launcher = fakeUrlLauncher();
+        await renderStandard(tester, [
+          {
+            'id': 'root',
+            'component': 'LinkCard',
+            'href': 'https://docs.copilotkit.ai/a2ui',
+            'title': 'A2UI markdown mode',
+            'description': 'Render surfaces from fences.',
+          },
+        ]);
+        expect(find.text('A2UI markdown mode'), findsOneWidget);
+        expect(find.text('docs.copilotkit.ai'), findsOneWidget);
+        expect(find.text('Render surfaces from fences.'), findsOneWidget);
+        // The link's name is its text, as the `<a>`'s is. Upstream matches
+        // a substring of that name.
+        final link = find.bySemanticsLabel(RegExp('A2UI markdown mode'));
+        expect(tester.getSemantics(link), isSemantics(isLink: true));
+        await tester.tap(find.text('A2UI markdown mode'));
+        await tester.pump();
+        expect(launcher.opened, [
+          openedInNewTab('https://docs.copilotkit.ai/a2ui'),
+        ]);
+      },
+    );
+
+    // composites.test.tsx:57
+    testWidgets(
+      'LinkCard with a bound onClick is a button that sends the event',
+      (tester) async {
+        final launcher = fakeUrlLauncher();
+        final view = await renderStandard(tester, [
+          {
+            'id': 'root',
+            'component': 'LinkCard',
+            'href': 'https://docs.copilotkit.ai',
+            'title': 'Docs',
+            'onClick': {
+              'event': {'name': 'open_docs'},
+            },
+          },
+        ]);
+        // `findByRole("button", { name: /Docs/ })`: the button's name is
+        // its text, and the match is a substring.
+        final button = find.bySemanticsLabel(RegExp('Docs'));
+        expect(tester.getSemantics(button), isSemantics(isButton: true));
+        await tester.tap(button);
+        await tester.pump();
+        expect(view.actions, hasLength(1));
+        expect(view.actions.single.name, 'open_docs');
+        expect(launcher.launches, isEmpty);
+      },
+    );
   });
 
   group('FollowUp and EntityCard', () {

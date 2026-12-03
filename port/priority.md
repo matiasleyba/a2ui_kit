@@ -16,6 +16,6 @@ Already built (39), not yet signed off: phase 1's 32 (their fix round and review
 (four fix rounds; the last, e987134c, verified; no further review round unless the user asks). Agenda, Timeline,
 ComparisonTable, Progress, Rating, FollowUp, EntityCard, TagList, Quote,
 PulseIndicator, Carousel, CarouselItem, MapView, RouteMap, LocationCard,
-PlaceList, WeatherCard, ProfileCard, ReceiptCard, EventCard, StockTicker
-and RecipeCard are built too. Blueprint is built and stays opt-in
+PlaceList, WeatherCard, ProfileCard, ReceiptCard, EventCard, StockTicker,
+RecipeCard and LinkCard are built too. Blueprint is built and stays opt-in
 (`includeBlueprint`); it is not one of the 121. Standard `Map` is still todo.
