@@ -964,13 +964,14 @@ void main() {
       );
     });
 
-    testWidgets('numeric columns wins over minChildWidth', (tester) async {
-      // Agents write Grid(children, 1, 3) meaning columns + gap; the third
-      // positional is minChildWidth (12px tracks) and must not override.
-      await pumpComponents(tester, grid({'columns': 1, 'minChildWidth': 3}));
+    // layout.tsx:412-416: a string template first, then minChildWidth, and
+    // only then the numeric count. Letting `columns: 1` win gives one
+    // `1fr` track here instead of auto-fill 120px tracks.
+    testWidgets('minChildWidth wins over a numeric columns', (tester) async {
+      await pumpComponents(tester, grid({'columns': 1, 'minChildWidth': 30}));
       expect(
         tester.widget<CssGrid>(find.byType(CssGrid)).columns,
-        const GridColumns.tracks([GridTrack(fraction: 1)]),
+        const GridColumns.autoFill(minTrack: 120),
       );
     });
 
