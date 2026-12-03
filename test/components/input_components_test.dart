@@ -9,7 +9,7 @@ import 'package:a2ui_kit/src/components/standard/inputs/choices.dart';
 import 'package:a2ui_kit/src/components/standard/inputs/controls.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show OpacityLayer;
+import 'package:flutter/rendering.dart' show OpacityLayer, RendererBinding;
 import 'package:flutter/semantics.dart'
     show SemanticsData, SemanticsNode, SemanticsRole, SemanticsValidationResult;
 import 'package:flutter/services.dart';
@@ -1292,6 +1292,45 @@ void main() {
   // that Tab gives shows the ring at once. Pressed with a mouse in
   // Flutter's traditional highlight mode, where Flutter alone would show a
   // ring after the press.
+  // An Activatable is a `<button>` or an `<a href>`: shadcn's Button is
+  // `select-none` (ui/button.tsx:8), and a press on a link drags the link
+  // rather than selecting its text. In a host's SelectionArea the label
+  // shows the click cursor, a tap activates it, and the selection skips it
+  // (a plain DefaultSelectionStyle without SelectionContainer.disabled
+  // fails the last check).
+  testWidgets('Activatable in a SelectionArea: the click cursor, a tap, and '
+      'a label the selection skips', (tester) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(extensions: [A2uiKitTheme.standard(Brightness.light)]),
+        home: Scaffold(
+          body: SelectionArea(
+            child: Center(
+              child: Activatable(
+                onActivate: () => taps++,
+                child: const Text('Go'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final label = find.text('Go');
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: tester.getCenter(label));
+    await tester.pump();
+    expect(
+      RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(1),
+      SystemMouseCursors.click,
+    );
+    expect(SelectionContainer.maybeOf(tester.element(label)), isNull);
+    await tester.tap(label);
+    await tester.pump();
+    expect(taps, 1);
+  });
+
   group(':focus-visible', () {
     final controls = <String, (Map<String, Object?>, String)>{
       'Button': ({'component': 'Button', 'label': 'Go'}, 'Go'),

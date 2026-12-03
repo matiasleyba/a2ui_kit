@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:a2ui_flutter/a2ui_flutter.dart';
 import 'package:a2ui_kit/src/components/playground/common.dart';
 import 'package:a2ui_kit/src/document/props.g.dart';
@@ -65,7 +67,12 @@ Widget buildComparisonTable(
             builder: (context, constraints) {
               final scale = MediaQuery.textScalerOf(context).scale(1);
               final featureWidth = 168.0 * scale;
-              final minOption = 112.0 * scale;
+              // The header cells are `whitespace-nowrap` and the badge is
+              // `w-fit shrink-0` (ui/table.tsx:104, ui/badge.tsx:8), so in
+              // CSS a column is never narrower than its Recommended chip.
+              final minOption = highlight >= 0 && highlight < options.length
+                  ? math.max(112.0 * scale, _recommendedWidth(context, scale))
+                  : 112.0 * scale;
               final optionCount = options.length;
               final minTable = featureWidth + minOption * optionCount;
               final viewport = constraints.maxWidth.isFinite
@@ -178,6 +185,26 @@ Widget _headerCell(
       ),
     ),
   );
+}
+
+/// The width an option column needs for the Recommended chip: its label
+/// in the surface's type at the text scale, the chip's padding and 1px
+/// border, and the cell's 12px padding each side (`_optionHeader`).
+double _recommendedWidth(BuildContext context, double scale) {
+  final painter = TextPainter(
+    text: TextSpan(
+      text: 'Recommended',
+      style: DefaultTextStyle.of(
+        context,
+      ).style.merge(playgroundText(11, weight: FontWeight.w500)),
+    ),
+    textDirection: TextDirection.ltr,
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  )..layout();
+  final label = painter.width;
+  painter.dispose();
+  return label + 16 * scale + 2 + 24;
 }
 
 Widget _optionHeader(

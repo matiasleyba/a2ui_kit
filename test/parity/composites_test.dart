@@ -45,10 +45,13 @@
 import 'package:a2ui_kit/a2ui_kit.dart';
 import 'package:a2ui_kit/src/document/catalog_document.g.dart';
 import 'package:flutter/foundation.dart' show SynchronousFuture;
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RendererBinding;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../helpers/harness.dart' show surfaceApp;
 import '../helpers/parity.dart';
 
 /// The Image widgets whose alt text is [alt]: upstream's
@@ -432,6 +435,46 @@ void main() {
   });
 
   group('beyond composites.test.tsx (ours)', () {
+    // composites.tsx:534: a clickable card is `cursor: pointer`, inherited
+    // by its text, and nothing makes it `user-select: none`, so a page's
+    // selection still reaches the title. In a host's SelectionArea the
+    // pointer shows over the text, a tap opens the card, and the title is
+    // registered for selection (a SelectionContainer.disabled round the
+    // card fails the last check).
+    testWidgets('EntityCard in a SelectionArea: the click cursor over its '
+        'text, a tap opens it, its text stays selectable', (tester) async {
+      final launcher = fakeUrlLauncher();
+      final view = await renderStandard(tester, [
+        {
+          'id': 'root',
+          'component': 'EntityCard',
+          'title': 'Sacher',
+          'href': 'https://sacher.example',
+        },
+      ]);
+      await tester.pumpWidget(
+        surfaceApp(
+          view.surface,
+          theme: A2uiKitTheme.standard(Brightness.light),
+          view: SelectionArea(child: view.surfaceView()),
+        ),
+      );
+      await tester.pump();
+      final title = find.text('Sacher');
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: tester.getCenter(title));
+      await tester.pump();
+      expect(
+        RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(1),
+        SystemMouseCursors.click,
+      );
+      expect(SelectionContainer.maybeOf(tester.element(title)), isNotNull);
+      await tester.tap(title);
+      await tester.pump();
+      expect(launcher.opened, [openedInNewTab('https://sacher.example')]);
+    });
+
     testWidgets('EntityCard reads a whole rating as JavaScript writes it', (
       tester,
     ) async {
@@ -462,6 +505,80 @@ void main() {
           .first;
       // A percent the length can't resolve would fill the whole width.
       expect(tester.getSize(card).width, tester.getSize(parent).width / 2);
+    });
+
+    // A Row's items and a Grid's `auto` track ask for intrinsic widths;
+    // the LayoutBuilder the card had threw there. `width: 30` is 120px
+    // (composites.tsx:527), its max-content contribution: an `auto` track
+    // sized from the child's own content, or a throw, fails this.
+    testWidgets('EntityCard in a Row and in an auto Grid track: intrinsic '
+        'widths, no throw', (tester) async {
+      await renderStandard(tester, [
+        {
+          'id': 'root',
+          'component': 'Column',
+          'children': ['row', 'grid'],
+        },
+        {
+          'id': 'row',
+          'component': 'Row',
+          'children': ['r1', 'r2'],
+        },
+        {'id': 'r1', 'component': 'EntityCard', 'title': 'One', 'width': 30},
+        {'id': 'r2', 'component': 'EntityCard', 'title': 'Two'},
+        {
+          'id': 'grid',
+          'component': 'Grid',
+          'columns': 'auto 1fr',
+          'children': ['g1', 'g2'],
+        },
+        {'id': 'g1', 'component': 'EntityCard', 'title': 'Pin', 'width': 30},
+        {'id': 'g2', 'component': 'EntityCard', 'title': 'Rest'},
+      ]);
+      expect(tester.takeException(), isNull);
+      Finder card(String title) => find
+          .ancestor(of: find.text(title), matching: find.byType(ClipRRect))
+          .first;
+      expect(tester.getSize(card('One')).width, 120);
+      expect(tester.getSize(card('Pin')).width, 120);
+      expect(
+        tester.getTopLeft(card('Rest')).dx,
+        greaterThanOrEqualTo(tester.getTopRight(card('Pin')).dx),
+      );
+    });
+
+    // A parent that measures before it lays out (CssFlex and CssGrid when
+    // they are measured, a table's cells) asks for a dry layout or an
+    // intrinsic height at the width it offers. A card of
+    // `width: 30` (120px) wraps its title at 120px, so each answer must be
+    // the card at 120px: passing the offered width through (a plain
+    // RenderProxyBox) answers for a full-width card, shorter than the one
+    // drawn.
+    testWidgets('EntityCard of a fixed width: dry layout and intrinsic '
+        'height match its layout', (tester) async {
+      await renderStandard(tester, [
+        {
+          'id': 'root',
+          'component': 'EntityCard',
+          'title': 'One two three four five six',
+          'width': 30,
+        },
+      ]);
+      final card = find
+          .ancestor(
+            of: find.text('One two three four five six'),
+            matching: find.byType(ClipRRect),
+          )
+          .first;
+      final root = tester.renderObject<RenderBox>(
+        find.ancestor(of: card, matching: find.byType(Align)).first,
+      );
+      expect(tester.getSize(card).width, 120);
+      final offered = root.constraints;
+      expect(offered.maxWidth, greaterThan(240));
+      expect(root.getDryLayout(offered), root.size);
+      expect(root.getMaxIntrinsicHeight(offered.maxWidth), root.size.height);
+      expect(root.getMinIntrinsicHeight(offered.maxWidth), root.size.height);
     });
 
     testWidgets('EntityCard takes a one-number imageAspectRatio', (

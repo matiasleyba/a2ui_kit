@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:a2ui_kit/src/foundation/css/css_color.dart';
 import 'package:a2ui_kit/src/foundation/format/decimal.dart';
 import 'package:a2ui_kit/src/foundation/scope.dart';
 import 'package:a2ui_kit/src/functions/calc.dart';
@@ -8,6 +11,12 @@ import 'package:flutter/widgets.dart';
 /// The playground's tokens at [context].
 A2uiPlaygroundTokens playgroundTokens(BuildContext context) =>
     A2uiKitScope.themeOf(context).playground;
+
+/// `--primary` and `--primary-foreground` (`globals.css:65-66`, `:103-104`):
+/// shadcn's default Button and the checkbox fill.
+(Color, Color) playgroundPrimary({required bool dark}) => dark
+    ? (oklch(.72, .17, 292), oklch(.16, .02, 292))
+    : (oklch(.5, .2, 292), oklch(.985, .005, 292));
 
 /// The playground's `.a2-card`: the surface (under a faint top sheen in the
 /// dark), a 1px line, its 14px radius and its shadow.
@@ -26,6 +35,29 @@ BoxDecoration playgroundCardDecoration(A2uiPlaygroundTokens tokens) {
     border: Border.all(color: tokens.line),
     borderRadius: BorderRadius.circular(tokens.radius),
     boxShadow: tokens.cardShadow,
+  );
+}
+
+/// The playground's `.a2-card` with `overflow-hidden`: the card, its
+/// children clipped to its padding box, each corner's radius less the
+/// border's width (RULEBOOK §2, `overflow: hidden`), so a full-bleed map or
+/// image stays inside the 1px border.
+///
+/// A [Container] insets its child by the decoration's border, which a
+/// [DecoratedBox] doesn't; a clip at the full radius painted the map over
+/// the border at the top corners.
+Widget playgroundOverflowCard({
+  required A2uiPlaygroundTokens tokens,
+  required Widget child,
+}) {
+  final decoration = playgroundCardDecoration(tokens);
+  final border = decoration.border?.top.width ?? 0;
+  return Container(
+    decoration: decoration,
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(math.max(0, tokens.radius - border)),
+      child: child,
+    ),
   );
 }
 

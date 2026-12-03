@@ -964,6 +964,17 @@ void main() {
       );
     });
 
+    // layout.tsx:412-416: a string template first, then minChildWidth, and
+    // only then the numeric count. Letting `columns: 1` win gives one
+    // `1fr` track here instead of auto-fill 120px tracks.
+    testWidgets('minChildWidth wins over a numeric columns', (tester) async {
+      await pumpComponents(tester, grid({'columns': 1, 'minChildWidth': 30}));
+      expect(
+        tester.widget<CssGrid>(find.byType(CssGrid)).columns,
+        const GridColumns.autoFill(minTrack: 120),
+      );
+    });
+
     // Review 2a regen Q4 (RR30): `auto` is CSS's auto track, not `1fr`.
     testWidgets('a template "auto 1fr": the auto column fits its icon, the fr '
         'column takes the rest', (tester) async {

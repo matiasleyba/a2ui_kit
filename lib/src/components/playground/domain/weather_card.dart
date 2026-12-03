@@ -66,84 +66,56 @@ Widget buildWeatherCard(
   // Tailwind preflight line boxes split the extra leading evenly, which is
   // how the 56px figure and the °C beside it sit on a2ui.open.bot. Flutter's
   // default leading follows the font's ascender, so the degree rides too low.
-  return DefaultTextStyle.merge(
-    textHeightBehavior: const TextHeightBehavior(
-      leadingDistribution: TextLeadingDistribution.even,
-    ),
-    child: domainCard(
-      tokens: tokens,
-      child: Stack(
-        children: [
-          Positioned(
-            right: -64 - 128,
-            top: -80 - 128,
-            child: DomainGlow(color: tint.glow),
-          ),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 16,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            spacing: 4,
-                            children: [
-                              LucideGlyph(
-                                lucideImport(
-                                  'MapPin',
-                                  LucideRelease.playground,
-                                ),
-                                size: 12,
-                                color: tokens.mutedForeground,
-                              ),
-                              Expanded(
-                                child: Text(
-                                  view.location ?? '',
-                                  maxLines: 1,
-                                  softWrap: false,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: playgroundText(
-                                    12.5,
-                                    weight: FontWeight.w500,
-                                    color: tokens.mutedForeground,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 6),
-                          FittedBox(
-                            alignment: Alignment.centerLeft,
-                            fit: BoxFit.scaleDown,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
+  // Intrinsic widths stop here: hourly/daily strips use LayoutBuilder, and a
+  // parent Flex/Grid asking for them would throw (same idea as MapView).
+  return InlineSizeContainer(
+    inset: 0,
+    child: DefaultTextStyle.merge(
+      textHeightBehavior: const TextHeightBehavior(
+        leadingDistribution: TextLeadingDistribution.even,
+      ),
+      child: domainCard(
+        tokens: tokens,
+        child: Stack(
+          children: [
+            Positioned(
+              right: -64 - 128,
+              top: -80 - 128,
+              child: DomainGlow(color: tint.glow),
+            ),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 16,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              spacing: 4,
                               children: [
-                                Text(
-                                  temp == null ? '--' : '${domainRound(temp)}',
-                                  style: playgroundText(
-                                    56,
-                                    weight: FontWeight.w600,
-                                    height: .95,
-                                    trackingEm: -.04,
-                                    tabular: true,
-                                    color: tokens.foreground,
+                                LucideGlyph(
+                                  lucideImport(
+                                    'MapPin',
+                                    LucideRelease.playground,
                                   ),
+                                  size: 12,
+                                  color: tokens.mutedForeground,
                                 ),
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 6),
+                                Expanded(
                                   child: Text(
-                                    '°$unit',
+                                    view.location ?? '',
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    overflow: TextOverflow.ellipsis,
                                     style: playgroundText(
-                                      20,
+                                      12.5,
                                       weight: FontWeight.w500,
                                       color: tokens.mutedForeground,
                                     ),
@@ -151,121 +123,156 @@ Widget buildWeatherCard(
                                 ),
                               ],
                             ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            view.condition ?? '',
-                            style: playgroundText(
-                              14,
-                              weight: FontWeight.w500,
-                              color: tokens.foreground,
-                            ),
-                          ),
-                          if (high != null || low != null) ...[
-                            const SizedBox(height: 2),
-                            Text(
-                              [
-                                if (high != null) 'H ${domainRound(high)}°',
-                                if (low != null) 'L ${domainRound(low)}°',
-                              ].join('  ·  '),
-                              style: playgroundText(
-                                12,
-                                tabular: true,
-                                color: tokens.mutedForeground,
+                            const SizedBox(height: 6),
+                            FittedBox(
+                              alignment: Alignment.centerLeft,
+                              fit: BoxFit.scaleDown,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    temp == null
+                                        ? '--'
+                                        : '${domainRound(temp)}',
+                                    style: playgroundText(
+                                      56,
+                                      weight: FontWeight.w600,
+                                      height: .95,
+                                      trackingEm: -.04,
+                                      tabular: true,
+                                      color: tokens.foreground,
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 6),
+                                    child: Text(
+                                      '°$unit',
+                                      style: playgroundText(
+                                        20,
+                                        weight: FontWeight.w500,
+                                        color: tokens.mutedForeground,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
+                            const SizedBox(height: 8),
+                            Text(
+                              view.condition ?? '',
+                              style: playgroundText(
+                                14,
+                                weight: FontWeight.w500,
+                                color: tokens.foreground,
+                              ),
+                            ),
+                            if (high != null || low != null) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                [
+                                  if (high != null) 'H ${domainRound(high)}°',
+                                  if (low != null) 'L ${domainRound(low)}°',
+                                ].join('  ·  '),
+                                style: playgroundText(
+                                  12,
+                                  tabular: true,
+                                  color: tokens.mutedForeground,
+                                ),
+                              ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
-                    ),
-                    DomainIconShadow(
-                      dark: dark,
-                      child: DomainWeatherIcon(icon: key, size: 72),
-                    ),
-                  ],
-                ),
-              ),
-              if (details.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  child: CssGrid(
-                    columns: GridColumns.autoFit(
-                      count: details.length,
-                      minTrack: 96,
-                    ),
-                    columnGap: 8,
-                    rowGap: 8,
-                    children: [
-                      for (final detail in details)
-                        _Well(detail: detail, tokens: tokens),
+                      DomainIconShadow(
+                        dark: dark,
+                        child: DomainWeatherIcon(icon: key, size: 72),
+                      ),
                     ],
                   ),
                 ),
-              if (hourly.isNotEmpty)
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: Border(top: BorderSide(color: tokens.line)),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        final minWidth =
-                            hourly.length * 52 + (hourly.length - 1) * 2;
-                        final share =
-                            constraints.maxWidth.isFinite &&
-                            constraints.maxWidth >= minWidth;
-                        final cells = [
-                          for (final (i, hour) in hourly.indexed)
-                            _HourCell(
-                              hour: hour,
-                              first: i == 0,
-                              tokens: tokens,
-                              ink: ink,
-                            ),
-                        ];
-                        final row = Row(
-                          spacing: 2,
-                          children: [
-                            for (final cell in cells)
-                              if (share) Expanded(child: cell) else cell,
-                          ],
-                        );
-                        if (share) return row;
-                        return SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: row,
-                        );
-                      },
-                    ),
-                  ),
-                ),
-              if (daily.isNotEmpty)
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: Border(top: BorderSide(color: tokens.line)),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
-                    ),
-                    child: Column(
+                if (details.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                    child: CssGrid(
+                      columns: GridColumns.autoFit(
+                        count: details.length,
+                        minTrack: 96,
+                      ),
+                      columnGap: 8,
+                      rowGap: 8,
                       children: [
-                        for (final day in daily)
-                          _DailyRow(
-                            day: day,
-                            lo: lo,
-                            span: span,
-                            tokens: tokens,
-                          ),
+                        for (final detail in details)
+                          _Well(detail: detail, tokens: tokens),
                       ],
                     ),
                   ),
-                ),
-            ],
-          ),
-        ],
+                if (hourly.isNotEmpty)
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: Border(top: BorderSide(color: tokens.line)),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final minWidth =
+                              hourly.length * 52 + (hourly.length - 1) * 2;
+                          final share =
+                              constraints.maxWidth.isFinite &&
+                              constraints.maxWidth >= minWidth;
+                          final cells = [
+                            for (final (i, hour) in hourly.indexed)
+                              _HourCell(
+                                hour: hour,
+                                first: i == 0,
+                                tokens: tokens,
+                                ink: ink,
+                              ),
+                          ];
+                          final row = Row(
+                            spacing: 2,
+                            children: [
+                              for (final cell in cells)
+                                if (share) Expanded(child: cell) else cell,
+                            ],
+                          );
+                          if (share) return row;
+                          return SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: row,
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                if (daily.isNotEmpty)
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: Border(top: BorderSide(color: tokens.line)),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      child: Column(
+                        children: [
+                          for (final day in daily)
+                            _DailyRow(
+                              day: day,
+                              lo: lo,
+                              span: span,
+                              tokens: tokens,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
       ),
     ),
   );

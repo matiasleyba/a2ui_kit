@@ -119,6 +119,69 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    // RULEBOOK §2 `overflow: hidden` (maps.tsx:271, `a2-card
+    // overflow-hidden`): the map is clipped to the card's padding box, 1px
+    // inside the border with the radius less 1, so it never paints over
+    // the border's top corners. main's DecoratedBox and full-radius clip
+    // fail this.
+    testWidgets('keeps the map inside the card border', (tester) async {
+      final theme = A2uiKitTheme.playground(Brightness.light);
+      await pumpComponents(tester, catalog: _catalog(), theme: theme, [
+        {
+          'id': 'root',
+          'component': 'LocationCard',
+          'name': 'Cafe',
+          'lat': 37.7825,
+          'lon': -122.4073,
+        },
+      ]);
+      final clip = find
+          .ancestor(of: find.text('Cafe'), matching: find.byType(ClipRRect))
+          .last;
+      final card = find
+          .ancestor(of: clip, matching: find.byType(Container))
+          .first;
+      expect(
+        tester.widget<ClipRRect>(clip).borderRadius,
+        BorderRadius.circular(theme.playground.radius - 1),
+      );
+      expect(tester.getRect(clip), tester.getRect(card).deflate(1));
+    });
+
+    // maps.tsx:320 is shadcn's default Button: `bg-primary
+    // text-primary-foreground` (ui/button.tsx:12), the playground's
+    // `--primary` pair (globals.css:65-66, :103-104), pinned as literals.
+    // The accent with white ink, as before, fails the dark case.
+    for (final (brightness, fill, ink) in [
+      (Brightness.light, 0xff6b40c9, 0xfffaf9fd),
+      (Brightness.dark, 0xffa88dff, 0xff0d0c15),
+    ]) {
+      testWidgets('Directions is --primary with its foreground '
+          '(${brightness.name})', (tester) async {
+        await pumpComponents(
+          tester,
+          catalog: _catalog(),
+          brightness: brightness,
+          theme: A2uiKitTheme.playground(brightness),
+          [
+            {
+              'id': 'root',
+              'component': 'LocationCard',
+              'name': 'Cafe',
+              'lat': 37.7825,
+              'lon': -122.4073,
+            },
+          ],
+        );
+        final label = find.text('Directions');
+        final button = tester.widget<AnimatedContainer>(
+          find.ancestor(of: label, matching: find.byType(AnimatedContainer)),
+        );
+        expect((button.decoration! as BoxDecoration).color!.toARGB32(), fill);
+        expect(tester.widget<Text>(label).style!.color!.toARGB32(), ink);
+      });
+    }
+
     testWidgets('grows the category chip with the text scale', (tester) async {
       Future<Size> labelAt(double textScale) async {
         await pumpComponents(

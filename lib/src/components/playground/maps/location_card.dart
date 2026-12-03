@@ -9,6 +9,7 @@ import 'package:a2ui_kit/src/foundation/icons/lucide.dart';
 import 'package:a2ui_kit/src/foundation/interaction/links.dart';
 import 'package:a2ui_kit/src/foundation/map/map_canvas.dart';
 import 'package:a2ui_kit/src/foundation/node_watch.dart';
+import 'package:a2ui_kit/src/foundation/scope.dart';
 import 'package:a2ui_kit/src/functions/calc.dart' show jsNumberString;
 import 'package:flutter/widgets.dart';
 import 'package:latlong2/latlong.dart';
@@ -40,7 +41,6 @@ Widget buildLocationCard(
   final category = view.category;
   final hours = view.hours;
   final rating = view.rating;
-  final accent = tokens.toneColor(A2uiTone.accent);
   final textScale = MediaQuery.textScalerOf(context).scale(1);
 
   // An inline-size container (PlaceList's `@container`; the other cards'
@@ -49,223 +49,216 @@ Widget buildLocationCard(
   // flutter_map's LayoutBuilder, which can't answer.
   return InlineSizeContainer(
     inset: 2,
-    child: DecoratedBox(
-      decoration: playgroundCardDecoration(tokens),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(tokens.radius),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(
-              height: 150,
-              child: lat == null || lon == null || !ok
-                  ? const MapSkeleton(label: 'Locating')
-                  : A2uiMapCanvas(
-                      points: [LatLng(lat, lon)],
-                      pins: [
-                        A2uiMapPin(
-                          point: LatLng(lat, lon),
-                          kind: A2uiMapPinKind.plain,
-                        ),
-                      ],
-                      height: 150,
-                      zoom: 14.5,
-                      interactive: false,
-                      showZoomButtons: false,
-                      fadeBottom: true,
-                      fitPadding: const EdgeInsets.all(24),
-                      markerTopBonus: false,
-                    ),
-            ),
-            mapFrameBorder(tokens),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 8,
-                children: [
-                  LayoutBuilder(
-                    builder: (context, rowConstraints) {
-                      final hasCategory =
-                          category != null && category.isNotEmpty;
-                      // Cap the trailing chip so the title keeps the free space
-                      // and the pill stays on the right at large text scales.
-                      final chipMax = hasCategory
-                          ? (rowConstraints.maxWidth - 12).clamp(
-                              0.0,
-                              rowConstraints.maxWidth * 0.45,
-                            )
-                          : 0.0;
-                      return Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              spacing: 2,
-                              children: [
-                                Text(
-                                  name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: playgroundText(
-                                    15,
-                                    weight: FontWeight.w600,
-                                    trackingEm: -.025,
-                                    color: tokens.foreground,
-                                  ),
+    child: playgroundOverflowCard(
+      tokens: tokens,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            height: 150,
+            child: lat == null || lon == null || !ok
+                ? const MapSkeleton(label: 'Locating')
+                : A2uiMapCanvas(
+                    points: [LatLng(lat, lon)],
+                    pins: [
+                      A2uiMapPin(
+                        point: LatLng(lat, lon),
+                        kind: A2uiMapPinKind.plain,
+                      ),
+                    ],
+                    height: 150,
+                    zoom: 14.5,
+                    interactive: false,
+                    showZoomButtons: false,
+                    fadeBottom: true,
+                    fitPadding: const EdgeInsets.all(24),
+                    markerTopBonus: false,
+                  ),
+          ),
+          mapFrameBorder(tokens),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 8,
+              children: [
+                LayoutBuilder(
+                  builder: (context, rowConstraints) {
+                    final hasCategory = category != null && category.isNotEmpty;
+                    // Cap the trailing chip so the title keeps the free space
+                    // and the pill stays on the right at large text scales.
+                    final chipMax = hasCategory
+                        ? (rowConstraints.maxWidth - 12).clamp(
+                            0.0,
+                            rowConstraints.maxWidth * 0.45,
+                          )
+                        : 0.0;
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: 2,
+                            children: [
+                              Text(
+                                name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: playgroundText(
+                                  15,
+                                  weight: FontWeight.w600,
+                                  trackingEm: -.025,
+                                  color: tokens.foreground,
                                 ),
-                                if (address != null && address.isNotEmpty)
-                                  Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Padding(
-                                        padding: const EdgeInsets.only(top: 3),
-                                        child: LucideGlyph(
-                                          lucideImport(
-                                            'MapPin',
-                                            LucideRelease.playground,
-                                          ),
-                                          size: 12,
+                              ),
+                              if (address != null && address.isNotEmpty)
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 3),
+                                      child: LucideGlyph(
+                                        lucideImport(
+                                          'MapPin',
+                                          LucideRelease.playground,
+                                        ),
+                                        size: 12,
+                                        color: tokens.mutedForeground,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Expanded(
+                                      child: Text(
+                                        address,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: playgroundText(
+                                          12.5,
+                                          weight: FontWeight.w400,
                                           color: tokens.mutedForeground,
                                         ),
                                       ),
-                                      const SizedBox(width: 4),
-                                      Expanded(
-                                        child: Text(
-                                          address,
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: playgroundText(
-                                            12.5,
-                                            weight: FontWeight.w400,
-                                            color: tokens.mutedForeground,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                              ],
+                                    ),
+                                  ],
+                                ),
+                            ],
+                          ),
+                        ),
+                        if (hasCategory) ...[
+                          const SizedBox(width: 12),
+                          // Official Badge secondary: h-5, rounded-4xl,
+                          // px-2 py-0.5, text-xs font-medium + 11px.
+                          // minHeight (not fixed) so large text scales fit.
+                          Container(
+                            constraints: BoxConstraints(
+                              minHeight: 20 * textScale,
+                              maxWidth: chipMax,
+                            ),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 8 * textScale,
+                            ),
+                            decoration: BoxDecoration(
+                              color: tokens.foreground.withValues(alpha: .05),
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(color: tokens.line),
+                            ),
+                            child: Align(
+                              widthFactor: 1,
+                              heightFactor: 1,
+                              child: Text(
+                                category,
+                                maxLines: 1,
+                                softWrap: false,
+                                overflow: TextOverflow.ellipsis,
+                                style: playgroundText(
+                                  11,
+                                  weight: FontWeight.w500,
+                                  color: tokens.mutedForeground,
+                                ),
+                              ),
                             ),
                           ),
-                          if (hasCategory) ...[
-                            const SizedBox(width: 12),
-                            // Official Badge secondary: h-5, rounded-4xl,
-                            // px-2 py-0.5, text-xs font-medium + 11px.
-                            // minHeight (not fixed) so large text scales fit.
-                            Container(
-                              constraints: BoxConstraints(
-                                minHeight: 20 * textScale,
-                                maxWidth: chipMax,
-                              ),
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 8 * textScale,
-                              ),
-                              decoration: BoxDecoration(
-                                color: tokens.foreground.withValues(alpha: .05),
-                                borderRadius: BorderRadius.circular(999),
-                                border: Border.all(color: tokens.line),
-                              ),
-                              child: Align(
-                                widthFactor: 1,
-                                heightFactor: 1,
-                                child: Text(
-                                  category,
-                                  maxLines: 1,
-                                  softWrap: false,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: playgroundText(
-                                    11,
-                                    weight: FontWeight.w500,
-                                    color: tokens.mutedForeground,
-                                  ),
+                        ],
+                      ],
+                    );
+                  },
+                ),
+                if (rating != null || (hours != null && hours.isNotEmpty))
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      if (rating != null) MapRating(value: rating),
+                      if (hours != null && hours.isNotEmpty)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            LucideGlyph(
+                              lucideImport('Clock', LucideRelease.playground),
+                              size: 12,
+                              color: tokens.mutedForeground,
+                            ),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                hours,
+                                style: playgroundText(
+                                  12,
+                                  weight: FontWeight.w400,
+                                  color: tokens.mutedForeground,
                                 ),
                               ),
                             ),
                           ],
-                        ],
-                      );
-                    },
+                        ),
+                    ],
                   ),
-                  if (rating != null || (hours != null && hours.isNotEmpty))
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
+                if (ok)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Row(
                       children: [
-                        if (rating != null) MapRating(value: rating),
-                        if (hours != null && hours.isNotEmpty)
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              LucideGlyph(
-                                lucideImport('Clock', LucideRelease.playground),
-                                size: 12,
-                                color: tokens.mutedForeground,
-                              ),
-                              const SizedBox(width: 4),
-                              Flexible(
-                                child: Text(
-                                  hours,
-                                  style: playgroundText(
-                                    12,
-                                    weight: FontWeight.w400,
-                                    color: tokens.mutedForeground,
-                                  ),
-                                ),
-                              ),
-                            ],
+                        Expanded(
+                          child: _ActionButton(
+                            label: 'Directions',
+                            icon: 'Navigation',
+                            filled: true,
+                            line: tokens.line,
+                            foreground: tokens.foreground,
+                            onPressed: () {
+                              final url =
+                                  'https://www.google.com/maps/dir/?api=1'
+                                  '&destination=$latText,$lonText';
+                              unawaited(openSafeUrl(context, url));
+                            },
                           ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _ActionButton(
+                            label: 'Open map',
+                            icon: 'Map',
+                            filled: false,
+                            line: tokens.line,
+                            foreground: tokens.foreground,
+                            onPressed: () {
+                              final url =
+                                  'https://www.openstreetmap.org/'
+                                  '?mlat=$latText&mlon=$lonText#map=17/$latText/$lonText';
+                              unawaited(openSafeUrl(context, url));
+                            },
+                          ),
+                        ),
                       ],
                     ),
-                  if (ok)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: _ActionButton(
-                              label: 'Directions',
-                              icon: 'Navigation',
-                              filled: true,
-                              accent: accent,
-                              line: tokens.line,
-                              foreground: tokens.foreground,
-                              onPressed: () {
-                                final url =
-                                    'https://www.google.com/maps/dir/?api=1'
-                                    '&destination=$latText,$lonText';
-                                unawaited(openSafeUrl(context, url));
-                              },
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: _ActionButton(
-                              label: 'Open map',
-                              icon: 'Map',
-                              filled: false,
-                              accent: accent,
-                              line: tokens.line,
-                              foreground: tokens.foreground,
-                              onPressed: () {
-                                final url =
-                                    'https://www.openstreetmap.org/'
-                                    '?mlat=$latText&mlon=$lonText#map=17/$latText/$lonText';
-                                unawaited(openSafeUrl(context, url));
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
+                  ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     ),
   );
@@ -276,7 +269,6 @@ class _ActionButton extends StatefulWidget {
     required this.label,
     required this.icon,
     required this.filled,
-    required this.accent,
     required this.line,
     required this.foreground,
     required this.onPressed,
@@ -285,7 +277,6 @@ class _ActionButton extends StatefulWidget {
   final String label;
   final String icon;
   final bool filled;
-  final Color accent;
   final Color line;
   final Color foreground;
   final VoidCallback onPressed;
@@ -305,14 +296,15 @@ class _ActionButtonState extends State<_ActionButton> {
     final Color border;
     final Color ink;
     if (widget.filled) {
-      bg = _hover
-          ? Color.alphaBlend(
-              const Color(0xffffffff).withValues(alpha: .2),
-              widget.accent,
-            )
-          : widget.accent;
-      border = bg;
-      ink = const Color(0xffffffff);
+      // `bg-primary text-primary-foreground hover:bg-primary/80` and a
+      // transparent border (ui/button.tsx:8, :12): `--primary`, not the
+      // accent, and dark ink on the dark look's light violet.
+      final (primary, onPrimary) = playgroundPrimary(
+        dark: A2uiKitScope.themeOf(context).brightness == Brightness.dark,
+      );
+      bg = _hover ? primary.withValues(alpha: primary.a * .8) : primary;
+      border = const Color(0x00000000);
+      ink = onPrimary;
     } else {
       bg = _hover
           ? widget.foreground.withValues(alpha: .06)
