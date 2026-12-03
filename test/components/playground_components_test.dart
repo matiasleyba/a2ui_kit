@@ -6,6 +6,7 @@
 import 'package:a2ui_kit/a2ui_kit.dart';
 import 'package:a2ui_kit/src/components/playground/data_display/kpi.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/harness.dart';
@@ -907,6 +908,51 @@ void main() {
       final badgeDecoration = badge.decoration! as BoxDecoration;
       expect(badgeDecoration.color, accent.withValues(alpha: .14));
       expect(badgeDecoration.borderRadius, BorderRadius.circular(999));
+    });
+
+    // ui/table.tsx:104 (`whitespace-nowrap`) and ui/badge.tsx:8 (`w-fit
+    // shrink-0`): the column grows to the chip; the label is never cut or
+    // scaled down. The test font's wide glyphs make "Recommended" about
+    // 124px at 11px, more than a 112px column has room for, as a wide host
+    // font can.
+    testWidgets('widens a narrow option column to its whole Recommended '
+        'chip', (tester) async {
+      await pumpComponents(tester, theme: _light, [
+        _root({
+          'component': 'ComparisonTable',
+          'highlight': 1,
+          'options': ['Free', 'Pro', 'Team'],
+          'rows': [
+            {
+              'feature': 'SSO',
+              'values': [false, true, true],
+            },
+          ],
+        }),
+      ]);
+      expect(tester.takeException(), isNull);
+      final label = tester.renderObject<RenderParagraph>(
+        find.text('Recommended'),
+      );
+      expect(label.size.width, label.getMaxIntrinsicWidth(double.infinity));
+      // Wider than the 70px a 112px column leaves the label (main drew 70).
+      expect(label.size.width, greaterThan(70));
+      expect(find.byType(FittedBox), findsNothing);
+      final chip = tester.getRect(
+        find
+            .ancestor(
+              of: find.text('Recommended'),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      final column = tester.getRect(
+        find
+            .ancestor(of: find.text('Pro'), matching: find.byType(SizedBox))
+            .first,
+      );
+      expect(column.left, lessThanOrEqualTo(chip.left - 12));
+      expect(column.right, greaterThanOrEqualTo(chip.right + 12));
     });
 
     testWidgets('grows the recommended chip with the text scale', (
