@@ -1249,9 +1249,12 @@ void main() {
         }),
       ]);
       // Two formulas, as the Math component typesets them: the inline one
-      // in KaTeX's three pieces (after "+" and "="), the display one whole.
-      expect(find.byType(KitMath), findsNWidgets(2));
+      // in KaTeX's three pieces (after "+" and "="), which join the
+      // paragraph's line as a Text's inline Math does, the display one
+      // whole.
+      expect(find.byType(KitMath), findsOneWidget);
       expect(find.byType(Math), findsNWidgets(4));
+      expect(find.semantics.byLabel(r'e^{i\pi} + 1 = 0'), findsOne);
       expect(tester.takeException(), isNull);
     });
 

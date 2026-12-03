@@ -1588,4 +1588,32 @@ void main() {
       expect(jsonStringifyJs('\u0001\ud800'), r'"\u0001\ud800"');
     });
   });
+
+  // CopilotKit hides the caption (`<caption style={VISUALLY_HIDDEN}>`,
+  // react-core standard/data.tsx:155-158; its schema: "A short name of the
+  // table for screen readers. It is not shown", shared standard/data.ts:
+  // 32-35): it names the table and is never drawn.
+  testWidgets('caption names the table for screen readers and is not drawn, '
+      'as CopilotKit hides it', (tester) async {
+    await pumpComponents(tester, width: 320, textScale: 2, [
+      {
+        'id': 'root',
+        'component': 'Table',
+        'caption': 'Growth by year',
+        'columns': ['Year', 'Sales'],
+        'rows': [
+          ['Year 2', 150],
+        ],
+      },
+    ]);
+    expect(tester.takeException(), isNull);
+    expect(find.text('Growth by year', findRichText: true), findsNothing);
+    expect(
+      find.semantics.byPredicate(
+        (node) =>
+            node.role == SemanticsRole.table && node.label == 'Growth by year',
+      ),
+      findsOne,
+    );
+  });
 }

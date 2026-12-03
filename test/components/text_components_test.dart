@@ -9,9 +9,10 @@ import 'package:a2ui_kit/src/components/standard/text/markdown.dart'
     show markdownBlockBuilderTags;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show SemanticsNode;
+import 'package:flutter/rendering.dart' show RenderParagraph, SemanticsNode;
 import 'package:flutter/semantics.dart' show SemanticsRole;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
+import 'package:flutter_math_fork/flutter_math.dart' show Math;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/harness.dart';
@@ -967,6 +968,77 @@ void main() {
         tester.element(error),
       ).style.merge(tester.widget<Text>(error).style);
       expect(style.color!.toARGB32(), 0xff5d5d5d);
+    });
+
+    testWidgets(r'$$…$$ inside a sentence is inline maths: the words go on '
+        'round it on its lines, and a tall one never covers the lines '
+        'above and below, at 320px and text scale 2', (tester) async {
+      await pumpComponents(tester, width: 320, textScale: 2, [
+        _root({
+          'component': 'Markdown',
+          'text':
+              r'The speed is $$v = u + at$$ and it grows. '
+              r'Half is $$\dfrac{\dfrac{1}{2}}{3}$$ of one whole cake.',
+        }),
+      ]);
+      expect(tester.takeException(), isNull);
+      // One paragraph: Streamdown's remark-math reads `$$…$$` within a
+      // line as text maths (`singleDollarTextMath: false`), which
+      // rehype-katex typesets inline. A formula built as a widget of its
+      // own sits in a Wrap beside the paragraph's words, so the words
+      // before and after it fall on lines of their own.
+      final paragraph = find.byWidgetPredicate(
+        (widget) =>
+            widget is RichText &&
+            widget.text.toPlainText().contains('The speed') &&
+            widget.text.toPlainText().contains('cake'),
+      );
+      expect(paragraph, findsOneWidget);
+      final render = tester.renderObject<RenderParagraph>(paragraph);
+      final text = render.text.toPlainText();
+      final origin = render.localToGlobal(Offset.zero);
+      List<Rect> boxes(int start, int end) => [
+        for (final box in render.getBoxesForSelection(
+          TextSelection(baseOffset: start, extentOffset: end),
+        ))
+          box.toRect().shift(origin),
+      ];
+      Rect word(String word) {
+        final at = text.indexOf(word);
+        return boxes(at, at + word.length).single;
+      }
+
+      bool sameLine(Rect a, Rect b) => a.top < b.bottom && b.top < a.bottom;
+      final pieces = [
+        for (final element in find.byType(Math).evaluate())
+          tester.getRect(find.byWidget(element.widget)),
+      ];
+      // v =, u +, at (KaTeX's `.base` pieces), then the tall fraction.
+      expect(pieces, hasLength(4));
+      // The formula starts on the line of "is", right after it, and "and"
+      // goes on from its last piece.
+      final first = pieces.first;
+      final last = pieces[2];
+      expect(sameLine(first, word('is ')), isTrue);
+      expect(first.left, greaterThanOrEqualTo(word('is ').right - .5));
+      expect(sameLine(last, word(' and')), isTrue);
+      expect(word(' and').left, greaterThanOrEqualTo(last.right - .5));
+      // A CSS line box grows to hold an inline box taller than its strut
+      // (CSS 2.1 section 10.8): no word of another line is under the tall
+      // fraction.
+      final tall = pieces.last;
+      for (final box in boxes(0, text.length)) {
+        if (pieces.any((piece) => (piece.left - box.left).abs() < .5)) {
+          continue;
+        }
+        if (box.left < tall.right && tall.left < box.right) {
+          expect(
+            box.bottom <= tall.top + .5 || box.top >= tall.bottom - .5,
+            isTrue,
+            reason: '$box under the formula $tall',
+          );
+        }
+      }
     });
   });
 }

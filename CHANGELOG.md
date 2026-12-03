@@ -9,6 +9,20 @@
 - MapView, RouteMap, LocationCard and PlaceList draw on `flutter_map` with
   the playground's MapLibre styles (CARTO Voyager / Dark Matter, OpenFreeMap
   Liberty).
+- A map or domain card clips its content inside its border, so a map no
+  longer paints over the border's corners; Timeline's current step has a
+  round halo; clickable chips and EntityCards show the click cursor.
+- The example app's gallery looks like the playground's (a2ui.open.bot).
+- Markdown: `$$…$$` inside a sentence is inline maths, as Streamdown reads
+  it: the words before and after it stay on its line, and a line holding a
+  tall formula grows to hold it. It used to start a line of its own.
+- Math: a display formula wider than its box scrolls sideways in any box
+  that holds it, a Row and a centred Column included, where it was clipped
+  at the box's edge, and shows a scrollbar under it while it is wider.
+- Checked against CopilotKit and kept as it draws them: a Table's `caption`
+  is for screen readers only; BarChart cuts a category label at 12
+  characters (18 when horizontal) and writes its `unit` after the value
+  with a space ("500 ₹").
 
 ## 0.2.0
 

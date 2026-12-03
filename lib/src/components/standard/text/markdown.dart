@@ -16,6 +16,7 @@ import 'package:a2ui_kit/src/document/props.g.dart';
 import 'package:a2ui_kit/src/foundation/icons/lucide.dart';
 import 'package:a2ui_kit/src/foundation/node_watch.dart';
 import 'package:a2ui_kit/src/foundation/scope.dart';
+import 'package:a2ui_kit/src/foundation/text/inline_element.dart';
 import 'package:a2ui_kit/src/foundation/text/inline_text.dart';
 import 'package:a2ui_kit/src/foundation/text/markdown_repair.dart';
 import 'package:a2ui_kit/src/theme/a2ui_kit_theme.dart';
@@ -221,7 +222,7 @@ class _KitMarkdownState extends State<KitMarkdown>
       paddingBuilders: const {},
       listItemCrossAxisAlignment: MarkdownListItemCrossAxisAlignment.baseline,
       fitContent: true,
-    ).build(nodes);
+    ).build(nodes).map(_growingLines).toList();
   }
 
   Map<String, MarkdownElementBuilder> _builders(
@@ -599,12 +600,101 @@ class _MathBlockSyntax extends md.BlockSyntax {
   }
 }
 
+/// [widget] with the line height flutter_markdown_plus forces on each
+/// paragraph (a strut with `forceStrutHeight`, src/builder.dart:997-1012)
+/// let go of in a paragraph that holds inline maths (a `WidgetSpan`, which
+/// nothing else in its paragraphs is): a CSS line box grows to hold an
+/// inline box taller than its strut (CSS 2.1 section 10.8), so a tall
+/// formula never covers the lines above and below it. The paragraph's
+/// words keep their line height from their own style. Containers the
+/// builder puts round a paragraph (src/builder.dart:383-400, :776-797)
+/// are copied only when something inside them changes.
+Widget _growingLines(Widget widget) {
+  List<Widget>? grown(List<Widget> children) {
+    final out = children.map(_growingLines).toList();
+    for (var i = 0; i < out.length; i++) {
+      if (!identical(out[i], children[i])) return out;
+    }
+    return null;
+  }
+
+  switch (widget) {
+    case Text(:final textSpan?, :final strutStyle?)
+        when strutStyle.forceStrutHeight == true && _holdsWidget(textSpan):
+      return Text.rich(
+        textSpan,
+        key: widget.key,
+        textScaler: widget.textScaler,
+        textAlign: widget.textAlign,
+      );
+    case Padding(:final child?):
+      final inner = _growingLines(child);
+      return identical(inner, child)
+          ? widget
+          : Padding(key: widget.key, padding: widget.padding, child: inner);
+    case Wrap():
+      final children = grown(widget.children);
+      return children == null
+          ? widget
+          : Wrap(
+              key: widget.key,
+              direction: widget.direction,
+              alignment: widget.alignment,
+              spacing: widget.spacing,
+              runAlignment: widget.runAlignment,
+              runSpacing: widget.runSpacing,
+              crossAxisAlignment: widget.crossAxisAlignment,
+              textDirection: widget.textDirection,
+              verticalDirection: widget.verticalDirection,
+              clipBehavior: widget.clipBehavior,
+              children: children,
+            );
+    case Column():
+      final children = grown(widget.children);
+      return children == null
+          ? widget
+          : Column(
+              key: widget.key,
+              mainAxisAlignment: widget.mainAxisAlignment,
+              mainAxisSize: widget.mainAxisSize,
+              crossAxisAlignment: widget.crossAxisAlignment,
+              textDirection: widget.textDirection,
+              verticalDirection: widget.verticalDirection,
+              textBaseline: widget.textBaseline,
+              spacing: widget.spacing,
+              children: children,
+            );
+    default:
+      return widget;
+  }
+}
+
+/// Whether [span] holds a placeholder: inline maths' pieces.
+bool _holdsWidget(InlineSpan span) {
+  var found = false;
+  span.visitChildren((child) {
+    if (child is WidgetSpan) found = true;
+    return !found;
+  });
+  return found;
+}
+
 /// `$$…$$` math as the Math component typesets it (one mapping of KaTeX,
 /// RULEBOOK section 1), a block when it stands on its own lines. A formula
 /// that does not parse shows its source in the muted text colour:
 /// Streamdown gives rehype-katex `errorColor: "var(--color-muted-
 /// foreground)"` (chunk-ZKROPTWQ.js), where the Math component keeps
 /// KaTeX's red.
+///
+/// Within a line it is inline maths: Streamdown's remark-math reads `$$…$$`
+/// inside a paragraph as text maths (`singleDollarTextMath: false`,
+/// chunk-ZKROPTWQ.js), which rehype-katex typesets inline, so the
+/// formula's `.katex` span continues the paragraph's line and breaks with
+/// it. Its pieces ([inlineMathRuns]) go into the paragraph as spans of a
+/// `Text.rich`, which the builder merges with the text around it
+/// (flutter_markdown_plus 1.0.12 src/builder.dart:839-890), never a
+/// widget of its own, which the builder puts in a `Wrap` beside the text
+/// and so starts a line before and after it (:776-790).
 class _MathBuilder extends MarkdownElementBuilder {
   _MathBuilder(this.style, {this.display = false});
 
@@ -617,16 +707,50 @@ class _MathBuilder extends MarkdownElementBuilder {
     md.Element element,
     TextStyle? preferredStyle,
     TextStyle? parentStyle,
-  ) => DefaultTextStyle.merge(
-    style: (parentStyle ?? style).merge(preferredStyle),
-    child: KitMath(
-      value: element.textContent,
-      block: display,
-      errorColor: A2uiKitScope.themeOf(
+  ) {
+    final inherited = (parentStyle ?? style).merge(preferredStyle);
+    final errorColor = A2uiKitScope.themeOf(
+      context,
+    ).color(A2uiColorToken.textSecondary);
+    if (!display) {
+      final runs = inlineMathRuns(
         context,
-      ).color(A2uiColorToken.textSecondary),
-    ),
-  );
+        element.textContent,
+        inherited,
+        errorColor: errorColor,
+      );
+      return Text.rich(
+        TextSpan(
+          children: runs != null
+              ? inlineRunSpans(runs, collapse: false)
+              // KaTeX's error span: one box of the line.
+              : [
+                  WidgetSpan(
+                    alignment: PlaceholderAlignment.baseline,
+                    baseline: TextBaseline.alphabetic,
+                    child: MediaQuery.withNoTextScaling(
+                      child: DefaultTextStyle.merge(
+                        style: inherited,
+                        child: KitMath(
+                          value: element.textContent,
+                          errorColor: errorColor,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+        ),
+      );
+    }
+    return DefaultTextStyle.merge(
+      style: inherited,
+      child: KitMath(
+        value: element.textContent,
+        block: true,
+        errorColor: errorColor,
+      ),
+    );
+  }
 }
 
 class _MarkdownImage extends StatelessWidget {
