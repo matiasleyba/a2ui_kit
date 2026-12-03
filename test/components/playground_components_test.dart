@@ -4,6 +4,7 @@
 // data and feedback .tsx).
 
 import 'package:a2ui_kit/a2ui_kit.dart';
+import 'package:a2ui_kit/src/components/playground/common.dart';
 import 'package:a2ui_kit/src/components/playground/data_display/kpi.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -847,8 +848,13 @@ void main() {
             .first,
       );
       final badgeDecoration = badge.decoration! as BoxDecoration;
-      expect(badgeDecoration.color, accent.withValues(alpha: .14));
+      // Solid accent fill (not a wash) so pastel accents stay readable.
+      expect(badgeDecoration.color, accent);
       expect(badgeDecoration.borderRadius, BorderRadius.circular(999));
+      expect(
+        tester.widget<Text>(find.text('Recommended')).style?.color,
+        kitAccentOn(accent),
+      );
     });
 
     testWidgets('grows the recommended chip with the text scale', (
