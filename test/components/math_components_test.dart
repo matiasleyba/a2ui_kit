@@ -482,6 +482,102 @@ void main() {
       expect(tester.getRect(find.byType(Math)).left, 0);
     });
 
+    // The tutor's step: a Card holding a sentence and a display formula
+    // wider than the card. KaTeX's display line never wraps (`.katex-display
+    // > .katex { white-space: nowrap }`, katex.css:1204-1208) and overflows
+    // its box; the port scrolls it sideways instead. Wrong outcomes this
+    // rules out: a formula pushed past its box's edge and clipped there
+    // with no scroll (a Row or a centred Column sized it to its whole
+    // width), and a scroll with nothing to show the formula goes on.
+    for (final (name, layout) in [
+      (
+        'a Card',
+        {
+          'component': 'Card',
+          'children': ['t', 'm'],
+        },
+      ),
+      (
+        'a Row',
+        {
+          'component': 'Row',
+          'children': ['m'],
+        },
+      ),
+      (
+        'a centred Column',
+        {
+          'component': 'Column',
+          'align': 'center',
+          'children': ['m'],
+        },
+      ),
+    ]) {
+      testWidgets('a display formula wider than $name scrolls sideways '
+          'within it, with a scrollbar under it, at 320px and text scale '
+          '2', (tester) async {
+        final theme = A2uiKitTheme.standard(Brightness.light);
+        await pumpComponents(tester, width: 320, textScale: 2, theme: theme, [
+          _root(layout),
+          {'id': 't', 'component': 'Text', 'text': 'Step 2.'},
+          {
+            'id': 'm',
+            'component': 'Math',
+            'value':
+                r'\text{Y2: } 150-120=30,\ \tfrac{30}{120}\times100=25\% '
+                r'\qquad \text{Y3: } 90-150=-60,\ '
+                r'\tfrac{-60}{150}\times100=-40\%',
+            'block': true,
+          },
+        ]);
+        expect(tester.takeException(), isNull);
+        final box = tester.getRect(find.byType(KitMath));
+        expect(box.left, greaterThanOrEqualTo(0));
+        expect(box.right, lessThanOrEqualTo(320));
+        final scroll = tester.state<ScrollableState>(
+          find.descendant(
+            of: find.byType(KitMath),
+            matching: find.byType(Scrollable),
+          ),
+        );
+        expect(scroll.position.maxScrollExtent, greaterThan(0));
+        expect(scroll.position.viewportDimension, lessThanOrEqualTo(box.width));
+        // The formula starts at its box's start.
+        expect(tester.getRect(find.byType(Math)).left, box.left);
+        // The scrollbar's thumb is drawn, under the formula, not over it,
+        // once the scrollbar has the scroll's size and has faded in.
+        await tester.pumpAndSettle();
+        final bar = find.descendant(
+          of: find.byType(KitMath),
+          matching: find.byType(RawScrollbar),
+        );
+        expect(
+          bar,
+          paints..rrect(color: theme.color(A2uiColorToken.borderStrong)),
+        );
+        expect(
+          tester.getRect(bar).bottom - tester.getRect(find.byType(Math)).bottom,
+          greaterThanOrEqualTo(4),
+        );
+      });
+    }
+
+    testWidgets('a display formula that fits draws no scrollbar', (
+      tester,
+    ) async {
+      await pumpComponents(tester, width: 320, textScale: 2, [
+        _root({'component': 'Math', 'value': 'x = 1', 'block': true}),
+      ]);
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byType(KitMath),
+          matching: find.byType(RawScrollbar),
+        ),
+        isNot(paints..rrect()),
+      );
+    });
+
     testWidgets('an empty display formula is its one margin tall', (
       tester,
     ) async {

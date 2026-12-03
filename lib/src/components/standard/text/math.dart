@@ -51,10 +51,11 @@ const double katexLineHeight = 1.2;
 /// style, each of its lines centred on a line of its own, with a margin of
 /// the surrounding size above and below (`.katex-display { margin: 1em 0;
 /// text-align: center }`); a display line wider than its box scrolls
-/// sideways. `align`, `align*`, `gather`, `gather*`, `gathered`, `split`,
-/// `alignat`, `alignat*`, `equation` and `equation*` typeset as KaTeX
-/// typesets them in display mode, the unstarred ones numbered at the right
-/// edge, where `\tag{…}` puts its own tag.
+/// sideways, a scrollbar under it. `align`, `align*`, `gather`,
+/// `gather*`, `gathered`, `split`, `alignat`, `alignat*`, `equation` and
+/// `equation*` typeset as KaTeX typesets them in display mode, the
+/// unstarred ones numbered at the right edge, where `\tag{…}` puts its
+/// own tag.
 ///
 /// A formula KaTeX cannot parse shows as its source, in the surrounding
 /// type and KaTeX's error colour (`#cc0000`), with KaTeX's message as its
@@ -76,9 +77,12 @@ const double katexLineHeight = 1.2;
 /// - Screen readers hear the formula's TeX source, where KaTeX gives them
 ///   MathML: Flutter's semantics has no MathML.
 /// - A display formula, or an inline formula's piece, wider than its line
-///   scrolls sideways from its start; KaTeX's overflows its line,
-///   start-aligned, into the page's scroll area, which a Flutter scroll
-///   view never takes from what a child paints past its box.
+///   scrolls sideways from its start, a display line within any box that
+///   holds it (a Row or a centred Column shrinks it to its room, as a
+///   scroll container's minimum size is 0) and with a scrollbar under it;
+///   KaTeX's overflows its line, start-aligned, into the page's scroll
+///   area, which a Flutter scroll view never takes from what a child
+///   paints past its box.
 /// - The equation numbers of `align`, `gather`, `alignat` and `equation`
 ///   start at (1) in each formula; KaTeX's count on over the whole page (a
 ///   CSS counter on `body`, katex.css:1171-1174).
@@ -212,13 +216,25 @@ class KitMath extends StatelessWidget {
     // The display formula scales with the text itself (it is no box of a
     // line), so its size is the scaled one.
     final scaled = style.copyWith(fontSize: scaler.scale(style.fontSize!));
-    Widget display(SyntaxTree tree, SyntaxTree Function() fresh) =>
-        _measured(tree, fresh, scaled, MathStyle.display, bold, error);
+    Widget display(
+      SyntaxTree tree,
+      SyntaxTree Function() fresh, {
+      bool line = true,
+    }) => _measured(
+      tree,
+      fresh,
+      scaled,
+      MathStyle.display,
+      bold,
+      error,
+      displayLine: line,
+    );
     // Centred when it fits; a line too long for its box is start-aligned
     // and overflows its end (CSS Text 3 section 6.1). The overflow grows
     // the nearest scroll container's scrollable area in a browser; a
     // Flutter scroll view's extent comes from its child's layout size, never
-    // from what a child paints past it, so the line scrolls on its own.
+    // from what a child paints past it, so the line scrolls on its own,
+    // with a scrollbar under it ([_DisplayLineScroll]).
     // KaTeX's lines are blocks (`.newline`), not a flex box.
     Widget formula = Column(
       mainAxisSize: MainAxisSize.min,
@@ -233,14 +249,75 @@ class KitMath extends StatelessWidget {
     final tag = parsed.tag;
     if (tag != null) {
       formula = _Tagged(
-        children: [formula, display(tag, () => reparse().tag!)],
+        children: [formula, display(tag, () => reparse().tag!, line: false)],
       );
     }
+    // Each line's scrollbar gutter comes out of the margin below, so a
+    // one-line formula is as tall as KaTeX's.
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: margin),
+      padding: EdgeInsets.only(
+        top: margin,
+        bottom: max(0, margin - _displayScrollbarGutter),
+      ),
       child: formula,
     );
   }
+}
+
+/// The room under a display line its scrollbar takes, in px.
+const double _displayScrollbarGutter = 6;
+
+/// The thickness of a display line's scrollbar, in px.
+const double _displayScrollbarThickness = 4;
+
+/// A display line's sideways scroll ([KitMath]'s difference from KaTeX,
+/// whose line overflows its box and is never cut): a scrollbar shows under
+/// the line while it is wider than its box, so the part past the box's
+/// edge reads as more to scroll to, not as cut off. The scrollbar sits in
+/// a gutter under the line, inside the display's margin, and is not drawn
+/// while the line fits. The platform's own scrollbar is turned off here,
+/// so a desktop does not draw a second one.
+class _DisplayLineScroll extends StatefulWidget {
+  const _DisplayLineScroll({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_DisplayLineScroll> createState() => _DisplayLineScrollState();
+}
+
+class _DisplayLineScrollState extends State<_DisplayLineScroll> {
+  final ScrollController _controller = ScrollController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => RawScrollbar(
+    controller: _controller,
+    thumbVisibility: true,
+    thickness: _displayScrollbarThickness,
+    radius: const Radius.circular(_displayScrollbarThickness / 2),
+    thumbColor: A2uiKitScope.themeOf(
+      context,
+    ).color(A2uiColorToken.borderStrong),
+    crossAxisMargin: (_displayScrollbarGutter - _displayScrollbarThickness) / 2,
+    padding: EdgeInsets.zero,
+    child: Padding(
+      padding: const EdgeInsets.only(bottom: _displayScrollbarGutter),
+      child: ScrollConfiguration(
+        behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+        child: SingleChildScrollView(
+          controller: _controller,
+          scrollDirection: Axis.horizontal,
+          child: widget.child,
+        ),
+      ),
+    ),
+  );
 }
 
 /// A display formula and its tags: `.tag { position: absolute; right: 0 }`
@@ -398,11 +475,24 @@ List<InlineRun>? mathRuns(
 ) {
   final view = MathProps(props);
   if (view.block) return null;
+  return inlineMathRuns(context, view.value ?? '', inherited);
+}
+
+/// The pieces of the inline formula [value] in a line of the type
+/// [inherited], as [mathRuns] gives them; null when KaTeX shows it as an
+/// error span, which is one box of the line. [errorColor] is KaTeX's
+/// `errorColor` (its red, `katexErrorColor`, when null): Streamdown's
+/// Markdown gives the muted text colour.
+List<InlineRun>? inlineMathRuns(
+  BuildContext context,
+  String value,
+  TextStyle inherited, {
+  Color? errorColor,
+}) {
   final theme = A2uiKitScope.themeOf(context);
-  final value = view.value ?? '';
-  final errorColor = theme.color(A2uiColorToken.katexErrorColor);
+  final red = errorColor ?? theme.color(A2uiColorToken.katexErrorColor);
   KatexFormula parse() =>
-      parseKatexFormula(value, display: false, errorColor: errorColor);
+      parseKatexFormula(value, display: false, errorColor: red);
   final lines = parse().lines;
   if (lines == null) return null;
   // An empty formula holds no text: nothing on the line.
@@ -410,7 +500,7 @@ List<InlineRun>? mathRuns(
   final style = _katexStyle(inherited, theme);
   final bold = MediaQuery.boldTextOf(context);
   Widget error(String message) =>
-      _KatexError(source: value, message: message, color: errorColor);
+      _KatexError(source: value, message: message, color: red);
   final runs = <InlineRun>[];
   for (final (i, line) in lines.indexed) {
     if (i > 0) runs.add(const InlineBreak());
@@ -515,6 +605,13 @@ Widget _piece(
 /// keeps a node's last widgets, which hold GlobalKeys (syntax_tree.dart:
 /// 173-175, :547) that a second tree of the same nodes would take from
 /// this one.
+///
+/// A [displayLine] scrolls with a scrollbar under it ([_DisplayLineScroll])
+/// and is never wider than its box: like any scroll container in CSS, its
+/// minimum size is 0, so a Row, a centred Column or a Card shrinks it to
+/// the room it has and it scrolls, never pushed past its box's edge and
+/// clipped there (CSS Flexbox 1 section 4.5: a scroll container has no
+/// content-based minimum size; RULEBOOK section 2, `overflow: auto`).
 Widget _measured(
   SyntaxTree tree,
   SyntaxTree Function() fresh,
@@ -523,6 +620,7 @@ Widget _measured(
   bool bold,
   Widget Function(String) error, {
   bool strut = false,
+  bool displayLine = false,
 }) {
   String? key;
   try {
@@ -532,9 +630,20 @@ Widget _measured(
   } on Object {
     key = null;
   }
+  final formula = _BaselineProbe(
+    child: Math(
+      ast: tree,
+      mathStyle: mathStyle,
+      textStyle: style,
+      textScaleFactor: 1,
+      onErrorFallback: (e) => error(e.message),
+    ),
+  );
   return _MeasuredMath(
     measureKey: key,
     strutSize: strut ? style.fontSize : null,
+    gutter: displayLine ? _displayScrollbarGutter : 0,
+    shrinks: displayLine,
     measure: () => _measure(
       // The fallback a piece shows when it fails to build, without its
       // tooltip, which needs an overlay: the same text and size.
@@ -550,18 +659,12 @@ Widget _measured(
       ),
       bold: bold,
     ),
-    child: SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: _BaselineProbe(
-        child: Math(
-          ast: tree,
-          mathStyle: mathStyle,
-          textStyle: style,
-          textScaleFactor: 1,
-          onErrorFallback: (e) => error(e.message),
-        ),
-      ),
-    ),
+    child: displayLine
+        ? _DisplayLineScroll(child: formula)
+        : SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: formula,
+          ),
   );
 }
 
@@ -663,6 +766,8 @@ class _MeasuredMath extends SingleChildRenderObjectWidget {
     required this.measure,
     required this.strutSize,
     required super.child,
+    this.gutter = 0,
+    this.shrinks = false,
   });
 
   /// What the measurement depends on; null when it can't be told, and
@@ -676,15 +781,28 @@ class _MeasuredMath extends SingleChildRenderObjectWidget {
   /// none.
   final double? strutSize;
 
+  /// The room under the formula its child keeps (a display line's
+  /// scrollbar gutter).
+  final double gutter;
+
+  /// Whether its minimum width is 0, a scroll container's (a display
+  /// line), rather than the formula's.
+  final bool shrinks;
+
   @override
   _RenderMeasuredMath createRenderObject(BuildContext context) =>
-      _RenderMeasuredMath(measureKey, measure, strutSize);
+      _RenderMeasuredMath(measureKey, measure, strutSize)
+        ..gutter = gutter
+        ..shrinks = shrinks;
 
   @override
   void updateRenderObject(
     BuildContext context,
     _RenderMeasuredMath renderObject,
-  ) => renderObject.update(measureKey, measure, strutSize);
+  ) => renderObject
+    ..update(measureKey, measure, strutSize)
+    ..gutter = gutter
+    ..shrinks = shrinks;
 }
 
 class _RenderMeasuredMath extends RenderShiftedBox
@@ -695,6 +813,22 @@ class _RenderMeasuredMath extends RenderShiftedBox
   _MathMetrics Function() _measure;
   _MathMetrics? _metrics;
   double? _strutSize;
+
+  double get gutter => _gutter;
+  double _gutter = 0;
+  set gutter(double value) {
+    if (value == _gutter) return;
+    _gutter = value;
+    markNeedsLayout();
+  }
+
+  bool get shrinks => _shrinks;
+  bool _shrinks = false;
+  set shrinks(bool value) {
+    if (value == _shrinks) return;
+    _shrinks = value;
+    markNeedsLayout();
+  }
 
   void update(String? key, _MathMetrics Function() measure, double? strutSize) {
     _measure = measure;
@@ -729,11 +863,13 @@ class _RenderMeasuredMath extends RenderShiftedBox
     return (height: top + height + bottom, baseline: top + baseline, top: top);
   }
 
+  /// The box laid out with no width limit: the formula with its strut,
+  /// and the gutter its child keeps under it.
   _MathMetrics get _strutted {
     final measured = _measured;
     final box = _withStrut(measured.size.height, measured.baseline);
     return (
-      size: Size(measured.size.width, box.height),
+      size: Size(measured.size.width, box.height + _gutter),
       baseline: box.baseline,
     );
   }
@@ -787,7 +923,8 @@ class _RenderMeasuredMath extends RenderShiftedBox
   }
 
   @override
-  double computeMinIntrinsicWidth(double height) => _strutted.size.width;
+  double computeMinIntrinsicWidth(double height) =>
+      _shrinks ? 0 : _strutted.size.width;
 
   @override
   double computeMaxIntrinsicWidth(double height) => _strutted.size.width;
