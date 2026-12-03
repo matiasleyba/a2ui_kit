@@ -3,6 +3,8 @@
 // TagList, Quote, Alert and Callout, after its renderers (layout, content,
 // data and feedback .tsx).
 
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:a2ui_kit/a2ui_kit.dart';
 import 'package:a2ui_kit/src/components/playground/data_display/kpi.dart';
 import 'package:flutter/material.dart';
@@ -872,6 +874,44 @@ void main() {
     final tokens = _light.playground;
     final accent = tokens.toneColor(A2uiTone.accent);
     final tint = accent.withValues(alpha: .07);
+
+    testWidgets('a body row tints on hover', (tester) async {
+      await pumpComponents(tester, theme: _light, [
+        _root({
+          'component': 'ComparisonTable',
+          'options': ['A', 'B'],
+          'rows': [
+            {
+              'feature': 'Seats',
+              'values': [true, false],
+            },
+          ],
+        }),
+      ]);
+      final hover = tokens.ink.withValues(alpha: .02);
+      DecoratedBox? tinted() {
+        for (final box in tester.widgetList<DecoratedBox>(
+          find.byType(DecoratedBox),
+        )) {
+          final decoration = box.decoration;
+          if (decoration is BoxDecoration && decoration.color == hover) {
+            return box;
+          }
+        }
+        return null;
+      }
+
+      expect(tinted(), isNull);
+      final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await gesture.addPointer(location: Offset.zero);
+      addTearDown(gesture.removePointer);
+      await gesture.moveTo(tester.getCenter(find.text('Seats')));
+      await tester.pump();
+      expect(tinted(), isNotNull);
+      await gesture.moveTo(Offset.zero);
+      await tester.pump();
+      expect(tinted(), isNull);
+    });
 
     testWidgets('compares options and marks the highlight', (tester) async {
       await pumpComponents(tester, theme: _light, [

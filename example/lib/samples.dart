@@ -753,6 +753,117 @@ final Map<String, GallerySample> gallerySamples = SplayTreeMap.of({
       ],
     },
   ]),
+  'Avatar': GallerySample([
+    {
+      'id': 'root',
+      'component': 'Column',
+      'gap': 3,
+      'children': ['ada', 'grace', 'alan'],
+    },
+    {
+      'id': 'ada',
+      'component': 'Avatar',
+      'name': 'Ada Lovelace',
+      'subtitle': 'Maintainer',
+      'size': 'sm',
+      'status': 'online',
+    },
+    {
+      'id': 'grace',
+      'component': 'Avatar',
+      'name': 'Grace Hopper',
+      'subtitle': 'Compiler',
+      'status': 'away',
+    },
+    {
+      'id': 'alan',
+      'component': 'Avatar',
+      'name': 'Alan Turing',
+      'subtitle': 'Guest',
+      'size': 'lg',
+      'status': 'offline',
+    },
+  ]),
+  'AvatarGroup': GallerySample([
+    {
+      'id': 'root',
+      'component': 'AvatarGroup',
+      'max': 4,
+      'label': 'Design review',
+      'people': [
+        {'name': 'Ada Lovelace'},
+        {'name': 'Grace Hopper'},
+        {'name': 'Alan Turing'},
+        {'name': 'Katherine Johnson'},
+        {'name': 'Margaret Hamilton'},
+        {'name': 'Edsger Dijkstra'},
+      ],
+    },
+  ]),
+  'DataTable': GallerySample([
+    {
+      'id': 'root',
+      'component': 'DataTable',
+      'title': 'Accounts',
+      'searchable': true,
+      'pageSize': 4,
+      'columns': [
+        {'key': 'name', 'label': 'Name'},
+        {'key': 'plan', 'label': 'Plan', 'format': 'badge'},
+        {'key': 'mrr', 'label': 'MRR', 'format': 'currency'},
+        {'key': 'renews', 'label': 'Renews', 'format': 'date'},
+      ],
+      'rows': [
+        {
+          'name': 'Northwind',
+          'plan': 'Active',
+          'mrr': 2400,
+          'renews': '2026-11-02',
+        },
+        {'name': 'Initech', 'plan': 'Trial', 'mrr': 0, 'renews': '2026-10-20'},
+        {
+          'name': 'Hooli',
+          'plan': 'Enterprise',
+          'mrr': 18600,
+          'renews': '2026-12-01',
+        },
+        {
+          'name': 'Pied Piper',
+          'plan': 'Past due',
+          'mrr': 890,
+          'renews': '2026-10-18',
+        },
+        {
+          'name': 'Stark',
+          'plan': 'Active',
+          'mrr': 4200,
+          'renews': '2027-01-15',
+        },
+      ],
+    },
+  ]),
+  'RadialProgress': GallerySample([
+    {
+      'id': 'root',
+      'component': 'Column',
+      'gap': 3,
+      'children': ['score', 'goal'],
+    },
+    {
+      'id': 'score',
+      'component': 'RadialProgress',
+      'label': 'Accessibility score',
+      'value': 86,
+    },
+    {
+      'id': 'goal',
+      'component': 'RadialProgress',
+      'label': 'Sprint goal',
+      'value': 64,
+      'display': '64',
+      'tone': 'positive',
+    },
+  ]),
   'KeyValueList': GallerySample([
     {
       'id': 'root',

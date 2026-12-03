@@ -115,7 +115,8 @@ Widget buildComparisonTable(
                         ],
                       ),
                       for (final (index, row) in rows.indexed)
-                        _band(
+                        _HoverBand(
+                          tokens: tokens,
                           border: Border(
                             bottom: index == rows.length - 1
                                 ? BorderSide.none
@@ -163,6 +164,46 @@ Widget _band({required Border border, required List<Widget> children}) {
       ),
     ),
   );
+}
+
+/// A body row: `hover:bg-black/[0.02]` (white in dark), as in `data.tsx`.
+class _HoverBand extends StatefulWidget {
+  const _HoverBand({
+    required this.tokens,
+    required this.border,
+    required this.children,
+  });
+
+  final A2uiPlaygroundTokens tokens;
+  final Border border;
+  final List<Widget> children;
+
+  @override
+  State<_HoverBand> createState() => _HoverBandState();
+}
+
+class _HoverBandState extends State<_HoverBand> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: _hover ? widget.tokens.ink.withValues(alpha: .02) : null,
+          border: widget.border,
+        ),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: widget.children,
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 Widget _headerCell(

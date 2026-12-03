@@ -19,7 +19,7 @@ unchanged.
 
 ## Why a2ui_kit
 
-- **76 components today**, more in every release: layout, text, maths,
+- **80 components today**, more in every release: layout, text, maths,
   tables, charts, forms, lists, schedules, ratings, maps and media.
 - **The same JSON as the web.** Component names, props and JSON Schemas are
   CopilotKit's, and an agent's messages are checked as CopilotKit checks
@@ -37,7 +37,7 @@ unchanged.
 |---|---|
 | Layout | Box, Column, Row, Grid, GridItem, Card, Flow, FlowItem, Carousel, CarouselItem, Section, Spacer, Divider |
 | Text | Title, Heading, Text, Caption, Label, Bold, Italic, Underline, Strikethrough, Badge, Blockquote, Code, Markdown, Math, Link, Quote |
-| Data | Table, TableSection, TableRow, TableCell, List, ListItem, KeyValueList, Stat, StatGroup, Agenda, ComparisonTable, Progress, Rating, TagList, Timeline |
+| Data | Table, TableSection, TableRow, TableCell, List, ListItem, KeyValueList, Stat, StatGroup, Avatar, AvatarGroup, DataTable, Agenda, ComparisonTable, Progress, RadialProgress, Rating, TagList, Timeline |
 | Charts | LineChart, AreaChart, BarChart, PieChart, ScatterChart, Sparkline, Chart |
 | Forms | Form, TextField, Select, CheckBox, RadioGroup, Button |
 | Cards and prompts | LinkCard, EntityCard, FollowUp |
@@ -45,7 +45,7 @@ unchanged.
 | Maps | MapView, RouteMap, LocationCard, PlaceList |
 | Domain | WeatherCard, ProfileCard, ReceiptCard, EventCard, StockTicker, RecipeCard |
 
-All 16 functions run, `calc` and `series` included. The catalog's other 45
+All 16 functions run, `calc` and `series` included. The catalog's other 41
 components (practice cards, more charts, business cards and more) are in
 the catalog already, so payloads that use them validate, but they draw
 nothing yet: they arrive release by release.

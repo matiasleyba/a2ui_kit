@@ -1,3 +1,10 @@
+## Unreleased
+
+- Avatar, AvatarGroup, DataTable and RadialProgress draw. Their colours,
+  card surface and radius follow the theme, including a Material colour
+  scheme. 80 of the catalog's 121 components render; the other 41 validate
+  and draw nothing yet.
+
 ## 0.2.1
 
 - LinkCard draws: favicon and domain, title, description and thumbnail. A
