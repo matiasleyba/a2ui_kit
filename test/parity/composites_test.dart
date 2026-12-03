@@ -48,10 +48,13 @@
 import 'package:a2ui_kit/a2ui_kit.dart';
 import 'package:a2ui_kit/src/document/catalog_document.g.dart';
 import 'package:flutter/foundation.dart' show SynchronousFuture;
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RendererBinding;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../helpers/harness.dart' show surfaceApp;
 import '../helpers/parity.dart';
 
 /// The Image widgets whose alt text is [alt]: upstream's
@@ -376,6 +379,46 @@ void main() {
   });
 
   group('beyond composites.test.tsx (ours)', () {
+    // composites.tsx:534: a clickable card is `cursor: pointer`, inherited
+    // by its text, and nothing makes it `user-select: none`, so a page's
+    // selection still reaches the title. In a host's SelectionArea the
+    // pointer shows over the text, a tap opens the card, and the title is
+    // registered for selection (a SelectionContainer.disabled round the
+    // card fails the last check).
+    testWidgets('EntityCard in a SelectionArea: the click cursor over its '
+        'text, a tap opens it, its text stays selectable', (tester) async {
+      final launcher = fakeUrlLauncher();
+      final view = await renderStandard(tester, [
+        {
+          'id': 'root',
+          'component': 'EntityCard',
+          'title': 'Sacher',
+          'href': 'https://sacher.example',
+        },
+      ]);
+      await tester.pumpWidget(
+        surfaceApp(
+          view.surface,
+          theme: A2uiKitTheme.standard(Brightness.light),
+          view: SelectionArea(child: view.surfaceView()),
+        ),
+      );
+      await tester.pump();
+      final title = find.text('Sacher');
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: tester.getCenter(title));
+      await tester.pump();
+      expect(
+        RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(1),
+        SystemMouseCursors.click,
+      );
+      expect(SelectionContainer.maybeOf(tester.element(title)), isNotNull);
+      await tester.tap(title);
+      await tester.pump();
+      expect(launcher.opened, [openedInNewTab('https://sacher.example')]);
+    });
+
     testWidgets('EntityCard reads a whole rating as JavaScript writes it', (
       tester,
     ) async {
