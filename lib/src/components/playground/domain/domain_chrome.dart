@@ -20,25 +20,12 @@ import 'package:a2ui_kit/src/theme/tone_colors.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// The playground's `.a2-card`, clipped to its radius.
-///
-/// Uses [Container] so the child is inset by the border (DecoratedBox would
-/// let a full-bleed image paint over it). Clip radius is the CSS padding-box
-/// curve: outer radius minus border width — same as chart_kit's figure.
+/// The playground's `.a2-card` with `overflow-hidden`
+/// ([playgroundOverflowCard]).
 Widget domainCard({
   required A2uiPlaygroundTokens tokens,
   required Widget child,
-}) {
-  final decoration = playgroundCardDecoration(tokens);
-  final border = decoration.border?.top.width ?? 0;
-  return Container(
-    decoration: decoration,
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(math.max(0, tokens.radius - border)),
-      child: child,
-    ),
-  );
-}
+}) => playgroundOverflowCard(tokens: tokens, child: child);
 
 /// A finite number, or null. CopilotKit's `num()`.
 double? domainNum(Object? raw) {
@@ -116,11 +103,6 @@ String domainInitials(String? name) {
 /// Whether the playground look is dark.
 bool domainDark(BuildContext context) =>
     A2uiKitScope.themeOf(context).brightness == Brightness.dark;
-
-/// `--primary` and `--primary-foreground` (`globals.css`).
-(Color, Color) domainPrimary({required bool dark}) => dark
-    ? (oklch(.72, .17, 292), oklch(.16, .02, 292))
-    : (oklch(.5, .2, 292), oklch(.985, .005, 292));
 
 /// `--input`: the ink at 15% in the light, white at 11% in the dark.
 Color domainInputBorder(A2uiPlaygroundTokens tokens, {required bool dark}) =>
@@ -264,7 +246,7 @@ class DomainPrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (fill, ink) = domainPrimary(dark: domainDark(context));
+    final (fill, ink) = playgroundPrimary(dark: domainDark(context));
     const radius = BorderRadius.all(Radius.circular(8));
     return Semantics(
       button: true,
@@ -307,7 +289,7 @@ class DomainCheckbox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = domainDark(context);
-    final (fill, ink) = domainPrimary(dark: dark);
+    final (fill, ink) = playgroundPrimary(dark: dark);
     return Container(
       width: 16,
       height: 16,

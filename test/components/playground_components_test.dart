@@ -6,6 +6,7 @@
 import 'package:a2ui_kit/a2ui_kit.dart';
 import 'package:a2ui_kit/src/components/playground/data_display/kpi.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/harness.dart';
@@ -385,6 +386,34 @@ void main() {
         _light.playground.mutedForeground,
       );
     });
+
+    // RULEBOOK §2 `overflow: hidden`: the grid is clipped to the card's
+    // padding box (data.tsx's `a2-card overflow-hidden`), 1px in and with
+    // the radius less 1, so its line-coloured gaps never paint over the
+    // border. A clip on the decorated box itself (border box, full
+    // radius) fails this.
+    testWidgets('clips its grid inside the card border', (tester) async {
+      await pumpComponents(tester, theme: _light, [
+        {
+          'id': 'root',
+          'component': 'StatGroup',
+          'items': [
+            {'label': 'Visitors', 'value': '84,210'},
+          ],
+        },
+      ]);
+      final clip = find
+          .ancestor(of: find.text('Visitors'), matching: find.byType(ClipRRect))
+          .first;
+      final card = find.ancestor(of: clip, matching: find.byType(Container));
+      final radius = _light.playground.radius;
+      expect(
+        tester.widget<ClipRRect>(clip).borderRadius,
+        BorderRadius.circular(radius - 1),
+      );
+      expect(tester.getRect(clip), tester.getRect(card.first).deflate(1));
+      expect(tester.widget<Container>(card.first).clipBehavior, Clip.none);
+    });
   });
 
   testWidgets('at text scale 2 each StatGroup cell holds its value', (
@@ -746,6 +775,64 @@ void main() {
       expect(connectors, [positive.withValues(alpha: .45), tokens.lineStrong]);
     });
 
+    // data.tsx:1011-1012: `bg-…_16%`, `text-(--a2-accent)` and
+    // `shadow-[0_0_0_4px_…_12%]`. A solid fill, or a disc under the wash,
+    // or a halo the 20px rail clips, fails this.
+    testWidgets('the current node: a 16% wash and a 4px halo round it, '
+        'unclipped', (tester) async {
+      await pumpComponents(tester, theme: _light, [
+        _root({
+          'component': 'Timeline',
+          'items': [
+            {'title': 'Build the demo', 'status': 'current'},
+            {'title': 'Ship', 'status': 'upcoming'},
+          ],
+        }),
+      ]);
+      final node = find.byWidgetPredicate((widget) {
+        final decoration = widget is Container ? widget.decoration : null;
+        return decoration is BoxDecoration &&
+            decoration.shape == BoxShape.circle &&
+            decoration.border != null;
+      }).first;
+      final fill = tester.widget<Container>(node).decoration! as BoxDecoration;
+      expect(fill.color, accent.withValues(alpha: .16));
+      expect(fill.boxShadow, isNull);
+      final dot = tester
+          .widgetList<Container>(
+            find.descendant(of: node, matching: find.byType(Container)),
+          )
+          .map((box) => box.decoration)
+          .whereType<BoxDecoration>()
+          .single;
+      expect(dot.color, accent);
+      final halo = find.byWidgetPredicate((widget) {
+        final decoration = widget is DecoratedBox ? widget.decoration : null;
+        return decoration is BoxDecoration &&
+            decoration.border is Border &&
+            (decoration.border! as Border).top.width == 4;
+      });
+      expect(halo, findsOneWidget);
+      final ring =
+          (tester.widget<DecoratedBox>(halo).decoration as BoxDecoration)
+                  .border!
+              as Border;
+      expect(ring.top.color, accent.withValues(alpha: .12));
+      expect(
+        (tester.widget<DecoratedBox>(halo).decoration as BoxDecoration).color,
+        isNull,
+      );
+      expect(tester.getSize(node), const Size(20, 20));
+      expect(tester.getRect(halo), tester.getRect(node).inflate(4));
+      final stacks = tester.widgetList<Stack>(
+        find.ancestor(of: halo, matching: find.byType(Stack)),
+      );
+      expect(stacks, isNotEmpty);
+      for (final stack in stacks) {
+        expect(stack.clipBehavior, Clip.none);
+      }
+    });
+
     testWidgets('treats a missing status as done', (tester) async {
       await pumpComponents(tester, theme: _light, [
         _root({
@@ -849,6 +936,51 @@ void main() {
       final badgeDecoration = badge.decoration! as BoxDecoration;
       expect(badgeDecoration.color, accent.withValues(alpha: .14));
       expect(badgeDecoration.borderRadius, BorderRadius.circular(999));
+    });
+
+    // ui/table.tsx:104 (`whitespace-nowrap`) and ui/badge.tsx:8 (`w-fit
+    // shrink-0`): the column grows to the chip; the label is never cut or
+    // scaled down. The test font's wide glyphs make "Recommended" about
+    // 124px at 11px, more than a 112px column has room for, as a wide host
+    // font can.
+    testWidgets('widens a narrow option column to its whole Recommended '
+        'chip', (tester) async {
+      await pumpComponents(tester, theme: _light, [
+        _root({
+          'component': 'ComparisonTable',
+          'highlight': 1,
+          'options': ['Free', 'Pro', 'Team'],
+          'rows': [
+            {
+              'feature': 'SSO',
+              'values': [false, true, true],
+            },
+          ],
+        }),
+      ]);
+      expect(tester.takeException(), isNull);
+      final label = tester.renderObject<RenderParagraph>(
+        find.text('Recommended'),
+      );
+      expect(label.size.width, label.getMaxIntrinsicWidth(double.infinity));
+      // Wider than the 70px a 112px column leaves the label (main drew 70).
+      expect(label.size.width, greaterThan(70));
+      expect(find.byType(FittedBox), findsNothing);
+      final chip = tester.getRect(
+        find
+            .ancestor(
+              of: find.text('Recommended'),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      final column = tester.getRect(
+        find
+            .ancestor(of: find.text('Pro'), matching: find.byType(SizedBox))
+            .first,
+      );
+      expect(column.left, lessThanOrEqualTo(chip.left - 12));
+      expect(column.right, greaterThanOrEqualTo(chip.right + 12));
     });
 
     testWidgets('grows the recommended chip with the text scale', (

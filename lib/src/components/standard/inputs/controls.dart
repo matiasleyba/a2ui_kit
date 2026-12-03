@@ -161,30 +161,39 @@ class _ActivatableState extends State<Activatable> {
   }
 
   @override
-  Widget build(BuildContext context) => FocusableActionDetector(
-    focusNode: _node,
-    mouseCursor: SystemMouseCursors.click,
-    shortcuts: activateShortcuts,
-    actions: {
-      ActivateIntent: CallbackAction<ActivateIntent>(
-        onInvoke: (_) {
-          widget.onActivate();
-          return null;
-        },
-      ),
-    },
-    child: _focus.listen(
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: widget.onActivate,
-        child: FocusRing(
-          visible: _focus.visible,
-          borderRadius: widget.borderRadius,
-          child: widget.child,
+  Widget build(BuildContext context) {
+    // Chat wraps GenUI in SelectionArea; without this the I-beam wins over
+    // the click cursor on the label text.
+    return SelectionContainer.disabled(
+      child: DefaultSelectionStyle.merge(
+        mouseCursor: SystemMouseCursors.click,
+        child: FocusableActionDetector(
+          focusNode: _node,
+          mouseCursor: SystemMouseCursors.click,
+          shortcuts: activateShortcuts,
+          actions: {
+            ActivateIntent: CallbackAction<ActivateIntent>(
+              onInvoke: (_) {
+                widget.onActivate();
+                return null;
+              },
+            ),
+          },
+          child: _focus.listen(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: widget.onActivate,
+              child: FocusRing(
+                visible: _focus.visible,
+                borderRadius: widget.borderRadius,
+                child: widget.child,
+              ),
+            ),
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// A focus ring: a 2px outline in the [color] token, [offset] pixels outside
