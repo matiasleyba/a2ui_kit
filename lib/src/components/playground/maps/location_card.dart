@@ -9,6 +9,7 @@ import 'package:a2ui_kit/src/foundation/icons/lucide.dart';
 import 'package:a2ui_kit/src/foundation/interaction/links.dart';
 import 'package:a2ui_kit/src/foundation/map/map_canvas.dart';
 import 'package:a2ui_kit/src/foundation/node_watch.dart';
+import 'package:a2ui_kit/src/foundation/scope.dart';
 import 'package:a2ui_kit/src/functions/calc.dart' show jsNumberString;
 import 'package:flutter/widgets.dart';
 import 'package:latlong2/latlong.dart';
@@ -40,7 +41,6 @@ Widget buildLocationCard(
   final category = view.category;
   final hours = view.hours;
   final rating = view.rating;
-  final accent = tokens.toneColor(A2uiTone.accent);
   final textScale = MediaQuery.textScalerOf(context).scale(1);
 
   // An inline-size container (PlaceList's `@container`; the other cards'
@@ -226,7 +226,6 @@ Widget buildLocationCard(
                             label: 'Directions',
                             icon: 'Navigation',
                             filled: true,
-                            accent: accent,
                             line: tokens.line,
                             foreground: tokens.foreground,
                             onPressed: () {
@@ -243,7 +242,6 @@ Widget buildLocationCard(
                             label: 'Open map',
                             icon: 'Map',
                             filled: false,
-                            accent: accent,
                             line: tokens.line,
                             foreground: tokens.foreground,
                             onPressed: () {
@@ -271,7 +269,6 @@ class _ActionButton extends StatefulWidget {
     required this.label,
     required this.icon,
     required this.filled,
-    required this.accent,
     required this.line,
     required this.foreground,
     required this.onPressed,
@@ -280,7 +277,6 @@ class _ActionButton extends StatefulWidget {
   final String label;
   final String icon;
   final bool filled;
-  final Color accent;
   final Color line;
   final Color foreground;
   final VoidCallback onPressed;
@@ -300,14 +296,15 @@ class _ActionButtonState extends State<_ActionButton> {
     final Color border;
     final Color ink;
     if (widget.filled) {
-      bg = _hover
-          ? Color.alphaBlend(
-              const Color(0xffffffff).withValues(alpha: .2),
-              widget.accent,
-            )
-          : widget.accent;
-      border = bg;
-      ink = const Color(0xffffffff);
+      // `bg-primary text-primary-foreground hover:bg-primary/80` and a
+      // transparent border (ui/button.tsx:8, :12): `--primary`, not the
+      // accent, and dark ink on the dark look's light violet.
+      final (primary, onPrimary) = playgroundPrimary(
+        dark: A2uiKitScope.themeOf(context).brightness == Brightness.dark,
+      );
+      bg = _hover ? primary.withValues(alpha: primary.a * .8) : primary;
+      border = const Color(0x00000000);
+      ink = onPrimary;
     } else {
       bg = _hover
           ? widget.foreground.withValues(alpha: .06)

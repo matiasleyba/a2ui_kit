@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:a2ui_kit/src/foundation/css/css_color.dart';
 import 'package:a2ui_kit/src/foundation/format/decimal.dart';
 import 'package:a2ui_kit/src/foundation/scope.dart';
 import 'package:a2ui_kit/src/functions/calc.dart';
@@ -10,6 +11,12 @@ import 'package:flutter/widgets.dart';
 /// The playground's tokens at [context].
 A2uiPlaygroundTokens playgroundTokens(BuildContext context) =>
     A2uiKitScope.themeOf(context).playground;
+
+/// `--primary` and `--primary-foreground` (`globals.css:65-66`, `:103-104`):
+/// shadcn's default Button and the checkbox fill.
+(Color, Color) playgroundPrimary({required bool dark}) => dark
+    ? (oklch(.72, .17, 292), oklch(.16, .02, 292))
+    : (oklch(.5, .2, 292), oklch(.985, .005, 292));
 
 /// The playground's `.a2-card`: the surface (under a faint top sheen in the
 /// dark), a 1px line, its 14px radius and its shadow.
