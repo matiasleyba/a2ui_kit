@@ -408,35 +408,79 @@ void main() {
       expect(tester.getSize(card).width, tester.getSize(parent).width / 2);
     });
 
-    testWidgets(
-      'EntityCard in a Grid answers intrinsic width without throwing',
-      (tester) async {
-        await renderStandard(tester, [
-          {
-            'id': 'root',
-            'component': 'Grid',
-            'columns': 1,
-            'minChildWidth': 3,
-            'children': ['n1', 'n2'],
-          },
-          {
-            'id': 'n1',
-            'component': 'EntityCard',
-            'title': 'First story',
-            'subtitle': 'News',
-          },
-          {
-            'id': 'n2',
-            'component': 'EntityCard',
-            'title': 'Second story',
-            'subtitle': 'Sports',
-          },
-        ]);
-        expect(find.text('First story'), findsOneWidget);
-        expect(find.text('Second story'), findsOneWidget);
-        expect(tester.takeException(), isNull);
-      },
-    );
+    // A Row's items and a Grid's `auto` track ask for intrinsic widths;
+    // the LayoutBuilder the card had threw there. `width: 30` is 120px
+    // (composites.tsx:527), its max-content contribution: an `auto` track
+    // sized from the child's own content, or a throw, fails this.
+    testWidgets('EntityCard in a Row and in an auto Grid track: intrinsic '
+        'widths, no throw', (tester) async {
+      await renderStandard(tester, [
+        {
+          'id': 'root',
+          'component': 'Column',
+          'children': ['row', 'grid'],
+        },
+        {
+          'id': 'row',
+          'component': 'Row',
+          'children': ['r1', 'r2'],
+        },
+        {'id': 'r1', 'component': 'EntityCard', 'title': 'One', 'width': 30},
+        {'id': 'r2', 'component': 'EntityCard', 'title': 'Two'},
+        {
+          'id': 'grid',
+          'component': 'Grid',
+          'columns': 'auto 1fr',
+          'children': ['g1', 'g2'],
+        },
+        {'id': 'g1', 'component': 'EntityCard', 'title': 'Pin', 'width': 30},
+        {'id': 'g2', 'component': 'EntityCard', 'title': 'Rest'},
+      ]);
+      expect(tester.takeException(), isNull);
+      Finder card(String title) => find
+          .ancestor(of: find.text(title), matching: find.byType(ClipRRect))
+          .first;
+      expect(tester.getSize(card('One')).width, 120);
+      expect(tester.getSize(card('Pin')).width, 120);
+      expect(
+        tester.getTopLeft(card('Rest')).dx,
+        greaterThanOrEqualTo(tester.getTopRight(card('Pin')).dx),
+      );
+    });
+
+    // A parent that measures before it lays out (CssFlex and CssGrid when
+    // they are measured, a table's cells) asks for a dry layout or an
+    // intrinsic height at the width it offers. A card of
+    // `width: 30` (120px) wraps its title at 120px, so each answer must be
+    // the card at 120px: passing the offered width through (a plain
+    // RenderProxyBox) answers for a full-width card, shorter than the one
+    // drawn.
+    testWidgets('EntityCard of a fixed width: dry layout and intrinsic '
+        'height match its layout', (tester) async {
+      await renderStandard(tester, [
+        {
+          'id': 'root',
+          'component': 'EntityCard',
+          'title': 'One two three four five six',
+          'width': 30,
+        },
+      ]);
+      final card = find
+          .ancestor(
+            of: find.text('One two three four five six'),
+            matching: find.byType(ClipRRect),
+          )
+          .first;
+      final root = tester.renderObject<RenderBox>(
+        find.ancestor(of: card, matching: find.byType(Align)).first,
+      );
+      expect(tester.getSize(card).width, 120);
+      final offered = root.constraints;
+      expect(offered.maxWidth, greaterThan(240));
+      expect(root.getDryLayout(offered), root.size);
+      expect(root.getMaxIntrinsicHeight(offered.maxWidth), root.size.height);
+      expect(root.getMinIntrinsicHeight(offered.maxWidth), root.size.height);
+    });
 
     testWidgets('EntityCard takes a one-number imageAspectRatio', (
       tester,

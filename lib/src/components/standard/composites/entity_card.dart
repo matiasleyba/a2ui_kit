@@ -154,6 +154,52 @@ class _RenderEntityCardWidth extends RenderProxyBox {
     return maxWidth.isFinite ? math.min(asked, maxWidth) : asked;
   }
 
+  // One answer for layout, dry layout, dry baseline and the intrinsic
+  // heights: the card at its resolved width. RenderProxyBox's defaults pass
+  // the parent's constraints straight through, so a CssFlex or CssGrid
+  // measuring the card dry got a full-width card's height and baseline.
+  BoxConstraints _childConstraints(BoxConstraints constraints) {
+    final width = _resolvedWidth(constraints.maxWidth);
+    return width == null
+        ? constraints
+        : BoxConstraints(
+            minWidth: width,
+            maxWidth: width,
+            maxHeight: constraints.maxHeight,
+          );
+  }
+
+  Size _sizeOf(Size childSize, BoxConstraints constraints) =>
+      constraints.constrain(
+        Size(
+          _resolvedWidth(constraints.maxWidth) ?? childSize.width,
+          childSize.height,
+        ),
+      );
+
+  @override
+  Size computeDryLayout(covariant BoxConstraints constraints) {
+    final child = this.child;
+    if (child == null) return constraints.smallest;
+    return _sizeOf(
+      child.getDryLayout(_childConstraints(constraints)),
+      constraints,
+    );
+  }
+
+  @override
+  double? computeDryBaseline(
+    covariant BoxConstraints constraints,
+    TextBaseline baseline,
+  ) {
+    // RULEBOOK §2: a box of ours with no baseline answers its bottom edge.
+    final distance = child?.getDryBaseline(
+      _childConstraints(constraints),
+      baseline,
+    );
+    return distance ?? computeDryLayout(constraints).height;
+  }
+
   @override
   void performLayout() {
     final child = this.child;
@@ -161,19 +207,17 @@ class _RenderEntityCardWidth extends RenderProxyBox {
       size = constraints.smallest;
       return;
     }
-    final width = _resolvedWidth(constraints.maxWidth);
-    final childConstraints = width == null
-        ? constraints
-        : BoxConstraints(
-            minWidth: width,
-            maxWidth: width,
-            maxHeight: constraints.maxHeight,
-          );
-    child.layout(childConstraints, parentUsesSize: true);
-    size = constraints.constrain(
-      Size(width ?? child.size.width, child.size.height),
-    );
+    child.layout(_childConstraints(constraints), parentUsesSize: true);
+    size = _sizeOf(child.size, constraints);
   }
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      child?.getMinIntrinsicHeight(_resolvedWidth(width) ?? width) ?? 0;
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      child?.getMaxIntrinsicHeight(_resolvedWidth(width) ?? width) ?? 0;
 
   @override
   double computeMinIntrinsicWidth(double height) {
