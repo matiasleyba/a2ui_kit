@@ -1,4 +1,4 @@
-## Unreleased
+## 0.2.1
 
 - LinkCard draws: favicon and domain, title, description and thumbnail. A
   click opens the page, or sends `onClick` when that is bound. 76 of the
