@@ -12,6 +12,37 @@ import '../helpers/harness.dart';
 
 void main() {
   group('WeatherCard', () {
+    // A playground Row asks its items for intrinsic widths; the card's
+    // forecast strips are LayoutBuilders, which can't answer, so the card
+    // is an inline-size container as the map cards are (it threw on main).
+    // Like theirs, its width in a Row is still wrong: its max-content is 0,
+    // where upstream's `w-full` takes the row's width.
+    testWidgets('builds in a Row without throwing', (tester) async {
+      await pumpComponents(tester, width: 420, [
+        {
+          'id': 'root',
+          'component': 'Row',
+          'children': ['w'],
+        },
+        {
+          'id': 'w',
+          'component': 'WeatherCard',
+          'location': 'Oslo',
+          'temp': 3,
+          'condition': 'Sleet',
+          'hourly': [
+            {'label': 'Now', 'temp': 3, 'icon': 'cloud'},
+          ],
+          'daily': [
+            {'label': 'Today', 'min': -1, 'max': 4, 'icon': 'snow'},
+          ],
+        },
+      ]);
+      expect(tester.takeException(), isNull);
+      expect(find.text('Oslo'), findsOneWidget);
+      expect(find.text('Today'), findsOneWidget);
+    });
+
     testWidgets('draws the hero, the details and both forecasts', (
       tester,
     ) async {
