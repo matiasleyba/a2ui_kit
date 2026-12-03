@@ -151,7 +151,7 @@ class _MarkerChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = playgroundTokens(context);
-    final accent = kitAccent(tokens);
+    const violet = Color(0xff8b5cf6);
     return MouseRegion(
       onEnter: (_) => onHover(true),
       onExit: (_) => onHover(false),
@@ -165,11 +165,11 @@ class _MarkerChip extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(4, 4, 12, 4),
             decoration: BoxDecoration(
               color: active
-                  ? accent.withValues(alpha: .1)
+                  ? violet.withValues(alpha: .1)
                   : tokens.foreground.withValues(alpha: .02),
               borderRadius: BorderRadius.circular(999),
               border: Border.all(
-                color: active ? accent.withValues(alpha: .4) : tokens.line,
+                color: active ? violet.withValues(alpha: .4) : tokens.line,
               ),
             ),
             child: Row(

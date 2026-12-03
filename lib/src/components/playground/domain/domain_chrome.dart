@@ -20,10 +20,8 @@ import 'package:a2ui_kit/src/theme/tone_colors.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// The playground's `.a2-card`, clipped to its radius.
-///
-/// See [playgroundOverflowCard] — Container + padding-box clip so full-bleed
-/// media stays inside the 1px border.
+/// The playground's `.a2-card` with `overflow-hidden`
+/// ([playgroundOverflowCard]).
 Widget domainCard({
   required A2uiPlaygroundTokens tokens,
   required Widget child,
@@ -107,10 +105,9 @@ bool domainDark(BuildContext context) =>
     A2uiKitScope.themeOf(context).brightness == Brightness.dark;
 
 /// `--primary` and `--primary-foreground` (`globals.css`).
-(Color, Color) domainPrimary(A2uiPlaygroundTokens tokens) {
-  final fill = kitAccent(tokens);
-  return (fill, kitAccentOn(fill));
-}
+(Color, Color) domainPrimary({required bool dark}) => dark
+    ? (oklch(.72, .17, 292), oklch(.16, .02, 292))
+    : (oklch(.5, .2, 292), oklch(.985, .005, 292));
 
 /// `--input`: the ink at 15% in the light, white at 11% in the dark.
 Color domainInputBorder(A2uiPlaygroundTokens tokens, {required bool dark}) =>
@@ -254,8 +251,7 @@ class DomainPrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = playgroundTokens(context);
-    final (fill, ink) = domainPrimary(tokens);
+    final (fill, ink) = domainPrimary(dark: domainDark(context));
     const radius = BorderRadius.all(Radius.circular(8));
     return Semantics(
       button: true,
@@ -298,7 +294,7 @@ class DomainCheckbox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = domainDark(context);
-    final (fill, ink) = domainPrimary(tokens);
+    final (fill, ink) = domainPrimary(dark: dark);
     return Container(
       width: 16,
       height: 16,

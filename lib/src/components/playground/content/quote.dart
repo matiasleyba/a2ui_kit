@@ -23,9 +23,11 @@ Widget buildQuote(
   final author = view.author;
   final role = view.role;
   final radius = BorderRadius.circular(tokens.radius);
+  // from-violet-500/[0.07] to transparent (content.tsx Quote).
+  const violet = Color(0xff8b5cf6);
+  // The icon: text-violet-700/15, dark:text-violet-300/15 (content.tsx:148).
   final dark = A2uiKitScope.themeOf(context).brightness == Brightness.dark;
-  final accent = kitAccent(tokens);
-  final mark = kitAccentInk(accent, dark: dark);
+  final mark = dark ? const Color(0xffc4b5fd) : const Color(0xff6d28d9);
   return ClipRRect(
     borderRadius: radius,
     child: Stack(
@@ -39,8 +41,8 @@ Widget buildQuote(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  accent.withValues(alpha: .07),
-                  accent.withValues(alpha: 0),
+                  violet.withValues(alpha: .07),
+                  violet.withValues(alpha: 0),
                 ],
               ),
             ),

@@ -155,7 +155,10 @@ class _Rail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final positive = tokens.toneColor(A2uiTone.positive);
+    // `relative flex w-5` (data.tsx:994) doesn't clip: the current node's
+    // halo and the connector's `-bottom-0.5` paint outside the 20px rail.
     return Stack(
+      clipBehavior: Clip.none,
       children: [
         if (!last)
           Positioned(
@@ -196,8 +199,7 @@ class _Node extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final positive = tokens.toneColor(A2uiTone.positive);
-    final accent = kitAccent(tokens);
-    final onAccent = kitAccentOn(accent);
+    final accent = tokens.toneColor(A2uiTone.accent);
     final icon = lucideIcon(iconName, release: LucideRelease.playground);
     final done = status == 'done';
     final current = status == 'current';
@@ -212,12 +214,10 @@ class _Node extends StatelessWidget {
         border: Border.all(color: const Color(0x00000000)),
       );
     } else if (current) {
-      // Solid fill + on-accent ink: accent glyph on an accent wash fails on
-      // pastel chat colors (same issue as ComparisonTable Recommended).
-      foreground = onAccent;
+      foreground = accent;
       decoration = BoxDecoration(
         shape: BoxShape.circle,
-        color: accent,
+        color: accent.withValues(alpha: .16),
         border: Border.all(color: accent),
       );
     } else if (upcoming) {
@@ -234,8 +234,6 @@ class _Node extends StatelessWidget {
         border: Border.all(color: tokens.line),
       );
     }
-    // Circular halo behind `current` — BoxShadow spread follows the rect
-    // bounds and reads as a square on Impeller.
     final mark = Container(
       width: 20,
       height: 20,
@@ -256,32 +254,38 @@ class _Node extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: current
-                    ? onAccent
+                    ? accent
                     : tokens.mutedForeground.withValues(alpha: .4),
               ),
             ),
     );
     if (!current) return mark;
-    return SizedBox(
-      width: 20,
-      height: 20,
-      child: Stack(
-        clipBehavior: Clip.none,
-        alignment: Alignment.center,
-        children: [
-          IgnorePointer(
-            child: Container(
-              width: 28,
-              height: 28,
+    // `shadow-[0_0_0_4px_…_12%]` (data.tsx:1012): a 4px halo round the
+    // node. A CSS box shadow paints only outside its box, so this is a ring
+    // round the node, never a disc under its 16% fill, and it takes no room.
+    // A circle's border draws it (a spread BoxShadow fills under the node).
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned(
+          left: -4,
+          top: -4,
+          width: 28,
+          height: 28,
+          child: IgnorePointer(
+            child: DecoratedBox(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: accent.withValues(alpha: .12),
+                border: Border.all(
+                  color: accent.withValues(alpha: .12),
+                  width: 4,
+                ),
               ),
             ),
           ),
-          mark,
-        ],
-      ),
+        ),
+        mark,
+      ],
     );
   }
 }

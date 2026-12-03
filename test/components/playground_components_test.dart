@@ -4,7 +4,6 @@
 // data and feedback .tsx).
 
 import 'package:a2ui_kit/a2ui_kit.dart';
-import 'package:a2ui_kit/src/components/playground/common.dart';
 import 'package:a2ui_kit/src/components/playground/data_display/kpi.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -747,6 +746,64 @@ void main() {
       expect(connectors, [positive.withValues(alpha: .45), tokens.lineStrong]);
     });
 
+    // data.tsx:1011-1012: `bg-…_16%`, `text-(--a2-accent)` and
+    // `shadow-[0_0_0_4px_…_12%]`. A solid fill, or a disc under the wash,
+    // or a halo the 20px rail clips, fails this.
+    testWidgets('the current node: a 16% wash and a 4px halo round it, '
+        'unclipped', (tester) async {
+      await pumpComponents(tester, theme: _light, [
+        _root({
+          'component': 'Timeline',
+          'items': [
+            {'title': 'Build the demo', 'status': 'current'},
+            {'title': 'Ship', 'status': 'upcoming'},
+          ],
+        }),
+      ]);
+      final node = find.byWidgetPredicate((widget) {
+        final decoration = widget is Container ? widget.decoration : null;
+        return decoration is BoxDecoration &&
+            decoration.shape == BoxShape.circle &&
+            decoration.border != null;
+      }).first;
+      final fill = tester.widget<Container>(node).decoration! as BoxDecoration;
+      expect(fill.color, accent.withValues(alpha: .16));
+      expect(fill.boxShadow, isNull);
+      final dot = tester
+          .widgetList<Container>(
+            find.descendant(of: node, matching: find.byType(Container)),
+          )
+          .map((box) => box.decoration)
+          .whereType<BoxDecoration>()
+          .single;
+      expect(dot.color, accent);
+      final halo = find.byWidgetPredicate((widget) {
+        final decoration = widget is DecoratedBox ? widget.decoration : null;
+        return decoration is BoxDecoration &&
+            decoration.border is Border &&
+            (decoration.border! as Border).top.width == 4;
+      });
+      expect(halo, findsOneWidget);
+      final ring =
+          (tester.widget<DecoratedBox>(halo).decoration as BoxDecoration)
+                  .border!
+              as Border;
+      expect(ring.top.color, accent.withValues(alpha: .12));
+      expect(
+        (tester.widget<DecoratedBox>(halo).decoration as BoxDecoration).color,
+        isNull,
+      );
+      expect(tester.getSize(node), const Size(20, 20));
+      expect(tester.getRect(halo), tester.getRect(node).inflate(4));
+      final stacks = tester.widgetList<Stack>(
+        find.ancestor(of: halo, matching: find.byType(Stack)),
+      );
+      expect(stacks, isNotEmpty);
+      for (final stack in stacks) {
+        expect(stack.clipBehavior, Clip.none);
+      }
+    });
+
     testWidgets('treats a missing status as done', (tester) async {
       await pumpComponents(tester, theme: _light, [
         _root({
@@ -848,13 +905,8 @@ void main() {
             .first,
       );
       final badgeDecoration = badge.decoration! as BoxDecoration;
-      // Solid accent fill (not a wash) so pastel accents stay readable.
-      expect(badgeDecoration.color, accent);
+      expect(badgeDecoration.color, accent.withValues(alpha: .14));
       expect(badgeDecoration.borderRadius, BorderRadius.circular(999));
-      expect(
-        tester.widget<Text>(find.text('Recommended')).style?.color,
-        kitAccentOn(accent),
-      );
     });
 
     testWidgets('grows the recommended chip with the text scale', (

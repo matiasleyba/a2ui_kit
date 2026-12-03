@@ -1,32 +1,11 @@
-import 'package:a2ui_kit/src/document/props.g.dart';
+import 'dart:math' as math;
+
 import 'package:a2ui_kit/src/foundation/format/decimal.dart';
 import 'package:a2ui_kit/src/foundation/scope.dart';
 import 'package:a2ui_kit/src/functions/calc.dart';
 import 'package:a2ui_kit/src/theme/playground_tokens.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-
-/// The playground accent from [tokens] (`A2uiTone.accent`).
-Color kitAccent(A2uiPlaygroundTokens tokens) =>
-    tokens.toneColor(A2uiTone.accent);
-
-/// Foreground on an accent fill (black or white by luminance).
-///
-/// Uses Material's `ThemeData.estimateBrightnessForColor` threshold so pastel
-/// accents (chat pink/peach) get black ink instead of low-contrast white.
-Color kitAccentOn(Color accent) {
-  final luminance = accent.computeLuminance();
-  // `(L + 0.05)^2 > 0.15` — Material estimateBrightnessForColor cutoff.
-  final lightFill = (luminance + 0.05) * (luminance + 0.05) > 0.15;
-  return lightFill ? const Color(0xff000000) : const Color(0xffffffff);
-}
-
-/// Accent tinted toward ink for icons and secondary chrome.
-Color kitAccentInk(Color accent, {required bool dark}) => Color.lerp(
-  accent,
-  dark ? const Color(0xffffffff) : const Color(0xff000000),
-  dark ? 0.25 : 0.4,
-)!;
 
 /// The playground's tokens at [context].
 A2uiPlaygroundTokens playgroundTokens(BuildContext context) =>
@@ -52,23 +31,24 @@ BoxDecoration playgroundCardDecoration(A2uiPlaygroundTokens tokens) {
   );
 }
 
-/// Official `.a2-card.overflow-hidden`: clip children to the padding box so
-/// they sit inside the 1px border (CSS `border-box` + `overflow: hidden`).
+/// The playground's `.a2-card` with `overflow-hidden`: the card, its
+/// children clipped to its padding box, each corner's radius less the
+/// border's width (RULEBOOK §2, `overflow: hidden`), so a full-bleed map or
+/// image stays inside the 1px border.
 ///
-/// [DecoratedBox] does not inset children by the border, so a full-radius
-/// [ClipRRect] paints map/media over the top stroke — especially at the
-/// rounded corners. [Container] + radius − border matches chart_kit.
+/// A [Container] insets its child by the decoration's border, which a
+/// [DecoratedBox] doesn't; a clip at the full radius painted the map over
+/// the border at the top corners.
 Widget playgroundOverflowCard({
   required A2uiPlaygroundTokens tokens,
   required Widget child,
 }) {
-  const borderWidth = 1.0;
+  final decoration = playgroundCardDecoration(tokens);
+  final border = decoration.border?.top.width ?? 0;
   return Container(
-    decoration: playgroundCardDecoration(tokens),
+    decoration: decoration,
     child: ClipRRect(
-      borderRadius: BorderRadius.circular(
-        (tokens.radius - borderWidth).clamp(0, tokens.radius),
-      ),
+      borderRadius: BorderRadius.circular(math.max(0, tokens.radius - border)),
       child: child,
     ),
   );
