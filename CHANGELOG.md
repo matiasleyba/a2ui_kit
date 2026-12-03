@@ -1,8 +1,11 @@
 ## Unreleased
 
+- LinkCard draws: favicon and domain, title, description and thumbnail. A
+  click opens the page, or sends `onClick` when that is bound. 76 of the
+  catalog's 121 components render; the other 45 validate and draw nothing
+  yet.
 - WeatherCard, ProfileCard, ReceiptCard, EventCard, StockTicker and
-  RecipeCard draw. 75 of the catalog's 121 components render; the other 46
-  validate and draw nothing yet.
+  RecipeCard draw.
 - MapView, RouteMap, LocationCard and PlaceList draw on `flutter_map` with
   the playground's MapLibre styles (CARTO Voyager / Dark Matter, OpenFreeMap
   Liberty).

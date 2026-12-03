@@ -97,6 +97,39 @@ void main() {
     }
   });
 
+  testWidgets(
+    'the Flow sample packs a square into the gap a wide cell leaves',
+    (tester) async {
+      await _pumpGallery(tester, initialSample: 'Flow');
+      final notes = tester.getRect(find.text('Ship notes'));
+      final deploys = tester.getRect(find.text('12'));
+      final oncall = tester.getRect(find.text('On call'));
+      // Dense packing puts Deploys on the notes' row. A fixed layout would
+      // leave it under both wide cells.
+      expect(deploys.left, greaterThan(notes.right));
+      expect(deploys.top, lessThan(oncall.top));
+    },
+  );
+
+  testWidgets('LinkCard shows domain, title, description and a thumbnail', (
+    tester,
+  ) async {
+    await _pumpGallery(tester, initialSample: 'LinkCard');
+    expect(find.text('A2UI'), findsOneWidget);
+    expect(find.text('a2ui.org'), findsOneWidget);
+    expect(find.text('CopilotKit docs'), findsOneWidget);
+    expect(find.text('Flutter documentation'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Image &&
+            widget.image is NetworkImage &&
+            (widget.image as NetworkImage).url.contains('picsum.photos'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('shows an action with the agent ids', (tester) async {
     // Callout's outline can keep flowing.
     tester.platformDispatcher.accessibilityFeaturesTestValue =

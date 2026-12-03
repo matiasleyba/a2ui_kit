@@ -29,6 +29,7 @@ import 'package:a2ui_kit/src/components/playground/maps/place_list.dart';
 import 'package:a2ui_kit/src/components/playground/maps/route_map.dart';
 import 'package:a2ui_kit/src/components/standard/composites/entity_card.dart';
 import 'package:a2ui_kit/src/components/standard/composites/follow_up.dart';
+import 'package:a2ui_kit/src/components/standard/composites/link_card.dart';
 import 'package:a2ui_kit/src/components/standard/data/chart.dart';
 import 'package:a2ui_kit/src/components/standard/data/list.dart';
 import 'package:a2ui_kit/src/components/standard/data/table.dart';
@@ -109,6 +110,7 @@ const Map<String, ComponentWidgetBuilder> kitBuilders = {
   'Svg': buildSvg,
   // Standard: composites and feedback.
   'FollowUp': buildFollowUp,
+  'LinkCard': buildLinkCard,
   'EntityCard': buildEntityCard,
   'PulseIndicator': buildPulseIndicator,
   // Playground.
