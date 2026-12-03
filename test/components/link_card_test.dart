@@ -130,40 +130,63 @@ void main() {
     );
   });
 
-  testWidgets('long text fits at 320px and at text scale 2', (tester) async {
-    const title = 'A title long enough to wrap onto a second line of the card';
-    const description =
-        'A description that keeps going so the second line ellipsizes '
-        'instead of leaving the card.';
-    for (final (width, scale) in [(320.0, 1.0), (600.0, 2.0)]) {
-      await renderStandard(
-        tester,
-        [
-          {
-            'id': 'root',
-            'component': 'LinkCard',
-            'href': 'https://example.com/a-very-long-path',
-            'title': title,
-            'description': description,
-          },
-        ],
-        width: width,
-        textScale: scale,
-      );
-      expect(tester.takeException(), isNull);
-      expect(tester.widget<Text>(find.text(title)).maxLines, 2);
-    }
-  });
+  // RULEBOOK §6 item 4: 320px at text scale 2.0, in both looks, with the
+  // 96px thumbnail beside the text.
+  for (final look in A2uiKitLook.values) {
+    testWidgets('long text and a thumbnail fit at 320px and text scale 2 '
+        '(${look.name})', (tester) async {
+      const title = 'A title long enough to wrap onto a second line';
+      const description =
+          'A description that keeps going so the second line ellipsizes '
+          'instead of leaving the card.';
+      for (final scale in [1.0, 2.0]) {
+        await renderStandard(
+          tester,
+          [
+            {
+              'id': 'root',
+              'component': 'LinkCard',
+              'href': 'https://example.com/a-very-long-path',
+              'title': title,
+              'description': description,
+              'image': 'https://example.com/cover.png',
+            },
+          ],
+          width: 320,
+          textScale: scale,
+          theme: A2uiKitTheme.fromLook(look, Brightness.light),
+          options: A2uiKitOptions(
+            look: look,
+            mapTiles: A2uiMapTiles.offlineTiles,
+          ),
+        );
+        expect(tester.takeException(), isNull);
+        expect(tester.widget<Text>(find.text(title)).maxLines, 2);
+        final card = tester.getRect(
+          find
+              .ancestor(of: find.text(title), matching: find.byType(Padding))
+              .last,
+        );
+        expect(card.width, lessThanOrEqualTo(320));
+      }
+    });
+  }
 
-  testWidgets('a LinkCard in a Grid answers intrinsic width without throwing', (
+  // A Row's items and a Grid's `auto` track ask their children for
+  // intrinsic widths (a LayoutBuilder in the card throws there); a Grid of
+  // 1fr tracks never does, so it can't catch one.
+  testWidgets('a LinkCard in a Row and in an auto Grid track: no throw', (
     tester,
   ) async {
     await renderStandard(tester, [
       {
         'id': 'root',
-        'component': 'Grid',
-        'columns': 1,
-        'minChildWidth': 3,
+        'component': 'Column',
+        'children': ['row', 'grid'],
+      },
+      {
+        'id': 'row',
+        'component': 'Row',
         'children': ['a', 'b'],
       },
       {
@@ -178,9 +201,28 @@ void main() {
         'href': 'https://example.com/b',
         'title': 'Second',
       },
+      {
+        'id': 'grid',
+        'component': 'Grid',
+        'columns': 'auto 1fr',
+        'children': ['c', 'd'],
+      },
+      {
+        'id': 'c',
+        'component': 'LinkCard',
+        'href': 'https://example.com/c',
+        'title': 'Third',
+      },
+      {
+        'id': 'd',
+        'component': 'LinkCard',
+        'href': 'https://example.com/d',
+        'title': 'Fourth',
+      },
     ]);
-    expect(find.text('First'), findsOneWidget);
-    expect(find.text('Second'), findsOneWidget);
     expect(tester.takeException(), isNull);
+    for (final title in ['First', 'Second', 'Third', 'Fourth']) {
+      expect(find.text(title), findsOneWidget);
+    }
   });
 }

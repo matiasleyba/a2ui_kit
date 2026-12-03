@@ -58,6 +58,11 @@ fonts and tiles from those servers on the user's device: they are
 third-party services with their own terms, credited in the map's (i)
 control. Point `mapTiles` at your own server to keep maps off them.
 
+A LinkCard shows its link's favicon from Google's favicon service, as
+CopilotKit's does: the device sends the link's host name to Google. An
+agent leaves it out per card with `favicon: false`; an app that wants no
+such request overrides `LinkCard` ([Overrides](#overrides)).
+
 `Blueprint` is outside that catalog. The playground's agent emits it while a
 component's props are still streaming (`of`, `h`, `state`, `hideName`).
 `A2uiKitOptions(includeBlueprint: true)` draws those frames; the default
