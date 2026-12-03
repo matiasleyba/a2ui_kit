@@ -296,4 +296,13 @@ void main() {
       );
     });
   });
+
+  group('beyond standard-helpers.test.ts (ours)', () {
+    // `new URL("file:///a").hostname` is "" (URL Standard 4.5: a URL with
+    // an empty host serializes it as ""); hostOf passes it on, and a
+    // LinkCard reads "" as no host. Null here would differ from url.ts.
+    test('hostOf gives "" for a URL with an empty host', () {
+      expect(hostOf('file:///a'), '');
+    });
+  });
 }

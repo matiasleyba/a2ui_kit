@@ -33,7 +33,9 @@ Widget buildLinkCard(
   final view = LinkCardProps(props);
   final theme = A2uiKitScope.themeOf(context);
   final href = safeHref(view.href);
-  final host = href == null ? null : hostOf(href);
+  // `href ? hostOf(href) : undefined`, read by truthiness below: "" is no
+  // host (composites.tsx:102-103, :122).
+  final host = _shown(href == null ? null : hostOf(href));
   final domain = _shown(view.domain) ?? host ?? '';
   final title = view.title ?? '';
   final description = _shown(view.description);

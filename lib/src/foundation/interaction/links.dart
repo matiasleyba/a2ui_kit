@@ -22,16 +22,12 @@ String? safeHref(String? url) {
   return _safeUrl.hasMatch(trimmed) ? trimmed : null;
 }
 
-/// The host name of [url], with `https://` assumed when it has no scheme.
-/// Null when the text is not a URL (`new URL` throws). An empty hostname
-/// (`http://` does not parse) is null too: CopilotKit's `hostOf`
-/// (url.ts).
-String? hostOf(String url) {
-  final parsed = WhatwgUrl.parse(url.contains('://') ? url : 'https://$url');
-  if (parsed == null) return null;
-  final host = parsed.hostname;
-  return host.isEmpty ? null : host;
-}
+/// The host name of [url], with `https://` assumed when it has no scheme:
+/// CopilotKit's `hostOf` (url.ts). Null when the text is not a URL (`new
+/// URL` throws, as for `http://`); a URL with no host (`file:///a`) gives
+/// `""`, as `URL.hostname` does.
+String? hostOf(String url) =>
+    WhatwgUrl.parse(url.contains('://') ? url : 'https://$url')?.hostname;
 
 /// The URL of the favicon of [host], from Google's favicon service:
 /// CopilotKit's `faviconSrc` (url.ts).
