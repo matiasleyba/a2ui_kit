@@ -386,6 +386,34 @@ void main() {
         _light.playground.mutedForeground,
       );
     });
+
+    // RULEBOOK §2 `overflow: hidden`: the grid is clipped to the card's
+    // padding box (data.tsx's `a2-card overflow-hidden`), 1px in and with
+    // the radius less 1, so its line-coloured gaps never paint over the
+    // border. A clip on the decorated box itself (border box, full
+    // radius) fails this.
+    testWidgets('clips its grid inside the card border', (tester) async {
+      await pumpComponents(tester, theme: _light, [
+        {
+          'id': 'root',
+          'component': 'StatGroup',
+          'items': [
+            {'label': 'Visitors', 'value': '84,210'},
+          ],
+        },
+      ]);
+      final clip = find
+          .ancestor(of: find.text('Visitors'), matching: find.byType(ClipRRect))
+          .first;
+      final card = find.ancestor(of: clip, matching: find.byType(Container));
+      final radius = _light.playground.radius;
+      expect(
+        tester.widget<ClipRRect>(clip).borderRadius,
+        BorderRadius.circular(radius - 1),
+      );
+      expect(tester.getRect(clip), tester.getRect(card.first).deflate(1));
+      expect(tester.widget<Container>(card.first).clipBehavior, Clip.none);
+    });
   });
 
   testWidgets('at text scale 2 each StatGroup cell holds its value', (
