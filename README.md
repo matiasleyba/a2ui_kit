@@ -84,7 +84,7 @@ to `expandWeatherReport`. `ProductCard` still expands only on the server.
 dependencies:
   a2ui_core: ^0.8.0
   a2ui_flutter: ^0.4.0
-  a2ui_kit: ^0.2.1
+  a2ui_kit: ^0.2.2
 ```
 
 ```dart
