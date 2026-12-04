@@ -8,8 +8,10 @@ import 'package:a2ui_kit/src/foundation/css/css_color.dart';
 import 'package:a2ui_kit/src/foundation/format/chart_format.dart';
 import 'package:a2ui_kit/src/foundation/icons/lucide.dart';
 import 'package:a2ui_kit/src/foundation/node_watch.dart';
+import 'package:a2ui_kit/src/foundation/scope.dart';
 import 'package:a2ui_kit/src/theme/playground_tokens.dart';
 import 'package:a2ui_kit/src/theme/shadows.dart';
+import 'package:a2ui_kit/src/theme/tokens.dart';
 import 'package:flutter/widgets.dart';
 
 /// The playground `EventCard`: a date block, the event, and an RSVP.
@@ -192,7 +194,7 @@ class _EventBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = tokens.toneColor(A2uiTone.accent);
-    final onAccent = dark ? oklch(.16, .02, 292) : const Color(0xffffffff);
+    final onAccent = A2uiKitScope.themeOf(context).color(A2uiColorToken.onAccent);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 14,

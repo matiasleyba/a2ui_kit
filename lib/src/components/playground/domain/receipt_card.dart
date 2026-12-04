@@ -85,9 +85,7 @@ Widget buildReceiptCard(
                       child: LucideGlyph(
                         lucideImport('Receipt', LucideRelease.playground),
                         size: 16,
-                        color: dark
-                            ? TailwindPalette.violet[300]
-                            : TailwindPalette.violet[600],
+                        color: playgroundAccent(context).$1,
                       ),
                     ),
                     Expanded(

@@ -102,7 +102,6 @@ Widget buildProfileCard(
                       src: view.avatar,
                       name: name,
                       ring: tokens.surface,
-                      dark: dark,
                     ),
                     if (view.location case final String location
                         when location.isNotEmpty)
@@ -285,19 +284,15 @@ class _Avatar extends StatelessWidget {
     required this.src,
     required this.name,
     required this.ring,
-    required this.dark,
   });
 
   final String? src;
   final String name;
   final Color ring;
-  final bool dark;
 
   @override
   Widget build(BuildContext context) {
-    final fallback = dark
-        ? TailwindPalette.violet[200]!
-        : TailwindPalette.violet[800]!;
+    final (accent, _) = playgroundAccent(context);
     return Container(
       width: 64,
       height: 64,
@@ -307,7 +302,7 @@ class _Avatar extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: ColoredBox(
-        color: TailwindPalette.violet[500]!.withValues(alpha: .2),
+        color: accent.withValues(alpha: .2),
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -317,7 +312,7 @@ class _Avatar extends StatelessWidget {
                 style: playgroundText(
                   18,
                   weight: FontWeight.w600,
-                  color: fallback,
+                  color: accent,
                 ),
               ),
             ),

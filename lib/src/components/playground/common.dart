@@ -5,6 +5,7 @@ import 'package:a2ui_kit/src/foundation/format/decimal.dart';
 import 'package:a2ui_kit/src/foundation/scope.dart';
 import 'package:a2ui_kit/src/functions/calc.dart';
 import 'package:a2ui_kit/src/theme/playground_tokens.dart';
+import 'package:a2ui_kit/src/theme/tokens.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
@@ -12,11 +13,21 @@ import 'package:flutter/widgets.dart';
 A2uiPlaygroundTokens playgroundTokens(BuildContext context) =>
     A2uiKitScope.themeOf(context).playground;
 
-/// `--primary` and `--primary-foreground` (`globals.css:65-66`, `:103-104`):
-/// shadcn's default Button and the checkbox fill.
-(Color, Color) playgroundPrimary({required bool dark}) => dark
-    ? (oklch(.72, .17, 292), oklch(.16, .02, 292))
-    : (oklch(.5, .2, 292), oklch(.985, .005, 292));
+/// Accent and on-accent from the ambient [A2uiKitTheme].
+///
+/// Maps and domain chrome used to hardcode the playground violet; hosts that
+/// restyle the kit (e.g. Zapia) pass their primary through these tokens.
+(Color, Color) playgroundAccent(BuildContext context) {
+  final theme = A2uiKitScope.themeOf(context);
+  return (
+    theme.color(A2uiColorToken.accent),
+    theme.color(A2uiColorToken.onAccent),
+  );
+}
+
+/// `--primary` and `--primary-foreground`: same as [playgroundAccent].
+(Color, Color) playgroundPrimary(BuildContext context) =>
+    playgroundAccent(context);
 
 /// The playground's `.a2-card`: the surface (under a faint top sheen in the
 /// dark), a 1px line, its 14px radius and its shadow.

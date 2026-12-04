@@ -152,14 +152,14 @@ Widget buildRouteMap(
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
             child: Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Row(
                     children: [
-                      _LegendDot(color: Color(0xff34d399), label: 'Start'),
-                      SizedBox(width: 12),
+                      const _LegendDot(color: Color(0xff34d399), label: 'Start'),
+                      const SizedBox(width: 12),
                       Flexible(
                         child: _LegendDot(
-                          color: Color(0xff8b5cf6),
+                          color: playgroundAccent(context).$1,
                           label: 'Destination',
                           ring: true,
                         ),
@@ -200,7 +200,8 @@ class _Endpoint extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = playgroundTokens(context);
     final start = tone == _Tone.start;
-    final ink = start ? const Color(0xff047857) : const Color(0xff6d28d9);
+    final (accent, _) = playgroundAccent(context);
+    final ink = start ? const Color(0xff047857) : accent;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -211,12 +212,12 @@ class _Endpoint extends StatelessWidget {
           decoration: BoxDecoration(
             color: start
                 ? const Color(0xff34d399).withValues(alpha: .1)
-                : const Color(0xff8b5cf6).withValues(alpha: .15),
+                : accent.withValues(alpha: .15),
             shape: BoxShape.circle,
             border: Border.all(
               color: start
                   ? const Color(0xff34d399).withValues(alpha: .3)
-                  : const Color(0xff8b5cf6).withValues(alpha: .3),
+                  : accent.withValues(alpha: .3),
             ),
           ),
           child: start
@@ -280,7 +281,7 @@ class _StatPill extends StatelessWidget {
             LucideGlyph(
               lucideImport(icon, LucideRelease.playground),
               size: 14,
-              color: const Color(0xff7c3aed),
+              color: playgroundAccent(context).$1,
             ),
             const SizedBox(width: 6),
             Text(

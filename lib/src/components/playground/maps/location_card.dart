@@ -299,9 +299,7 @@ class _ActionButtonState extends State<_ActionButton> {
       // `bg-primary text-primary-foreground hover:bg-primary/80` and a
       // transparent border (ui/button.tsx:8, :12): `--primary`, not the
       // accent, and dark ink on the dark look's light violet.
-      final (primary, onPrimary) = playgroundPrimary(
-        dark: A2uiKitScope.themeOf(context).brightness == Brightness.dark,
-      );
+      final (primary, onPrimary) = playgroundPrimary(context);
       bg = _hover ? primary.withValues(alpha: primary.a * .8) : primary;
       border = const Color(0x00000000);
       ink = onPrimary;
