@@ -98,11 +98,7 @@ Widget buildProfileCard(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   spacing: 12,
                   children: [
-                    _Avatar(
-                      src: view.avatar,
-                      name: name,
-                      ring: tokens.surface,
-                    ),
+                    _Avatar(src: view.avatar, name: name, ring: tokens.surface),
                     if (view.location case final String location
                         when location.isNotEmpty)
                       Expanded(
@@ -280,11 +276,7 @@ class _Contact {
 }
 
 class _Avatar extends StatelessWidget {
-  const _Avatar({
-    required this.src,
-    required this.name,
-    required this.ring,
-  });
+  const _Avatar({required this.src, required this.name, required this.ring});
 
   final String? src;
   final String name;

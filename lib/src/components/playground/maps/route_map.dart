@@ -155,7 +155,10 @@ Widget buildRouteMap(
                 Expanded(
                   child: Row(
                     children: [
-                      const _LegendDot(color: Color(0xff34d399), label: 'Start'),
+                      const _LegendDot(
+                        color: Color(0xff34d399),
+                        label: 'Start',
+                      ),
                       const SizedBox(width: 12),
                       Flexible(
                         child: _LegendDot(

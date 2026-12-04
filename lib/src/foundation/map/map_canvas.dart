@@ -632,8 +632,16 @@ List<Widget> _routeLayers(
 }) {
   final glowOpacity = dark ? 0.55 : 0.28;
   final casing = dark ? const Color(0xff1c1530) : const Color(0xffffffff);
-  final accentSoft = Color.lerp(accent, const Color(0xffffffff), dark ? 0.35 : 0.2)!;
-  final accentSofter = Color.lerp(accent, const Color(0xffffffff), dark ? 0.55 : 0.45)!;
+  final accentSoft = Color.lerp(
+    accent,
+    const Color(0xffffffff),
+    dark ? 0.35 : 0.2,
+  )!;
+  final accentSofter = Color.lerp(
+    accent,
+    const Color(0xffffffff),
+    dark ? 0.55 : 0.45,
+  )!;
   final stops = dark
       ? [const Color(0xff6ee7b7), accentSoft, accentSofter]
       : [const Color(0xff059669), accent, accentSoft];
@@ -760,7 +768,8 @@ class _NumberedPin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = A2uiKitScope.maybeOf(context)?.theme;
-    final accent = theme?.color(A2uiColorToken.accent) ?? const Color(0xff8b5cf6);
+    final accent =
+        theme?.color(A2uiColorToken.accent) ?? const Color(0xff8b5cf6);
     final onAccent =
         theme?.color(A2uiColorToken.onAccent) ?? const Color(0xffffffff);
     final accentActive = Color.lerp(accent, const Color(0xffffffff), 0.22)!;
@@ -1009,7 +1018,8 @@ class _EndPin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = A2uiKitScope.maybeOf(context)?.theme;
-    final accent = theme?.color(A2uiColorToken.accent) ?? const Color(0xff8b5cf6);
+    final accent =
+        theme?.color(A2uiColorToken.accent) ?? const Color(0xff8b5cf6);
     final onAccent =
         theme?.color(A2uiColorToken.onAccent) ?? const Color(0xffffffff);
     final glow = start

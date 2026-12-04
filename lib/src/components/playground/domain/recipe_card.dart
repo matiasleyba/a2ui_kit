@@ -420,9 +420,7 @@ class _Steps extends StatelessWidget {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: accent.withValues(alpha: .1),
-                      border: Border.all(
-                        color: accent.withValues(alpha: .3),
-                      ),
+                      border: Border.all(color: accent.withValues(alpha: .3)),
                     ),
                     child: Text(
                       '${i + 1}',

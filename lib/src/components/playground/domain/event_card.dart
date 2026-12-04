@@ -194,7 +194,9 @@ class _EventBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = tokens.toneColor(A2uiTone.accent);
-    final onAccent = A2uiKitScope.themeOf(context).color(A2uiColorToken.onAccent);
+    final onAccent = A2uiKitScope.themeOf(
+      context,
+    ).color(A2uiColorToken.onAccent);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 14,
