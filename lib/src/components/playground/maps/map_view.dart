@@ -6,6 +6,7 @@ import 'package:a2ui_kit/src/components/standard/inputs/controls.dart';
 import 'package:a2ui_kit/src/document/props.g.dart';
 import 'package:a2ui_kit/src/foundation/map/map_canvas.dart';
 import 'package:a2ui_kit/src/foundation/node_watch.dart';
+import 'package:a2ui_kit/src/theme/playground_accent.dart';
 import 'package:flutter/widgets.dart';
 
 /// The playground `MapView`: numbered markers on a map that fits them.
@@ -151,7 +152,7 @@ class _MarkerChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = playgroundTokens(context);
-    const violet = Color(0xff8b5cf6);
+    final accent = playgroundShade(context, Violet3.v500);
     return MouseRegion(
       onEnter: (_) => onHover(true),
       onExit: (_) => onHover(false),
@@ -165,11 +166,11 @@ class _MarkerChip extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(4, 4, 12, 4),
             decoration: BoxDecoration(
               color: active
-                  ? violet.withValues(alpha: .1)
+                  ? accent.withValues(alpha: .1)
                   : tokens.foreground.withValues(alpha: .02),
               borderRadius: BorderRadius.circular(999),
               border: Border.all(
-                color: active ? violet.withValues(alpha: .4) : tokens.line,
+                color: active ? accent.withValues(alpha: .4) : tokens.line,
               ),
             ),
             child: Row(

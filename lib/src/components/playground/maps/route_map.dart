@@ -6,6 +6,7 @@ import 'package:a2ui_kit/src/document/props.g.dart';
 import 'package:a2ui_kit/src/foundation/icons/lucide.dart';
 import 'package:a2ui_kit/src/foundation/map/map_canvas.dart';
 import 'package:a2ui_kit/src/foundation/node_watch.dart';
+import 'package:a2ui_kit/src/theme/playground_accent.dart';
 import 'package:flutter/widgets.dart';
 
 /// The playground `RouteMap`: a polyline with start/end pins and meta chips.
@@ -152,14 +153,17 @@ Widget buildRouteMap(
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
             child: Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Row(
                     children: [
-                      _LegendDot(color: Color(0xff34d399), label: 'Start'),
-                      SizedBox(width: 12),
+                      const _LegendDot(
+                        color: Color(0xff34d399),
+                        label: 'Start',
+                      ),
+                      const SizedBox(width: 12),
                       Flexible(
                         child: _LegendDot(
-                          color: Color(0xff8b5cf6),
+                          color: playgroundShade(context, Violet3.v500),
                           label: 'Destination',
                           ring: true,
                         ),
@@ -200,7 +204,10 @@ class _Endpoint extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = playgroundTokens(context);
     final start = tone == _Tone.start;
-    final ink = start ? const Color(0xff047857) : const Color(0xff6d28d9);
+    final accent = playgroundShade(context, Violet3.v500);
+    final ink = start
+        ? const Color(0xff047857)
+        : playgroundShade(context, Violet3.v700);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -211,12 +218,12 @@ class _Endpoint extends StatelessWidget {
           decoration: BoxDecoration(
             color: start
                 ? const Color(0xff34d399).withValues(alpha: .1)
-                : const Color(0xff8b5cf6).withValues(alpha: .15),
+                : accent.withValues(alpha: .15),
             shape: BoxShape.circle,
             border: Border.all(
               color: start
                   ? const Color(0xff34d399).withValues(alpha: .3)
-                  : const Color(0xff8b5cf6).withValues(alpha: .3),
+                  : accent.withValues(alpha: .3),
             ),
           ),
           child: start
@@ -280,7 +287,7 @@ class _StatPill extends StatelessWidget {
             LucideGlyph(
               lucideImport(icon, LucideRelease.playground),
               size: 14,
-              color: const Color(0xff7c3aed),
+              color: playgroundShade(context, Violet3.v600),
             ),
             const SizedBox(width: 6),
             Text(

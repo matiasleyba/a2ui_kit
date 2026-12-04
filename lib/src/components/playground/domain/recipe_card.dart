@@ -64,9 +64,12 @@ class _RecipeCardState extends State<_RecipeCard> {
     ];
     final image = view.image;
     final hasImage = image != null && image.isNotEmpty;
-    final violetInk = dark
-        ? TailwindPalette.violet[200]!
-        : TailwindPalette.violet[800]!;
+    final violetInk = playgroundShade(
+      context,
+      TailwindPalette.violet[dark ? 200 : 800]!,
+    );
+    final violet400 = playgroundShade(context, TailwindPalette.violet[400]!);
+    final violet500 = playgroundShade(context, TailwindPalette.violet[500]!);
     return domainCard(
       tokens: tokens,
       child: LayoutBuilder(
@@ -144,11 +147,8 @@ class _RecipeCardState extends State<_RecipeCard> {
                                 text: tag,
                                 tokens: tokens,
                                 foreground: violetInk,
-                                background: TailwindPalette.violet[500]!
-                                    .withValues(alpha: .1),
-                                border: TailwindPalette.violet[400]!.withValues(
-                                  alpha: .2,
-                                ),
+                                background: violet500.withValues(alpha: .1),
+                                border: violet400.withValues(alpha: .2),
                               ),
                           ],
                         ),
@@ -171,6 +171,7 @@ class _RecipeCardState extends State<_RecipeCard> {
                               onToggle: _toggle,
                               tokens: tokens,
                               dark: dark,
+                              progress: violet400,
                             ),
                           ),
                           Expanded(
@@ -179,6 +180,8 @@ class _RecipeCardState extends State<_RecipeCard> {
                               steps: steps,
                               tokens: tokens,
                               ink: violetInk,
+                              fill: violet500,
+                              line: violet400,
                             ),
                           ),
                         ],
@@ -192,8 +195,15 @@ class _RecipeCardState extends State<_RecipeCard> {
                             onToggle: _toggle,
                             tokens: tokens,
                             dark: dark,
+                            progress: violet400,
                           ),
-                          _Steps(steps: steps, tokens: tokens, ink: violetInk),
+                          _Steps(
+                            steps: steps,
+                            tokens: tokens,
+                            ink: violetInk,
+                            fill: violet500,
+                            line: violet400,
+                          ),
                         ],
                       ),
               ),
@@ -212,6 +222,7 @@ class _Ingredients extends StatelessWidget {
     required this.onToggle,
     required this.tokens,
     required this.dark,
+    required this.progress,
   });
 
   final List<String> ingredients;
@@ -219,6 +230,9 @@ class _Ingredients extends StatelessWidget {
   final void Function(int index) onToggle;
   final A2uiPlaygroundTokens tokens;
   final bool dark;
+
+  /// The progress bar: `violet-400`.
+  final Color progress;
 
   @override
   Widget build(BuildContext context) {
@@ -270,7 +284,7 @@ class _Ingredients extends StatelessWidget {
                     width: constraints.maxWidth * fraction,
                     height: 3,
                     decoration: BoxDecoration(
-                      color: TailwindPalette.violet[400],
+                      color: progress,
                       borderRadius: BorderRadius.circular(999),
                     ),
                   ),
@@ -378,11 +392,21 @@ class _IngredientState extends State<_Ingredient> {
 }
 
 class _Steps extends StatelessWidget {
-  const _Steps({required this.steps, required this.tokens, required this.ink});
+  const _Steps({
+    required this.steps,
+    required this.tokens,
+    required this.ink,
+    required this.fill,
+    required this.line,
+  });
 
   final List<String> steps;
   final A2uiPlaygroundTokens tokens;
   final Color ink;
+
+  /// The step number's dot: `violet-500/10` inside a `violet-400/30` ring.
+  final Color fill;
+  final Color line;
 
   @override
   Widget build(BuildContext context) {
@@ -409,12 +433,8 @@ class _Steps extends StatelessWidget {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: TailwindPalette.violet[500]!.withValues(alpha: .1),
-                      border: Border.all(
-                        color: TailwindPalette.violet[400]!.withValues(
-                          alpha: .3,
-                        ),
-                      ),
+                      color: fill.withValues(alpha: .1),
+                      border: Border.all(color: line.withValues(alpha: .3)),
                     ),
                     child: Text(
                       '${i + 1}',
