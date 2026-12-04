@@ -10,7 +10,6 @@ import 'package:a2ui_kit/src/foundation/icons/lucide.dart';
 import 'package:a2ui_kit/src/foundation/layout/render_css_grid.dart';
 import 'package:a2ui_kit/src/foundation/node_watch.dart';
 import 'package:a2ui_kit/src/theme/playground_tokens.dart';
-import 'package:a2ui_kit/src/theme/tone_colors.dart';
 import 'package:flutter/widgets.dart';
 
 /// The playground `ProfileCard`: a person, with a banner, avatar, role,

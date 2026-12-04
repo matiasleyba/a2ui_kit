@@ -9,7 +9,6 @@ import 'package:a2ui_kit/src/foundation/icons/lucide.dart';
 import 'package:a2ui_kit/src/foundation/interaction/links.dart';
 import 'package:a2ui_kit/src/foundation/map/map_canvas.dart';
 import 'package:a2ui_kit/src/foundation/node_watch.dart';
-import 'package:a2ui_kit/src/foundation/scope.dart';
 import 'package:a2ui_kit/src/functions/calc.dart' show jsNumberString;
 import 'package:flutter/widgets.dart';
 import 'package:latlong2/latlong.dart';
