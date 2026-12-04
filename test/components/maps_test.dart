@@ -1,6 +1,7 @@
 // Widget tests of MapView, RouteMap, LocationCard and PlaceList.
 
 import 'package:a2ui_kit/a2ui_kit.dart';
+import 'package:flutter/material.dart' show ColorScheme;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -181,6 +182,32 @@ void main() {
         expect(tester.widget<Text>(label).style!.color!.toARGB32(), ink);
       });
     }
+
+    // A host's accent (A2uiKitTheme.fromColorScheme: the scheme's primary)
+    // takes the violet's place, with its on-primary.
+    testWidgets('Directions follows a host accent', (tester) async {
+      final scheme = ColorScheme.fromSeed(seedColor: const Color(0xff0b7a4b));
+      await pumpComponents(
+        tester,
+        catalog: _catalog(),
+        theme: A2uiKitTheme.fromColorScheme(scheme),
+        [
+          {
+            'id': 'root',
+            'component': 'LocationCard',
+            'name': 'Cafe',
+            'lat': 37.7825,
+            'lon': -122.4073,
+          },
+        ],
+      );
+      final label = find.text('Directions');
+      final button = tester.widget<AnimatedContainer>(
+        find.ancestor(of: label, matching: find.byType(AnimatedContainer)),
+      );
+      expect((button.decoration! as BoxDecoration).color, scheme.primary);
+      expect(tester.widget<Text>(label).style!.color, scheme.onPrimary);
+    });
 
     testWidgets('grows the category chip with the text scale', (tester) async {
       Future<Size> labelAt(double textScale) async {

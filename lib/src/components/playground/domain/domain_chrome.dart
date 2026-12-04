@@ -246,7 +246,7 @@ class DomainPrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (fill, ink) = playgroundPrimary(dark: domainDark(context));
+    final (fill, ink) = playgroundPrimary(context, dark: domainDark(context));
     const radius = BorderRadius.all(Radius.circular(8));
     return Semantics(
       button: true,
@@ -289,7 +289,7 @@ class DomainCheckbox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = domainDark(context);
-    final (fill, ink) = playgroundPrimary(dark: dark);
+    final (fill, ink) = playgroundPrimary(context, dark: dark);
     return Container(
       width: 16,
       height: 16,

@@ -98,12 +98,7 @@ Widget buildProfileCard(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   spacing: 12,
                   children: [
-                    _Avatar(
-                      src: view.avatar,
-                      name: name,
-                      ring: tokens.surface,
-                      dark: dark,
-                    ),
+                    _Avatar(src: view.avatar, name: name, ring: tokens.surface),
                     if (view.location case final String location
                         when location.isNotEmpty)
                       Expanded(
@@ -281,23 +276,19 @@ class _Contact {
 }
 
 class _Avatar extends StatelessWidget {
-  const _Avatar({
-    required this.src,
-    required this.name,
-    required this.ring,
-    required this.dark,
-  });
+  const _Avatar({required this.src, required this.name, required this.ring});
 
   final String? src;
   final String name;
   final Color ring;
-  final bool dark;
 
   @override
   Widget build(BuildContext context) {
-    final fallback = dark
-        ? TailwindPalette.violet[200]!
-        : TailwindPalette.violet[800]!;
+    final fill = playgroundShade(context, TailwindPalette.violet[500]!);
+    final ink = playgroundShade(
+      context,
+      TailwindPalette.violet[domainDark(context) ? 200 : 800]!,
+    );
     return Container(
       width: 64,
       height: 64,
@@ -307,18 +298,14 @@ class _Avatar extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: ColoredBox(
-        color: TailwindPalette.violet[500]!.withValues(alpha: .2),
+        color: fill.withValues(alpha: .2),
         child: Stack(
           fit: StackFit.expand,
           children: [
             Center(
               child: Text(
                 domainInitials(name),
-                style: playgroundText(
-                  18,
-                  weight: FontWeight.w600,
-                  color: fallback,
-                ),
+                style: playgroundText(18, weight: FontWeight.w600, color: ink),
               ),
             ),
             if (src != null && src!.isNotEmpty)

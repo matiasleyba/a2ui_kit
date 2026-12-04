@@ -5,6 +5,16 @@
   scheme. 80 of the catalog's 121 components render; the other 41 validate
   and draw nothing yet.
 
+## 0.2.2
+
+- The playground's maps (pins, the route, the header badge and chips),
+  EventCard, ProfileCard, ReceiptCard and RecipeCard, Quote and
+  LocationCard's Directions take a host's accent: the playground's accent
+  tone (`A2uiTone.accent`), which `A2uiKitTheme.fromColorScheme` sets to the
+  scheme's primary, with its on-primary on filled pins and buttons. With the
+  playground's own accent, every one keeps CopilotKit's colour, as before.
+- A shorter package description (pub.dev shows 60 to 180 characters).
+
 ## 0.2.1
 
 - LinkCard draws: favicon and domain, title, description and thumbnail. A
