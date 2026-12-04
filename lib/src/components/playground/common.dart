@@ -3,9 +3,8 @@ import 'dart:math' as math;
 import 'package:a2ui_kit/src/foundation/format/decimal.dart';
 import 'package:a2ui_kit/src/foundation/scope.dart';
 import 'package:a2ui_kit/src/functions/calc.dart';
-import 'package:a2ui_kit/src/theme/a2ui_kit_theme.dart';
+import 'package:a2ui_kit/src/theme/playground_accent.dart';
 import 'package:a2ui_kit/src/theme/playground_tokens.dart';
-import 'package:a2ui_kit/src/theme/tokens.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
@@ -13,21 +12,22 @@ import 'package:flutter/widgets.dart';
 A2uiPlaygroundTokens playgroundTokens(BuildContext context) =>
     A2uiKitScope.themeOf(context).playground;
 
-/// Accent and on-accent from the ambient [A2uiKitTheme].
-///
-/// Maps and domain chrome used to hardcode the playground violet; hosts that
-/// restyle the kit (e.g. Zapia) pass their primary through these tokens.
-(Color, Color) playgroundAccent(BuildContext context) {
-  final theme = A2uiKitScope.themeOf(context);
-  return (
-    theme.color(A2uiColorToken.accent),
-    theme.color(A2uiColorToken.onAccent),
-  );
-}
+/// `--primary` and `--primary-foreground`: shadcn's default Button and the
+/// checkbox fill, or a host's accent ([playgroundPrimaryOf]).
+(Color, Color) playgroundPrimary(BuildContext context, {required bool dark}) =>
+    playgroundPrimaryOf(A2uiKitScope.themeOf(context), dark: dark);
 
-/// `--primary` and `--primary-foreground`: same as [playgroundAccent].
-(Color, Color) playgroundPrimary(BuildContext context) =>
-    playgroundAccent(context);
+/// [own], the violet the playground paints this chrome in (pins, chips, step
+/// dots, marks), or a host's accent in that role ([playgroundViolet]).
+Color playgroundShade(BuildContext context, Color own) =>
+    playgroundViolet(A2uiKitScope.maybeOf(context)?.theme, own);
+
+/// What is drawn on a violet fill: [own] (CopilotKit's, white unless given),
+/// or the host's on-accent ([playgroundOnAccent]).
+Color playgroundOnShade(
+  BuildContext context, {
+  Color own = const Color(0xffffffff),
+}) => playgroundOnAccent(A2uiKitScope.maybeOf(context)?.theme, own: own);
 
 /// The playground's `.a2-card`: the surface (under a faint top sheen in the
 /// dark), a 1px line, its 14px radius and its shadow.

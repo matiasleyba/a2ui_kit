@@ -9,6 +9,7 @@ import 'package:a2ui_kit/src/foundation/map/map_tiles.dart';
 import 'package:a2ui_kit/src/foundation/node_watch.dart';
 import 'package:a2ui_kit/src/functions/calc.dart'
     show jsMathRound, jsNumberString, jsToFixed;
+import 'package:a2ui_kit/src/theme/playground_accent.dart';
 import 'package:a2ui_kit/src/theme/playground_tokens.dart';
 import 'package:flutter/widgets.dart';
 
@@ -285,7 +286,7 @@ class _PlaceRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (accent, _) = playgroundAccent(context);
+    final accent = playgroundShade(context, Violet3.v500);
     final subtitle = place.address ?? place.description ?? place.category ?? '';
     final showCategory =
         place.category != null &&

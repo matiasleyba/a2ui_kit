@@ -4,6 +4,7 @@ import 'package:a2ui_kit/src/document/props.g.dart';
 import 'package:a2ui_kit/src/foundation/icons/lucide.dart';
 import 'package:a2ui_kit/src/foundation/node_watch.dart';
 import 'package:a2ui_kit/src/foundation/scope.dart';
+import 'package:a2ui_kit/src/theme/playground_accent.dart';
 import 'package:flutter/widgets.dart';
 
 /// The playground `Quote`: a pull quote with optional attribution.
@@ -23,14 +24,11 @@ Widget buildQuote(
   final author = view.author;
   final role = view.role;
   final radius = BorderRadius.circular(tokens.radius);
-  final (accent, _) = playgroundAccent(context);
-  // Soft mark: accent washed toward white/black by brightness.
+  // from-violet-500/[0.07] to transparent (content.tsx Quote).
+  final accent = playgroundShade(context, Violet3.v500);
+  // The icon: text-violet-700/15, dark:text-violet-300/15 (content.tsx:148).
   final dark = A2uiKitScope.themeOf(context).brightness == Brightness.dark;
-  final mark = Color.lerp(
-    accent,
-    dark ? const Color(0xffffffff) : const Color(0xff000000),
-    dark ? 0.35 : 0.25,
-  )!;
+  final mark = playgroundShade(context, dark ? Violet3.v300 : Violet3.v700);
   return ClipRRect(
     borderRadius: radius,
     child: Stack(

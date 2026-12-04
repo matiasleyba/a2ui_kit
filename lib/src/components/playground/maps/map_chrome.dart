@@ -1,6 +1,7 @@
 import 'package:a2ui_kit/src/components/playground/common.dart';
 import 'package:a2ui_kit/src/foundation/icons/lucide.dart';
 import 'package:a2ui_kit/src/foundation/scope.dart';
+import 'package:a2ui_kit/src/theme/playground_accent.dart';
 import 'package:a2ui_kit/src/theme/playground_tokens.dart';
 import 'package:flutter/widgets.dart';
 
@@ -26,7 +27,7 @@ class MapCardHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = playgroundTokens(context);
-    final (accent, _) = playgroundAccent(context);
+    final accent = playgroundShade(context, Violet3.v500);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
       child: Row(
@@ -42,7 +43,7 @@ class MapCardHeader extends StatelessWidget {
             child: LucideGlyph(
               lucideImport(icon, LucideRelease.playground),
               size: 14,
-              color: accent,
+              color: playgroundShade(context, Violet3.v700),
             ),
           ),
           const SizedBox(width: 8),
@@ -93,7 +94,8 @@ class MapNumberDot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = playgroundTokens(context);
-    final (accent, onAccent) = playgroundAccent(context);
+    final accent = playgroundShade(context, Violet3.v400);
+    final onAccent = playgroundOnShade(context);
     return AnimatedContainer(
       duration: const Duration(milliseconds: 150),
       width: 20,
@@ -214,7 +216,7 @@ class MapSkeleton extends StatelessWidget {
                 child: LucideGlyph(
                   lucideImport('MapPin', LucideRelease.playground),
                   size: 16,
-                  color: playgroundAccent(context).$1,
+                  color: playgroundShade(context, Violet3.v600),
                 ),
               ),
               const SizedBox(height: 8),

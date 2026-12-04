@@ -6,6 +6,7 @@ import 'package:a2ui_kit/src/document/props.g.dart';
 import 'package:a2ui_kit/src/foundation/icons/lucide.dart';
 import 'package:a2ui_kit/src/foundation/map/map_canvas.dart';
 import 'package:a2ui_kit/src/foundation/node_watch.dart';
+import 'package:a2ui_kit/src/theme/playground_accent.dart';
 import 'package:flutter/widgets.dart';
 
 /// The playground `RouteMap`: a polyline with start/end pins and meta chips.
@@ -162,7 +163,7 @@ Widget buildRouteMap(
                       const SizedBox(width: 12),
                       Flexible(
                         child: _LegendDot(
-                          color: playgroundAccent(context).$1,
+                          color: playgroundShade(context, Violet3.v500),
                           label: 'Destination',
                           ring: true,
                         ),
@@ -203,8 +204,10 @@ class _Endpoint extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = playgroundTokens(context);
     final start = tone == _Tone.start;
-    final (accent, _) = playgroundAccent(context);
-    final ink = start ? const Color(0xff047857) : accent;
+    final accent = playgroundShade(context, Violet3.v500);
+    final ink = start
+        ? const Color(0xff047857)
+        : playgroundShade(context, Violet3.v700);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -284,7 +287,7 @@ class _StatPill extends StatelessWidget {
             LucideGlyph(
               lucideImport(icon, LucideRelease.playground),
               size: 14,
-              color: playgroundAccent(context).$1,
+              color: playgroundShade(context, Violet3.v600),
             ),
             const SizedBox(width: 6),
             Text(

@@ -9,6 +9,7 @@ import 'package:a2ui_kit/src/foundation/icons/lucide.dart';
 import 'package:a2ui_kit/src/foundation/interaction/links.dart';
 import 'package:a2ui_kit/src/foundation/map/map_canvas.dart';
 import 'package:a2ui_kit/src/foundation/node_watch.dart';
+import 'package:a2ui_kit/src/foundation/scope.dart';
 import 'package:a2ui_kit/src/functions/calc.dart' show jsNumberString;
 import 'package:flutter/widgets.dart';
 import 'package:latlong2/latlong.dart';
@@ -298,7 +299,10 @@ class _ActionButtonState extends State<_ActionButton> {
       // `bg-primary text-primary-foreground hover:bg-primary/80` and a
       // transparent border (ui/button.tsx:8, :12): `--primary`, not the
       // accent, and dark ink on the dark look's light violet.
-      final (primary, onPrimary) = playgroundPrimary(context);
+      final (primary, onPrimary) = playgroundPrimary(
+        context,
+        dark: A2uiKitScope.themeOf(context).brightness == Brightness.dark,
+      );
       bg = _hover ? primary.withValues(alpha: primary.a * .8) : primary;
       border = const Color(0x00000000);
       ink = onPrimary;

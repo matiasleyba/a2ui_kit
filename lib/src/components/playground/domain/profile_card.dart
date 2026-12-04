@@ -10,6 +10,7 @@ import 'package:a2ui_kit/src/foundation/icons/lucide.dart';
 import 'package:a2ui_kit/src/foundation/layout/render_css_grid.dart';
 import 'package:a2ui_kit/src/foundation/node_watch.dart';
 import 'package:a2ui_kit/src/theme/playground_tokens.dart';
+import 'package:a2ui_kit/src/theme/tone_colors.dart';
 import 'package:flutter/widgets.dart';
 
 /// The playground `ProfileCard`: a person, with a banner, avatar, role,
@@ -283,7 +284,11 @@ class _Avatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (accent, _) = playgroundAccent(context);
+    final fill = playgroundShade(context, TailwindPalette.violet[500]!);
+    final ink = playgroundShade(
+      context,
+      TailwindPalette.violet[domainDark(context) ? 200 : 800]!,
+    );
     return Container(
       width: 64,
       height: 64,
@@ -293,18 +298,14 @@ class _Avatar extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: ColoredBox(
-        color: accent.withValues(alpha: .2),
+        color: fill.withValues(alpha: .2),
         child: Stack(
           fit: StackFit.expand,
           children: [
             Center(
               child: Text(
                 domainInitials(name),
-                style: playgroundText(
-                  18,
-                  weight: FontWeight.w600,
-                  color: accent,
-                ),
+                style: playgroundText(18, weight: FontWeight.w600, color: ink),
               ),
             ),
             if (src != null && src!.isNotEmpty)

@@ -7,7 +7,8 @@ import 'package:a2ui_kit/src/foundation/interaction/links.dart';
 import 'package:a2ui_kit/src/foundation/map/map_tiles.dart';
 import 'package:a2ui_kit/src/foundation/map/open_free_map_layer.dart';
 import 'package:a2ui_kit/src/foundation/scope.dart';
-import 'package:a2ui_kit/src/theme/tokens.dart';
+import 'package:a2ui_kit/src/theme/a2ui_kit_theme.dart';
+import 'package:a2ui_kit/src/theme/playground_accent.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -442,12 +443,10 @@ class _A2uiMapCanvasState extends State<A2uiMapCanvas>
         ? widget.fitPadding.copyWith(top: widget.fitPadding.top + 30)
         : widget.fitPadding;
 
-    final accent =
-        scope?.theme.color(A2uiColorToken.accent) ?? const Color(0xff8b5cf6);
     final layers = <Widget>[
       buildMapBasemap(tiles, dark: dark, basemap: widget.basemap),
       if (widget.route.length >= 2)
-        ..._routeLayers(widget.route, dark: dark, accent: accent),
+        ..._routeLayers(widget.route, dark: dark, theme: scope?.theme),
       if (widget.pins.isNotEmpty)
         MarkerLayer(
           markers: [
@@ -628,30 +627,23 @@ class _A2uiMapCanvasState extends State<A2uiMapCanvas>
 List<Widget> _routeLayers(
   List<LatLng> route, {
   required bool dark,
-  required Color accent,
+  required A2uiKitTheme? theme,
 }) {
+  // Official ROUTE light/dark stops (map-canvas.tsx): emerald, then violet
+  // (a host's accent in its place, playgroundViolet).
+  Color violet(Color own) => playgroundViolet(theme, own);
   final glowOpacity = dark ? 0.55 : 0.28;
   final casing = dark ? const Color(0xff1c1530) : const Color(0xffffffff);
-  final accentSoft = Color.lerp(
-    accent,
-    const Color(0xffffffff),
-    dark ? 0.35 : 0.2,
-  )!;
-  final accentSofter = Color.lerp(
-    accent,
-    const Color(0xffffffff),
-    dark ? 0.55 : 0.45,
-  )!;
   final stops = dark
-      ? [const Color(0xff6ee7b7), accentSoft, accentSofter]
-      : [const Color(0xff059669), accent, accentSoft];
+      ? [const Color(0xff6ee7b7), violet(Violet3.v400), violet(Violet3.v300)]
+      : [const Color(0xff059669), violet(Violet3.v600), violet(Violet3.v500)];
   return [
     PolylineLayer(
       polylines: [
         Polyline(
           points: route,
           strokeWidth: 14,
-          color: accent.withValues(alpha: glowOpacity),
+          color: violet(Violet3.v500).withValues(alpha: glowOpacity),
         ),
         Polyline(
           points: route,
@@ -768,11 +760,10 @@ class _NumberedPin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = A2uiKitScope.maybeOf(context)?.theme;
-    final accent =
-        theme?.color(A2uiColorToken.accent) ?? const Color(0xff8b5cf6);
-    final onAccent =
-        theme?.color(A2uiColorToken.onAccent) ?? const Color(0xffffffff);
-    final accentActive = Color.lerp(accent, const Color(0xffffffff), 0.22)!;
+    // violet-500, violet-400 when active or hovered, white marks.
+    final accent = playgroundViolet(theme, Violet3.v500);
+    final accentActive = playgroundViolet(theme, Violet3.v400);
+    final onAccent = playgroundOnAccent(theme, own: const Color(0xffffffff));
     // Official: active → 1.18; else hover → 1.10; else 1.0.
     final scale = active ? 1.18 : (hover ? 1.10 : 1.0);
     final fill = active || hover ? accentActive : accent;
@@ -1018,14 +1009,13 @@ class _EndPin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = A2uiKitScope.maybeOf(context)?.theme;
-    final accent =
-        theme?.color(A2uiColorToken.accent) ?? const Color(0xff8b5cf6);
-    final onAccent =
-        theme?.color(A2uiColorToken.onAccent) ?? const Color(0xffffffff);
+    final onAccent = playgroundOnAccent(theme, own: const Color(0xffffffff));
     final glow = start
         ? const Color(0xff6ee7b7).withValues(alpha: .2)
-        : accent.withValues(alpha: .25);
-    final fill = start ? const Color(0xff34d399) : accent;
+        : playgroundViolet(theme, Violet3.v300).withValues(alpha: .25);
+    final fill = start
+        ? const Color(0xff34d399)
+        : playgroundViolet(theme, Violet3.v500);
     return SizedBox(
       width: 28,
       height: 28,
