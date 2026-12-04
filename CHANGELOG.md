@@ -1,3 +1,9 @@
+## Unreleased
+
+- Citation draws: an inline source marker that shows title, snippet and an
+  "Open source" link on hover or click. 77 of the catalog's 121 components
+  render; the other 44 validate and draw nothing yet.
+
 ## 0.2.2
 
 - The playground's maps (pins, the route, the header badge and chips),

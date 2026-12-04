@@ -4,19 +4,19 @@
 // composites.test.tsx (MIT, (c) Atai Barkai). Each test names its upstream
 // line.
 //
-// Parity for: Image, Button, FollowUp, EntityCard, LinkCard
+// Parity for: Image, Button, Citation, FollowUp, EntityCard, LinkCard
 //
-// FollowUp, EntityCard and LinkCard are ported below. The rest of the
-// composites are later phase. The manifest test (:21) reads the group object
-// `compositeComponents`; here
-// its facts come from the catalog document: the group is the run of five
-// names in the standard catalog's order, and the events are the generated
-// `eventArguments` (CopilotKit's event declarations). Upstream's
-// `window.open` spy is a fake url_launcher platform here
-// (`fakeUrlLauncher`: the URL and `webOnlyWindowName: '_blank'`), and its
-// `navigator.clipboard.writeText` mock a mock of the platform channel's
-// `Clipboard.setData`. The image cache holds a loaded picture for each
-// image, since the test binding answers every request with HTTP 400.
+// Citation, FollowUp, EntityCard and LinkCard are ported below. The rest
+// of the composites are later phase. The manifest test (:21) reads the
+// group object `compositeComponents`; here its facts come from the catalog
+// document: the group is the run of five names in the standard catalog's
+// order, and the events are the generated `eventArguments` (CopilotKit's
+// event declarations). Upstream's `window.open` spy is a fake url_launcher
+// platform here (`fakeUrlLauncher`: the URL and
+// `webOnlyWindowName: '_blank'`), and its `navigator.clipboard.writeText`
+// mock a mock of the platform channel's `Clipboard.setData`. The image
+// cache holds a loaded picture for each image, since the test binding
+// answers every request with HTTP 400.
 //
 // Not ported (bound to internals):
 // - :313 and :330 find the lightbox by `[data-a2ui-lightbox]` and read its
@@ -29,8 +29,6 @@
 //   check mark the copied state shows is tested instead.
 //
 // Later phase (no Dart yet):
-// - :71 "Citation shows its source on click" (beside an inline Text in a
-//   Row): Citation.
 // - :188 "ImageGrid renders every image and opens the lightbox on click"
 //   and :214 "ImageGrid lightbox walks through all images with the arrows
 //   and keys": ImageGrid.
@@ -327,6 +325,68 @@ void main() {
         expect(launcher.launches, isEmpty);
       },
     );
+  });
+
+  group('Citation', () {
+    // composites.test.tsx:71
+    testWidgets('Citation shows its source on click', (tester) async {
+      await renderStandard(tester, [
+        {
+          'id': 'root',
+          'component': 'Row',
+          'children': ['t', 'c'],
+        },
+        {
+          'id': 't',
+          'component': 'Text',
+          'text': 'Vienna has 1.9M people',
+          'inline': true,
+        },
+        {
+          'id': 'c',
+          'component': 'Citation',
+          'index': 2,
+          'title': 'Vienna population',
+          'url': 'https://en.wikipedia.org/wiki/Vienna',
+          'snippet': '1.9 million inhabitants',
+        },
+      ]);
+      final marker = _button(tester, 'Source 2');
+      expect(find.text('Vienna population'), findsNothing);
+      await tester.tap(marker);
+      await tester.pump();
+      expect(find.text('Vienna population'), findsOneWidget);
+      expect(find.text('1.9 million inhabitants'), findsOneWidget);
+      expect(find.text('Open source'), findsOneWidget);
+      final launcher = fakeUrlLauncher();
+      await tester.tap(find.text('Open source'));
+      await tester.pump();
+      expect(
+        launcher.opened,
+        contains(openedInNewTab('https://en.wikipedia.org/wiki/Vienna')),
+      );
+    });
+
+    testWidgets('Citation shows its source on hover', (tester) async {
+      await renderStandard(tester, [
+        {
+          'id': 'root',
+          'component': 'Citation',
+          'index': 1,
+          'title': 'Vienna',
+          'url': 'https://en.wikipedia.org/wiki/Vienna',
+          'snippet': '1.9 million inhabitants',
+        },
+      ]);
+      expect(find.text('Vienna'), findsNothing);
+      final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await gesture.addPointer(location: Offset.zero);
+      addTearDown(gesture.removePointer);
+      await gesture.moveTo(tester.getCenter(_button(tester, 'Source 1')));
+      await tester.pump();
+      expect(find.text('Vienna'), findsOneWidget);
+      expect(find.text('Open source'), findsOneWidget);
+    });
   });
 
   group('FollowUp and EntityCard', () {
