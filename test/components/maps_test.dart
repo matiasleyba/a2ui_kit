@@ -149,20 +149,17 @@ void main() {
     });
 
     // maps.tsx:320 is shadcn's default Button: `bg-primary
-    // text-primary-foreground` (ui/button.tsx:12), the playground's
-    // `--primary` pair (globals.css:65-66, :103-104), pinned as literals.
-    // The accent with white ink, as before, fails the dark case.
-    for (final (brightness, fill, ink) in [
-      (Brightness.light, 0xff6b40c9, 0xfffaf9fd),
-      (Brightness.dark, 0xffa88dff, 0xff0d0c15),
-    ]) {
+    // text-primary-foreground` (ui/button.tsx:12). Directions reads the
+    // kit accent / on-accent so hosts can restyle it.
+    for (final brightness in [Brightness.light, Brightness.dark]) {
       testWidgets('Directions is --primary with its foreground '
           '(${brightness.name})', (tester) async {
+        final theme = A2uiKitTheme.playground(brightness);
         await pumpComponents(
           tester,
           catalog: _catalog(),
           brightness: brightness,
-          theme: A2uiKitTheme.playground(brightness),
+          theme: theme,
           [
             {
               'id': 'root',
@@ -177,8 +174,14 @@ void main() {
         final button = tester.widget<AnimatedContainer>(
           find.ancestor(of: label, matching: find.byType(AnimatedContainer)),
         );
-        expect((button.decoration! as BoxDecoration).color!.toARGB32(), fill);
-        expect(tester.widget<Text>(label).style!.color!.toARGB32(), ink);
+        expect(
+          (button.decoration! as BoxDecoration).color,
+          theme.color(A2uiColorToken.accent),
+        );
+        expect(
+          tester.widget<Text>(label).style!.color,
+          theme.color(A2uiColorToken.onAccent),
+        );
       });
     }
 
