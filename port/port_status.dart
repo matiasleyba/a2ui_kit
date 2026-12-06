@@ -48,6 +48,8 @@ const String _manifestPath = 'port/manifest.tsv';
 /// that the file does not port (a dependency, whose licence ships with it).
 const Map<String, String?> noticeSections = {
   '@tanstack/charts': 'TanStack Charts',
+  // The DataTable's sorting, search and pages.
+  '@tanstack/table-core': 'TanStack Table',
   'recharts': 'recharts',
   'decimal.js-light': 'decimal.js-light',
   'es-toolkit': 'es-toolkit',

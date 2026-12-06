@@ -128,6 +128,8 @@ class Activatable extends StatefulWidget {
     required this.onActivate,
     required this.child,
     this.borderRadius = BorderRadius.zero,
+    this.ringColor = A2uiColorToken.focus,
+    this.ringOffset = 1,
     super.key,
   });
 
@@ -139,6 +141,13 @@ class Activatable extends StatefulWidget {
 
   /// The corners of the focus ring.
   final BorderRadius borderRadius;
+
+  /// The focus ring's colour: CopilotKit's focus outline by default.
+  final A2uiColorToken ringColor;
+
+  /// The gap between the control and its focus ring (0 for a 2px
+  /// `focus-visible:ring-2`, drawn just outside the box).
+  final double ringOffset;
 
   @override
   State<Activatable> createState() => _ActivatableState();
@@ -186,6 +195,8 @@ class _ActivatableState extends State<Activatable> {
               child: FocusRing(
                 visible: _focus.visible,
                 borderRadius: widget.borderRadius,
+                color: widget.ringColor,
+                offset: widget.ringOffset,
                 child: widget.child,
               ),
             ),

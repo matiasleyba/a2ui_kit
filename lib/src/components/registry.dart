@@ -8,9 +8,12 @@ import 'package:a2ui_kit/src/components/playground/charts/sparkline.dart';
 import 'package:a2ui_kit/src/components/playground/content/heading.dart';
 import 'package:a2ui_kit/src/components/playground/content/quote.dart';
 import 'package:a2ui_kit/src/components/playground/data_display/agenda.dart';
+import 'package:a2ui_kit/src/components/playground/data_display/avatar.dart';
 import 'package:a2ui_kit/src/components/playground/data_display/comparison_table.dart';
+import 'package:a2ui_kit/src/components/playground/data_display/data_table.dart';
 import 'package:a2ui_kit/src/components/playground/data_display/key_value_list.dart';
 import 'package:a2ui_kit/src/components/playground/data_display/progress.dart';
+import 'package:a2ui_kit/src/components/playground/data_display/radial_progress.dart';
 import 'package:a2ui_kit/src/components/playground/data_display/rating.dart';
 import 'package:a2ui_kit/src/components/playground/data_display/stat.dart';
 import 'package:a2ui_kit/src/components/playground/data_display/tag_list.dart';
@@ -121,11 +124,15 @@ const Map<String, ComponentWidgetBuilder> kitBuilders = {
   'Quote': buildQuote,
   'Stat': buildStat,
   'StatGroup': buildStatGroup,
+  'Avatar': buildAvatar,
+  'AvatarGroup': buildAvatarGroup,
+  'DataTable': buildDataTable,
   'KeyValueList': buildKeyValueList,
   'Agenda': buildAgenda,
   'Timeline': buildTimeline,
   'ComparisonTable': buildComparisonTable,
   'Progress': buildProgress,
+  'RadialProgress': buildRadialProgress,
   'Rating': buildRating,
   'TagList': buildTagList,
   'Alert': buildAlert,

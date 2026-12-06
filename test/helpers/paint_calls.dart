@@ -78,6 +78,56 @@ PaintPatternPredicate paintedRRect({RRect? rrect, Color? color}) =>
           _ => false,
         };
 
+/// A `drawDRRect` (a rounded border's ring) between [outer] and [inner]
+/// (their boxes) in [color], [outer]'s top left corner [radius] wide; a
+/// null argument matches anything.
+PaintPatternPredicate paintedDRRect({
+  Rect? outer,
+  Rect? inner,
+  double? radius,
+  Color? color,
+}) =>
+    (method, args) =>
+        method == #drawDRRect &&
+        switch (args) {
+          [final RRect o, final RRect i, final Paint p] =>
+            _rectNear(o.outerRect, outer) &&
+                _rectNear(i.outerRect, inner) &&
+                _near(o.tlRadiusX, radius) &&
+                _paintIs(p, color: color),
+          _ => false,
+        };
+
+/// A `drawArc` sweeping [sweep] radians from [start] in a paint of
+/// [color], [strokeWidth] and [style]; a null argument matches anything.
+PaintPatternPredicate paintedArc({
+  double? start,
+  double? sweep,
+  Color? color,
+  double? strokeWidth,
+  PaintingStyle? style,
+}) =>
+    (method, args) =>
+        method == #drawArc &&
+        switch (args) {
+          [
+            final Rect _,
+            final double a,
+            final double s,
+            final bool _,
+            final Paint p,
+          ] =>
+            _near(a, start) &&
+                _near(s, sweep) &&
+                _paintIs(
+                  p,
+                  color: color,
+                  strokeWidth: strokeWidth,
+                  style: style,
+                ),
+          _ => false,
+        };
+
 /// A `drawLine` in [color] and [strokeWidth].
 PaintPatternPredicate paintedLine({Color? color, double? strokeWidth}) =>
     (method, args) =>

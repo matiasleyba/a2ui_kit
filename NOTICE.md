@@ -131,6 +131,36 @@ published file list gives).
 > OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 > SOFTWARE.
 
+## TanStack Table (MIT License)
+
+`lib/src/components/playground/data_display/data_table.dart` (the sort order and its toggle, the alphanumeric and
+basic compares, the search and the page resets) ports @tanstack/table-core 9.3.1, which the playground's DataTable
+sorts, searches and pages with (through @tanstack/react-table 9.3.1). The licence below is the package's own `LICENSE`
+(1071 bytes, sha256 `9db3f8ddd7031ab264b99bec49c221155d0c8649b53dd4aa007f2041d36cdf5f`, from the published tarball
+whose sha512 the playground's lockfile pins).
+
+> MIT License
+>
+> Copyright (c) 2016 Tanner Linsley
+>
+> Permission is hereby granted, free of charge, to any person obtaining a copy
+> of this software and associated documentation files (the "Software"), to deal
+> in the Software without restriction, including without limitation the rights
+> to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+> copies of the Software, and to permit persons to whom the Software is
+> furnished to do so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all
+> copies or substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+> IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+> FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+> AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+> LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+> OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+> SOFTWARE.
+
 ## decimal.js-light (MIT License)
 
 `lib/src/foundation/chart/js_decimal.dart` ports the part of decimal.js-light 2.5.1 that recharts' tick arithmetic
