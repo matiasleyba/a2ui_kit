@@ -875,43 +875,58 @@ void main() {
     final accent = tokens.toneColor(A2uiTone.accent);
     final tint = accent.withValues(alpha: .07);
 
-    testWidgets('a body row tints on hover', (tester) async {
-      await pumpComponents(tester, theme: _light, [
-        _root({
-          'component': 'ComparisonTable',
-          'options': ['A', 'B'],
-          'rows': [
-            {
-              'feature': 'Seats',
-              'values': [true, false],
-            },
+    // `hover:bg-black/[0.02] dark:hover:bg-white/[0.02]`: pure black or
+    // white, not the ink token (0x0518181e in the light).
+    for (final (brightness, hover) in [
+      (Brightness.light, 0x05000000),
+      (Brightness.dark, 0x05ffffff),
+    ]) {
+      testWidgets('a body row tints on hover ($brightness)', (tester) async {
+        await pumpComponents(
+          tester,
+          theme: A2uiKitTheme.playground(brightness),
+          brightness: brightness,
+          [
+            _root({
+              'component': 'ComparisonTable',
+              'options': ['A', 'B'],
+              'rows': [
+                {
+                  'feature': 'Seats',
+                  'values': [true, false],
+                },
+              ],
+            }),
           ],
-        }),
-      ]);
-      final hover = tokens.ink.withValues(alpha: .02);
-      DecoratedBox? tinted() {
-        for (final box in tester.widgetList<DecoratedBox>(
-          find.byType(DecoratedBox),
-        )) {
-          final decoration = box.decoration;
-          if (decoration is BoxDecoration && decoration.color == hover) {
-            return box;
+        );
+        await tester.pumpAndSettle();
+        DecoratedBox? tinted() {
+          for (final box in tester.widgetList<DecoratedBox>(
+            find.byType(DecoratedBox),
+          )) {
+            final decoration = box.decoration;
+            if (decoration is BoxDecoration &&
+                decoration.color?.toARGB32() == hover) {
+              return box;
+            }
           }
+          return null;
         }
-        return null;
-      }
 
-      expect(tinted(), isNull);
-      final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
-      await gesture.addPointer(location: Offset.zero);
-      addTearDown(gesture.removePointer);
-      await gesture.moveTo(tester.getCenter(find.text('Seats')));
-      await tester.pump();
-      expect(tinted(), isNotNull);
-      await gesture.moveTo(Offset.zero);
-      await tester.pump();
-      expect(tinted(), isNull);
-    });
+        expect(tinted(), isNull);
+        final gesture = await tester.createGesture(
+          kind: PointerDeviceKind.mouse,
+        );
+        await gesture.addPointer(location: Offset.zero);
+        addTearDown(gesture.removePointer);
+        await gesture.moveTo(tester.getCenter(find.text('Seats')));
+        await tester.pump();
+        expect(tinted(), isNotNull);
+        await gesture.moveTo(Offset.zero);
+        await tester.pump();
+        expect(tinted(), isNull);
+      });
+    }
 
     testWidgets('compares options and marks the highlight', (tester) async {
       await pumpComponents(tester, theme: _light, [

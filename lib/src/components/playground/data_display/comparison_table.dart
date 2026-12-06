@@ -5,6 +5,7 @@ import 'package:a2ui_kit/src/components/playground/common.dart';
 import 'package:a2ui_kit/src/document/props.g.dart';
 import 'package:a2ui_kit/src/foundation/icons/lucide.dart';
 import 'package:a2ui_kit/src/foundation/node_watch.dart';
+import 'package:a2ui_kit/src/foundation/scope.dart';
 import 'package:a2ui_kit/src/theme/playground_tokens.dart';
 import 'package:flutter/widgets.dart';
 
@@ -116,7 +117,6 @@ Widget buildComparisonTable(
                       ),
                       for (final (index, row) in rows.indexed)
                         _HoverBand(
-                          tokens: tokens,
                           border: Border(
                             bottom: index == rows.length - 1
                                 ? BorderSide.none
@@ -168,13 +168,8 @@ Widget _band({required Border border, required List<Widget> children}) {
 
 /// A body row: `hover:bg-black/[0.02]` (white in dark), as in `data.tsx`.
 class _HoverBand extends StatefulWidget {
-  const _HoverBand({
-    required this.tokens,
-    required this.border,
-    required this.children,
-  });
+  const _HoverBand({required this.border, required this.children});
 
-  final A2uiPlaygroundTokens tokens;
   final Border border;
   final List<Widget> children;
 
@@ -187,12 +182,16 @@ class _HoverBandState extends State<_HoverBand> {
 
   @override
   Widget build(BuildContext context) {
+    // Pure black or white, not the ink token (data.tsx: `hover:bg-black/
+    // [0.02] dark:hover:bg-white/[0.02]`).
+    final dark = A2uiKitScope.themeOf(context).brightness == Brightness.dark;
+    final ink = dark ? const Color(0xffffffff) : const Color(0xff000000);
     return MouseRegion(
       onEnter: (_) => setState(() => _hover = true),
       onExit: (_) => setState(() => _hover = false),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: _hover ? widget.tokens.ink.withValues(alpha: .02) : null,
+          color: _hover ? ink.withValues(alpha: .02) : null,
           border: widget.border,
         ),
         child: IntrinsicHeight(
