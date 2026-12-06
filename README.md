@@ -58,10 +58,11 @@ fonts and tiles from those servers on the user's device: they are
 third-party services with their own terms, credited in the map's (i)
 control. Point `mapTiles` at your own server to keep maps off them.
 
-A LinkCard shows its link's favicon from Google's favicon service, as
-CopilotKit's does: the device sends the link's host name to Google. An
-agent leaves it out per card with `favicon: false`; an app that wants no
-such request overrides `LinkCard` ([Overrides](#overrides)).
+A LinkCard, and a Citation's source card when it opens, show the link's
+favicon from Google's favicon service, as CopilotKit's do: the device sends
+the link's host name to Google. An agent leaves it out per LinkCard with
+`favicon: false`; a Citation has no such prop. An app that wants no such
+request overrides `LinkCard` and `Citation` ([Overrides](#overrides)).
 
 `Blueprint` is outside that catalog. The playground's agent emits it while a
 component's props are still streaming (`of`, `h`, `state`, `hideName`).
@@ -308,6 +309,8 @@ for now: the IDNA mapping (UTS #46) is not ported yet.
 | Component ids | Any string, `spacer-l` included | a2ui_core 0.8 rejects ids that are not UAX #31 identifiers under A2UI 1.0: A2uiIdNormalizer rewrites them on the way in and back on the way out. An action's context keeps no data path, so in it every map shaped as a Table cell (its `componentId`, else its `id`) whose id the way in wrote into a Table cell or column of the action's surface goes back with the agent's id, an agent's own record of that shape included. |
 | Metadata extension keys | Any key (`acme.track`), read by nothing | a2ui_core 0.8 rejects a component whose `metadata.extensions` has a key that is no UAX #31 identifier: A2uiIdNormalizer rewrites such keys as it rewrites ids (`acme_track`), values kept; none goes back to the agent. |
 | Form validation | The browser's: a bubble on the first invalid field | Required, email and URL fields checked the same way; Chrome's message shows under the field |
+| Citation's card | An absolutely placed box (z-index 50) inside the Citation's span, under the clip of any scroll box it sits in; a page scrolls to a card past the screen's edge; a screen reader meets it right after the marker | The card goes in the nearest Overlay, above every clip and scroll box; where the screen would cut it, it moves left to the edge, and above the marker when there is room there; taller than the screen, it scrolls inside; a screen reader meets it at the end of the page |
+| Citation's hover | The card closes the moment the pointer leaves the marker, so crossing the 6px gap to the card closes it | The card stays open 120ms after the pointer leaves the marker or the card, so the pointer can reach it |
 | Select | The browser's native list; a screen reader hears a combobox, collapsed or expanded, its chosen option selected | A Material menu; Up and Down change the value. For screen readers the control is a button, expanded while its menu is open and valued by the chosen option's label, and each option a button, the chosen one selected: Flutter's combobox role has no semantics checks and fails them in debug |
 | Text fields | Native inputs | Material `TextField`s; English Material localizations are supplied when the app has none |
 | Markdown | Streamdown: GFM, KaTeX, shiki, mermaid, HTML | GFM and `$$` math; code is not highlighted, mermaid shows as code, HTML as text; Streamdown's default styles, not checked against the playground |
