@@ -1,8 +1,11 @@
 ## Unreleased
 
+- Citation draws: an inline source marker that opens a 280px source card
+  (favicon and source, title, snippet, an "Open source" link) on hover or
+  click, kept on screen near its edges.
 - Avatar, AvatarGroup, DataTable and RadialProgress draw. Their colours,
   card surface and radius follow the theme, including a Material colour
-  scheme. 80 of the catalog's 121 components render; the other 41 validate
+  scheme. 81 of the catalog's 121 components render; the other 40 validate
   and draw nothing yet.
 
 ## 0.2.2

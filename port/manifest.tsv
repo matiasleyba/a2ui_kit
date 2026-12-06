@@ -64,7 +64,7 @@ n	component	source	group	size	phase	status	dart_file	confidence	todos	parity	sig
 63	AudioPlayer	standard	Media	M	3	todo					test/parity/data_media_parity_test.dart		packages/shared/src/generative-ui/standard/media.ts
 64	HtmlView	standard	Media	L	3	todo					test/parity/data_media_parity_test.dart		packages/shared/src/generative-ui/standard/media.ts
 65	LinkCard	standard	Composites	S	5	built	lib/src/components/standard/composites/link_card.dart	high	0	test/parity/composites_test.dart			packages/shared/src/generative-ui/standard/composites.ts
-66	Citation	standard	Composites	M	4	todo							packages/shared/src/generative-ui/standard/composites.ts
+66	Citation	standard	Composites	M	4	built	lib/src/components/standard/composites/citation.dart	high	0	test/parity/composites_test.dart			packages/shared/src/generative-ui/standard/composites.ts
 67	FollowUp	standard	Composites	S	4	built	lib/src/components/standard/composites/follow_up.dart	high	0	test/parity/composites_test.dart			packages/shared/src/generative-ui/standard/composites.ts
 68	EntityCard	standard	Composites	M	5	built	lib/src/components/standard/composites/entity_card.dart	high	0	test/parity/composites_test.dart			packages/shared/src/generative-ui/standard/composites.ts
 69	ImageGrid	standard	Composites	M	3	todo							packages/shared/src/generative-ui/standard/composites.ts

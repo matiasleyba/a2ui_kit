@@ -1658,6 +1658,28 @@ final Map<String, GallerySample> gallerySamples = SplayTreeMap.of({
       ],
     },
   ]),
+  // Official fixture sample (standard-all.json / composites.test.tsx).
+  'Citation': GallerySample([
+    {
+      'id': 'root',
+      'component': 'Row',
+      'children': ['t', 'c'],
+    },
+    {
+      'id': 't',
+      'component': 'Text',
+      'text': 'Vienna has 1.9 million inhabitants.',
+      'inline': true,
+    },
+    {
+      'id': 'c',
+      'component': 'Citation',
+      'index': 1,
+      'title': 'Vienna',
+      'url': 'https://en.wikipedia.org/wiki/Vienna',
+      'snippet': '1.9 million inhabitants',
+    },
+  ]),
   // Official macro samples, already expanded into standard components.
   'FlightCard': GallerySample(expandMacroSample('FlightCard')),
   'WeatherReport': GallerySample(expandMacroSample('WeatherReport')),

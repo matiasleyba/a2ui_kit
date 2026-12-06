@@ -75,7 +75,7 @@ void main() {
         'Section', 'Heading', 'Stat', 'StatGroup', 'KeyValueList', 'Alert',
         'Callout', 'Agenda', 'Timeline', 'ComparisonTable', 'Progress',
         'Avatar', 'AvatarGroup', 'DataTable', 'RadialProgress', 'Rating',
-        'FollowUp', 'EntityCard', 'LinkCard', 'TagList', 'Quote',
+        'FollowUp', 'EntityCard', 'LinkCard', 'Citation', 'TagList', 'Quote',
         'PulseIndicator', 'Carousel', 'CarouselItem', 'MapView', 'RouteMap',
         'LocationCard', 'PlaceList', 'WeatherCard', 'ProfileCard',
         'ReceiptCard', 'EventCard', 'StockTicker', 'RecipeCard',
