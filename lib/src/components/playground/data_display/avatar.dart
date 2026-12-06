@@ -1,5 +1,6 @@
 import 'package:a2ui_flutter/a2ui_flutter.dart';
 import 'package:a2ui_kit/src/components/playground/common.dart';
+import 'package:a2ui_kit/src/components/playground/domain/domain_chrome.dart';
 import 'package:a2ui_kit/src/document/props.g.dart';
 import 'package:a2ui_kit/src/foundation/css/css_color.dart';
 import 'package:a2ui_kit/src/foundation/node_watch.dart';
@@ -9,10 +10,13 @@ import 'package:flutter/material.dart';
 
 /// The playground `Avatar`: initials (or an image) beside a name.
 ///
-/// The disc is 24px (`sm`), 32px (`md`, the default) or 44px (`lg`). Its
+/// The disc is 24px (`sm`), 32px (`md`, the default) or 40px (`lg`). Its
 /// tint is a hue of the name (`hueOf`, `data.tsx`), light or dark with the
 /// theme. A `status` is a dot on the disc: positive, warning, or muted.
-/// The name is 13px (14px at `lg`); the subtitle is 11.5px and muted.
+/// The initials are 12px (14px at `lg`); the name is 13px (14px at `lg`);
+/// the subtitle is 11.5px and muted. The disc, the dot and the gaps are
+/// fixed pixel sizes: only the text grows with the text scale (RULEBOOK
+/// section 6 item 3).
 Widget buildAvatar(
   BuildContext context,
   KitNode node,
@@ -22,14 +26,10 @@ Widget buildAvatar(
   final view = AvatarProps(props);
   final tokens = playgroundTokens(context);
   final dark = A2uiKitScope.themeOf(context).brightness == Brightness.dark;
-  final scale = MediaQuery.textScalerOf(context).scale(1);
   final given = view.name;
   final name = (given == null || given.isEmpty) ? 'Unknown' : given;
   final size = view.size ?? A2uiSize.md;
   final hue = avatarHue(name);
-  // The disc and the status grow with the text scale so the initials stay
-  // inside the circle (Text scales; a fixed disc would clip them).
-  final disc = _discSize(size) * scale;
   final showText =
       (given != null && given.isNotEmpty) ||
       (view.subtitle != null && view.subtitle!.isNotEmpty);
@@ -42,23 +42,29 @@ Widget buildAvatar(
         image: view.image,
         hue: hue,
         dark: dark,
-        diameter: disc,
+        diameter: _discSize(size),
+        // The renderer asks for `text-[10px]` at `sm` (data.tsx:817-821),
+        // but shadcn's AvatarFallback keeps `group-data-[size=sm]/avatar:
+        // text-xs` beside it (ui/avatar.tsx:51: tailwind-merge drops only
+        // a class with the same variants), and that selector,
+        // `.x:is(:where(.group\/avatar)[data-size="sm"] *)` in Tailwind
+        // 4.3.3 (dist/lib.js, the `group` and `data` variants), is more
+        // specific (0,2,0) than `.text-\[10px\]` (0,1,0): 12px.
         fontSize: switch (size) {
           A2uiSize.lg => 14,
-          A2uiSize.sm => 10,
           _ => 12,
         },
         status: view.status,
-        badge:
-            (switch (size) {
-              A2uiSize.sm => 8.0,
-              A2uiSize.lg => 12.0,
-              _ => 10.0,
-            }) *
-            scale,
+        // AvatarBadge: `size-2`, `size-2.5`, `size-3` (ui/avatar.tsx:62-64).
+        badge: switch (size) {
+          A2uiSize.sm => 8.0,
+          A2uiSize.lg => 12.0,
+          _ => 10.0,
+        },
       ),
       if (showText) ...[
-        SizedBox(width: 10 * scale),
+        // `gap-2.5` (data.tsx:808).
+        const SizedBox(width: 10),
         Flexible(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -144,9 +150,14 @@ int avatarHue(String name) {
   return hue;
 }
 
+/// shadcn's Avatar: `size-8`, `data-[size=sm]:size-6`, `data-[size=lg]:
+/// size-10` (ui/avatar.tsx:20). The renderer adds `size-11` at `lg`
+/// (data.tsx:811), which tailwind-merge keeps beside `data-[size=lg]:
+/// size-10` (other variants), and `.data-\[size\=lg\]\:size-10[data-size=
+/// "lg"]` (0,2,0) wins over `.size-11` (0,1,0): 40px.
 double _discSize(A2uiSize size) => switch (size) {
   A2uiSize.sm => 24,
-  A2uiSize.lg => 44,
+  A2uiSize.lg => 40,
   _ => 32,
 };
 
@@ -211,7 +222,6 @@ class _Disc extends StatelessWidget {
   Widget build(BuildContext context) {
     final (fill, ink) = _tint(hue, dark: dark);
     final photo = image;
-    final scale = MediaQuery.textScalerOf(context).scale(1);
     return SizedBox(
       width: diameter,
       height: diameter,
@@ -223,17 +233,25 @@ class _Disc extends StatelessWidget {
               shape: BoxShape.circle,
               color: fill,
               border: Border.all(color: tokens.line),
+              // `ring-2` (data.tsx:878): a fixed 2px.
               boxShadow: ring == null
                   ? null
-                  : [BoxShadow(spreadRadius: 2 * scale, color: ring!)],
+                  : [BoxShadow(spreadRadius: 2, color: ring!)],
             ),
             child: ClipOval(
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Center(
+                  // The initials never wrap (one word, no break inside it):
+                  // at a large text scale they stay on one line, centred,
+                  // and the disc clips them.
+                  OverflowBox(
+                    maxWidth: double.infinity,
+                    maxHeight: double.infinity,
                     child: Text(
                       _initials(name),
+                      maxLines: 1,
+                      softWrap: false,
                       style: playgroundText(
                         fontSize,
                         weight: FontWeight.w500,
@@ -241,14 +259,11 @@ class _Disc extends StatelessWidget {
                       ),
                     ),
                   ),
+                  // AvatarImage over AvatarFallback: the initials show
+                  // until the image loads, and again when it fails, as
+                  // ProfileCard's avatar does (the shared image loader).
                   if (photo != null && photo.isNotEmpty)
-                    Image.network(
-                      photo,
-                      fit: BoxFit.cover,
-                      excludeFromSemantics: true,
-                      errorBuilder: (context, error, stack) =>
-                          const SizedBox.shrink(),
-                    ),
+                    DomainCover(src: photo, alt: name),
                 ],
               ),
             ),
@@ -311,14 +326,15 @@ class _StackState extends State<_Stack> {
   @override
   Widget build(BuildContext context) {
     final count = widget.people.length + (widget.extra > 0 ? 1 : 0);
-    final scale = MediaQuery.textScalerOf(context).scale(1);
-    final diameter = 32.0 * scale;
-    final step = 26.0 * scale;
-    final lift = 2.0 * scale;
+    // Fixed pixel sizes (RULEBOOK section 6 item 3): `size-8` discs,
+    // `-space-x-1.5` overlap and `hover:-translate-y-0.5` (data.tsx:871-878).
+    const diameter = 32.0;
+    const step = 26.0;
+    const lift = 2.0;
     final width = count == 0 ? 0.0 : diameter + (count - 1) * step;
     return SizedBox(
       width: width,
-      height: diameter + 2 * scale,
+      height: diameter + 2,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -355,18 +371,20 @@ class _StackState extends State<_Stack> {
                   shape: BoxShape.circle,
                   color: widget.tokens.secondary,
                   boxShadow: [
-                    BoxShadow(
-                      spreadRadius: 2 * scale,
-                      color: widget.tokens.surface,
-                    ),
+                    BoxShadow(spreadRadius: 2, color: widget.tokens.surface),
                   ],
                 ),
                 child: SizedBox(
                   width: diameter,
                   height: diameter,
-                  child: Center(
+                  // One line, centred, as `+N` lays out in CSS.
+                  child: OverflowBox(
+                    maxWidth: double.infinity,
+                    maxHeight: double.infinity,
                     child: Text(
                       '+${widget.extra}',
+                      maxLines: 1,
+                      softWrap: false,
                       style: playgroundText(
                         11,
                         weight: FontWeight.w500,

@@ -9,7 +9,8 @@ import 'package:flutter/widgets.dart';
 /// The playground `RadialProgress`: a ring and a label in a card.
 ///
 /// The value is clamped to 0–100. The ring is the tone's colour (accent
-/// when none is set) over the strong line, and a change of value moves the
+/// when none is set, and for `default`) over the strong line, and a change
+/// of value moves the
 /// arc over 700ms. The centre is [RadialProgressProps.display], or the
 /// percent. The caption is always "N of 100". Colours, the card fill and
 /// its radius come from the theme.
@@ -23,7 +24,11 @@ Widget buildRadialProgress(
   final tokens = playgroundTokens(context);
   final value = _clamp(view.value);
   final tone = view.tone ?? A2uiTone.accent;
-  final color = tokens.toneColor(tone);
+  // `Ring` (data.tsx:676): `tone === "default" ? "var(--a2-accent)" :
+  // TONE[tone].color`. The default tone's own colour (muted) is never drawn.
+  final color = tokens.toneColor(
+    tone == A2uiTone.default_ ? A2uiTone.accent : tone,
+  );
   final display = view.display;
   final label = view.label;
   return InlineSizeContainer(
