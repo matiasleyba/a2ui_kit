@@ -12,4 +12,3 @@ android/app/profile/
 android/app/release/
 android/**/GeneratedPluginRegistrant.java
 android/key.properties
-macos/

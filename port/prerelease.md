@@ -4,6 +4,42 @@ Findings held for one pass before publishing (`port/RULEBOOK.md` section 7, "Ord
 normal use sends, sub-pixel differences, platform branches, and rule proposals not yet adopted. Each line names its
 source. Remove a line when it is fixed or decided, in the commit that does it.
 
+## Data display (PR #14's review: Avatar, AvatarGroup, DataTable, RadialProgress)
+
+- DataTable dates: `_date` reads with Dart's `DateTime.tryParse` where upstream's `parseDate` (data.tsx:344-351)
+  uses `new Date(s)`. V8 also reads non-ISO text ("Nov 14, 2026", "11/14/2026", RFC 2822), which is shown raw and
+  sorted as text here; a number value is `new Date(String(n))` there. Left as is (review item 13).
+- DataTable sorting: a shift-click adds a column upstream (TanStack's default `isMultiSortEvent`,
+  rowSortingFeature.js:25-27); here it replaces the sort. A sort over values JavaScript can't order (a date column
+  mixing times and text that doesn't read as a number) is inconsistent upstream and its order
+  implementation-defined: a merge sort here, TimSort in V8, so such rows may land differently.
+- DataTable pages: upstream goes back to page 1 when `rows` changes (the sorted model reruns on new data,
+  createSortedRowModel.js:27); here the page is only clamped. A `pageSize` changed after the first build is applied
+  here and ignored upstream (`initialState`, data.tsx:483-487).
+- DataTable scroll fade: the table container's edge mask (`useScrollFade`, ui/table.tsx:10-34; globals.css:481-499)
+  is not drawn.
+- DataTable pager buttons (`variant="ghost" size="icon-xs"`): the chevrons are 16px where `icon-xs` makes them
+  `size-3` (12px); a disabled button is the muted ink at 40% where upstream is the foreground at `opacity-50`;
+  `hover:bg-muted` and `active:translate-y-px` are not drawn; the focus ring is the 2px `outlineRing` where upstream
+  is `focus-visible:border-ring ring-3 ring-ring/50`.
+- DataTable search: `md:text-sm` stays beside `text-[12.5px]` (tailwind-merge keeps classes with other variants),
+  so at a viewport 768px or wider the text is 14px upstream; here always 12.5px.
+- DataTable cells: a right-aligned cell is `text-right` with no `text-foreground/90` (data.tsx:598-600), so the full
+  foreground; here every cell but the first is at 90%. The row and header colour changes are `transition-colors`
+  (150ms) upstream and immediate here.
+- DataTable sort headers: their focus ring is the `outlineRing` token, which stays violet under a host accent,
+  where the search's ring follows `playgroundPrimary`.
+- DataTable reads `columns` and `rows` entries and cell values without `ComponentProps.unwrap` (chart_kit, Agenda
+  and ComparisonTable unwrap theirs): a bound entry is dropped and a bound cell shows empty.
+- The DataTable card's `overflow-hidden` is `Container.clipBehavior`, at the border box (RULEBOOK section 2 asks for
+  a clip inside the border).
+- Avatar, AvatarGroup, RadialProgress and the DataTable card lay out their CSS flex boxes with `Row` and `Column`
+  (RULEBOOK section 2 asks for `CssFlex`).
+- Avatar: AvatarBadge's ring is `ring-background` (the page) where the dot's border here is the card surface; the
+  avatar's `after:border after:mix-blend-darken` is a plain `line` border; Radix's AvatarImage hides the fallback
+  once the image has loaded, where here the initials stay under it (seen through a transparent image).
+- ComparisonTable has no table semantics (its rows are `Row`s); DataTable's come from `HtmlTable`.
+
 ## Charts (after the fourth chart batch, e987134c)
 
 - The scroll keys move Flutter's line and page amounts; Chromium's are in `scroll/scrollable_area.cc`, not fetched
