@@ -71,7 +71,7 @@ int htmlSpanOf(Object? value, {required int min, required int max}) {
 }
 
 /// A row of an [HtmlTable], in display order: its row group and its
-/// semantics (the envelope of a `<tr>`).
+/// semantics (the envelope of a `<tr>`) and its background.
 @immutable
 class HtmlTableRow {
   /// A row of row group [group].
@@ -81,7 +81,13 @@ class HtmlTableRow {
     this.hint,
     this.live = false,
     this.hidden = false,
+    this.background,
   });
+
+  /// The row's `background-color`, or null for none: painted over the
+  /// row's box (its columns' width, from the middle of the edge above to
+  /// the middle of the edge below), under its cells and the dividers.
+  final Color? background;
 
   /// The row group (`<thead>` or `<tbody>`) in display order; a rowspan
   /// ends with its group.
@@ -103,6 +109,11 @@ class HtmlTableRow {
   @override
   bool operator ==(Object other) =>
       other is HtmlTableRow &&
+      _sameLayout(other) &&
+      other.background == background;
+
+  /// Whether [other] differs from this row in its [background] at most.
+  bool _sameLayout(HtmlTableRow other) =>
       other.group == group &&
       other.label == label &&
       other.hint == hint &&
@@ -110,7 +121,7 @@ class HtmlTableRow {
       other.hidden == hidden;
 
   @override
-  int get hashCode => Object.hash(group, label, hint, live, hidden);
+  int get hashCode => Object.hash(group, label, hint, live, hidden, background);
 }
 
 /// The semantics tag of the nodes of the cells of row [row], so an
@@ -607,7 +618,16 @@ class RenderHtmlTable extends RenderBox
   List<HtmlTableRow> _rows;
   set rows(List<HtmlTableRow> value) {
     if (listEquals(value, _rows)) return;
+    // A new background (a hovered row) only repaints.
+    var paintOnly = value.length == _rows.length;
+    for (var r = 0; paintOnly && r < value.length; r++) {
+      paintOnly = value[r]._sameLayout(_rows[r]);
+    }
     _rows = value;
+    if (paintOnly) {
+      markNeedsPaint();
+      return;
+    }
     markNeedsLayout();
     markNeedsSemanticsUpdate();
   }
@@ -1624,8 +1644,8 @@ class RenderHtmlTable extends RenderBox
     // compositing (a Button's opacity, a Code's scroll view) ends the
     // recording it painted after, and a kept canvas is then a disposed one.
     // Each draw lands above what was painted before it, so the order is:
-    // the cells, their dividers, then the sticky backgrounds, cells and
-    // dividers.
+    // the row backgrounds, the cells, their dividers, then the sticky rows'
+    // backgrounds, the sticky backgrounds, cells and dividers.
     final edges = geometry.edges;
     final divider = Paint()..color = _dividerColor;
     void paintEdge(int e, {required bool stickyRows}) {
@@ -1666,6 +1686,31 @@ class RenderHtmlTable extends RenderBox
       for (final cell in geometry.cells)
         if (cell.style.sticky) cell.style.row + cell.rowSpan,
     };
+    final stickyRows = _stickyRows(geometry);
+    // A `<tr>`'s background, under its cells (CSS 2.1 section 17.5.1).
+    void paintRow(int r, double dy) {
+      final color = r < _rows.length ? _rows[r].background : null;
+      if (color == null ||
+          r >= geometry.rowTops.length ||
+          geometry.columns.isEmpty) {
+        return;
+      }
+      final left = geometry.columns.first.$1;
+      final right = geometry.columns.last.$1 + geometry.columns.last.$2;
+      context.canvas.drawRect(
+        Rect.fromLTRB(
+          left,
+          geometry.rowTops[r] + dy,
+          right,
+          geometry.rowTops[r] + geometry.rowSizes[r] + dy,
+        ).shift(offset),
+        Paint()..color = color,
+      );
+    }
+
+    for (var r = 0; r < geometry.rowTops.length; r++) {
+      if (!stickyRows.contains(r)) paintRow(r, 0);
+    }
     for (final cell in geometry.cells) {
       if (!cell.style.sticky) {
         context.paintChild(cell.child, offset + cell.offset);
@@ -1673,6 +1718,9 @@ class RenderHtmlTable extends RenderBox
     }
     for (var e = 0; e < edges.length; e++) {
       if (!stickyEdges.contains(e)) paintEdge(e, stickyRows: false);
+    }
+    for (final r in stickyRows) {
+      paintRow(r, pinned);
     }
     final background = _stickyBackground;
     for (final cell in geometry.cells) {
@@ -1693,6 +1741,32 @@ class RenderHtmlTable extends RenderBox
     for (final e in stickyEdges) {
       paintEdge(e, stickyRows: true);
     }
+  }
+
+  /// The rows that hold a sticky cell, pinned with it.
+  Set<int> _stickyRows(_Geometry geometry) => {
+    for (final cell in geometry.cells)
+      if (cell.style.sticky) cell.style.row,
+  };
+
+  /// The row (in display order) at [position], in this box's coordinates,
+  /// where it is painted (a sticky row where it is pinned, over the rows
+  /// under it); null outside every row or before the first layout.
+  int? rowAt(Offset position) {
+    final geometry = _geometry;
+    if (geometry == null) return null;
+    final pinned = _sticky0(geometry);
+    final stickyRows = _stickyRows(geometry);
+    for (final sticky in [true, false]) {
+      for (var r = 0; r < geometry.rowTops.length; r++) {
+        if (stickyRows.contains(r) != sticky) continue;
+        final top = geometry.rowTops[r] + (sticky ? pinned : 0);
+        if (position.dy >= top && position.dy < top + geometry.rowSizes[r]) {
+          return r;
+        }
+      }
+    }
+    return null;
   }
 
   @override
