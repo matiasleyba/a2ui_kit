@@ -27,6 +27,7 @@ import 'package:a2ui_kit/src/components/playground/maps/location_card.dart';
 import 'package:a2ui_kit/src/components/playground/maps/map_view.dart';
 import 'package:a2ui_kit/src/components/playground/maps/place_list.dart';
 import 'package:a2ui_kit/src/components/playground/maps/route_map.dart';
+import 'package:a2ui_kit/src/components/standard/composites/citation.dart';
 import 'package:a2ui_kit/src/components/standard/composites/entity_card.dart';
 import 'package:a2ui_kit/src/components/standard/composites/follow_up.dart';
 import 'package:a2ui_kit/src/components/standard/composites/link_card.dart';
@@ -111,6 +112,7 @@ const Map<String, ComponentWidgetBuilder> kitBuilders = {
   // Standard: composites and feedback.
   'FollowUp': buildFollowUp,
   'LinkCard': buildLinkCard,
+  'Citation': buildCitation,
   'EntityCard': buildEntityCard,
   'PulseIndicator': buildPulseIndicator,
   // Playground.

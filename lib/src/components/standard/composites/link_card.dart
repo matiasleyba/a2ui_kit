@@ -121,7 +121,7 @@ Widget _body(
         Row(
           spacing: 6,
           children: [
-            if (showFavicon && host != null) _Favicon(host: host),
+            if (showFavicon && host != null) FaviconImage(host: host),
             Expanded(
               child: Text(
                 domain,
@@ -171,27 +171,6 @@ TextStyle _style(
     fontWeight: weight,
     color: theme.color(
       secondary ? A2uiColorToken.textSecondary : A2uiColorToken.textDefault,
-    ),
-  );
-}
-
-class _Favicon extends StatelessWidget {
-  const _Favicon({required this.host});
-
-  final String host;
-
-  @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(3),
-    child: Image.network(
-      faviconSrc(host),
-      width: 16,
-      height: 16,
-      fit: BoxFit.cover,
-      excludeFromSemantics: true,
-      webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
-      errorBuilder: (context, error, stackTrace) =>
-          const SizedBox(width: 16, height: 16),
     ),
   );
 }

@@ -34,6 +34,33 @@ String? hostOf(String url) =>
 String faviconSrc(String host) =>
     'https://www.google.com/s2/favicons?domain=${Uri.encodeComponent(host)}&sz=64';
 
+/// The favicon of [host] from [faviconSrc], 16px square with 3px corners:
+/// CopilotKit's `FaviconImage` (composites.tsx:68-78), shared by LinkCard
+/// and Citation. An empty box of the same size while it loads or when it
+/// fails.
+class FaviconImage extends StatelessWidget {
+  /// The favicon of [host].
+  const FaviconImage({required this.host, super.key});
+
+  /// The host name whose favicon is shown.
+  final String host;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(3),
+    child: Image.network(
+      faviconSrc(host),
+      width: 16,
+      height: 16,
+      fit: BoxFit.cover,
+      excludeFromSemantics: true,
+      webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
+      errorBuilder: (context, error, stackTrace) =>
+          const SizedBox(width: 16, height: 16),
+    ),
+  );
+}
+
 /// Opens [href] if it is safe, through the catalog's [A2uiOpenUrl] or else
 /// `url_launcher` (a new tab on the web).
 Future<void> openSafeUrl(BuildContext context, String href) async {
