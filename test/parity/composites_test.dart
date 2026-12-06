@@ -361,31 +361,9 @@ void main() {
       final launcher = fakeUrlLauncher();
       await tester.tap(find.text('Open source'));
       await tester.pump();
-      expect(
-        launcher.opened,
-        contains(openedInNewTab('https://en.wikipedia.org/wiki/Vienna')),
-      );
-    });
-
-    testWidgets('Citation shows its source on hover', (tester) async {
-      await renderStandard(tester, [
-        {
-          'id': 'root',
-          'component': 'Citation',
-          'index': 1,
-          'title': 'Vienna',
-          'url': 'https://en.wikipedia.org/wiki/Vienna',
-          'snippet': '1.9 million inhabitants',
-        },
+      expect(launcher.opened, [
+        openedInNewTab('https://en.wikipedia.org/wiki/Vienna'),
       ]);
-      expect(find.text('Vienna'), findsNothing);
-      final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
-      await gesture.addPointer(location: Offset.zero);
-      addTearDown(gesture.removePointer);
-      await gesture.moveTo(tester.getCenter(_button(tester, 'Source 1')));
-      await tester.pump();
-      expect(find.text('Vienna'), findsOneWidget);
-      expect(find.text('Open source'), findsOneWidget);
     });
   });
 

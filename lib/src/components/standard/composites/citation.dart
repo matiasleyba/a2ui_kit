@@ -1,23 +1,27 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:a2ui_flutter/a2ui_flutter.dart';
 import 'package:a2ui_kit/src/components/standard/inputs/controls.dart';
+import 'package:a2ui_kit/src/components/standard/layout/flex_container.dart';
 import 'package:a2ui_kit/src/document/props.g.dart';
 import 'package:a2ui_kit/src/foundation/interaction/links.dart';
 import 'package:a2ui_kit/src/foundation/node_watch.dart';
 import 'package:a2ui_kit/src/foundation/scope.dart';
 import 'package:a2ui_kit/src/foundation/text/text_styles.dart';
+import 'package:a2ui_kit/src/functions/calc.dart';
 import 'package:a2ui_kit/src/theme/a2ui_kit_theme.dart';
 import 'package:a2ui_kit/src/theme/tokens.dart';
 import 'package:flutter/widgets.dart';
 
 /// The standard `Citation`: an inline source marker (`[1]`) with a source
-/// card (composites.tsx).
+/// card (composites.tsx:223-340).
 ///
 /// Hover opens the card; a click toggles it; a press outside closes it. The
-/// card shrinks to its content and never exceeds 280px (favicon and source,
-/// title, snippet, "Open source"). Only an http or https `url` gets a link.
-/// `label` replaces the number; `source` defaults to the host of `url`.
+/// card is 280px wide (favicon and source, title, snippet, "Open source")
+/// and sits 6px below the marker, moved left or above where the screen
+/// would cut it. Only an http, https or mailto `url` gets a link. `label`
+/// replaces the number; `source` defaults to the host of `url`.
 Widget buildCitation(
   BuildContext context,
   KitNode node,
@@ -27,6 +31,13 @@ Widget buildCitation(
   final view = CitationProps(props);
   return _Citation(view: view);
 }
+
+/// The card's width (`width: 280`, composites.tsx:287), border included.
+const double _cardWidth = 280;
+
+/// The gap between the marker and the card (`marginTop: 6`,
+/// composites.tsx:286).
+const double _cardGap = 6;
 
 class _Citation extends StatefulWidget {
   const _Citation({required this.view});
@@ -39,7 +50,11 @@ class _Citation extends StatefulWidget {
 
 class _CitationState extends State<_Citation> {
   final OverlayPortalController _portal = OverlayPortalController();
-  final LayerLink _link = LayerLink();
+
+  /// This Citation's own tap region: a press on another Citation's marker
+  /// or card is outside this one and closes it (composites.tsx:227-234
+  /// checks this root only).
+  final Object _group = Object();
   bool _open = false;
   Timer? _hoverLeave;
 
@@ -61,8 +76,8 @@ class _CitationState extends State<_Citation> {
     _setOpen(!_open);
   }
 
-  /// Opens on hover. A short leave delay bridges the gap between the marker
-  /// and the overlay card (composites.tsx:249-250 keeps both in one span).
+  /// Opens on hover. A short leave delay bridges the 6px gap between the
+  /// marker and the card (inventory INV-361).
   void _hoverEnter() {
     _hoverLeave?.cancel();
     _hoverLeave = null;
@@ -88,62 +103,54 @@ class _CitationState extends State<_Citation> {
   Widget build(BuildContext context) {
     final theme = A2uiKitScope.themeOf(context);
     final href = safeHref(_view.url);
-    final host = href == null ? null : hostOf(href);
-    final sourceText = _shown(_view.source) ?? _shown(host) ?? '';
-    final marker = _markerLabel(_view);
+    final host = href == null ? null : _shown(hostOf(href));
+    final sourceText = _shown(_view.source) ?? host ?? '';
+    final marker = _shown(_view.label) ?? jsNumberString(_view.index);
     final base = baseFontSize(context);
-    // TapRegion group: a press on the marker or the card is inside; a
-    // press elsewhere closes (composites.tsx:227-234).
-    const group = 'a2ui Citation';
-    return OverlayPortal(
+    // The card goes in the nearest Overlay, placed from the marker's box
+    // each frame (inventory INV-360).
+    return OverlayPortal.overlayChildLayoutBuilder(
       controller: _portal,
-      overlayChildBuilder: (context) => CompositedTransformFollower(
-        link: _link,
-        targetAnchor: Alignment.bottomLeft,
-        offset: const Offset(0, 6),
-        // The overlay's constraints are the full screen; width/height
-        // factors keep the follower as wide and tall as the card only.
-        child: Align(
-          alignment: Alignment.topLeft,
-          widthFactor: 1,
-          heightFactor: 1,
-          child: TapRegion(
-            groupId: group,
-            child: MouseRegion(
-              onEnter: (_) => _hoverEnter(),
-              onExit: (_) => _hoverExit(),
-              child: _Card(
-                theme: theme,
-                base: base,
-                source: sourceText,
-                host: host,
-                title: _shown(_view.title),
-                snippet: _shown(_view.snippet),
-                href: href,
-              ),
+      overlayChildBuilder: (context, info) => CustomSingleChildLayout(
+        delegate: _CardPlacement(
+          MatrixUtils.transformRect(
+            info.childPaintTransform,
+            Offset.zero & info.childSize,
+          ),
+        ),
+        child: TapRegion(
+          groupId: _group,
+          child: MouseRegion(
+            onEnter: (_) => _hoverEnter(),
+            onExit: (_) => _hoverExit(),
+            child: _Card(
+              theme: theme,
+              base: base,
+              source: sourceText,
+              host: host,
+              title: _shown(_view.title),
+              snippet: _shown(_view.snippet),
+              href: href,
             ),
           ),
         ),
       ),
-      child: CompositedTransformTarget(
-        link: _link,
-        child: TapRegion(
-          groupId: group,
-          onTapOutside: (_) {
-            _hoverLeave?.cancel();
-            _hoverLeave = null;
-            _setOpen(false);
-          },
-          child: MouseRegion(
-            onEnter: (_) => _hoverEnter(),
-            onExit: (_) => _hoverExit(),
-            child: _Marker(
-              label: marker,
-              open: _open,
-              onPressed: _toggle,
-              theme: theme,
-              base: base,
-            ),
+      child: TapRegion(
+        groupId: _group,
+        onTapOutside: (_) {
+          _hoverLeave?.cancel();
+          _hoverLeave = null;
+          _setOpen(false);
+        },
+        child: MouseRegion(
+          onEnter: (_) => _hoverEnter(),
+          onExit: (_) => _hoverExit(),
+          child: _Marker(
+            label: marker,
+            open: _open,
+            onPressed: _toggle,
+            theme: theme,
+            base: base,
           ),
         ),
       ),
@@ -154,13 +161,35 @@ class _CitationState extends State<_Citation> {
 /// A non-empty string, or null: JavaScript treats `""` as missing.
 String? _shown(String? value) => value == null || value.isEmpty ? null : value;
 
-/// The marker text: `label`, else `String(index)` as JavaScript writes it.
-String _markerLabel(CitationProps view) {
-  final label = _shown(view.label);
-  if (label != null) return label;
-  final index = view.index;
-  if (index == index.truncateToDouble()) return index.truncate().toString();
-  return index.toString();
+/// Places the card below the marker's left edge (`top: 100%`, `left: 0`,
+/// `marginTop: 6`, composites.tsx:282-286). Where the overlay would cut
+/// it, the card moves left to the overlay's edge, and above the marker
+/// when there is room there; a browser would let the page scroll to it
+/// instead (inventory INV-360).
+class _CardPlacement extends SingleChildLayoutDelegate {
+  _CardPlacement(this.marker);
+
+  /// The marker's box in the overlay's coordinates.
+  final Rect marker;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      constraints.loosen();
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    final x = math.min(marker.left, size.width - childSize.width);
+    var y = marker.bottom + _cardGap;
+    if (y + childSize.height > size.height) {
+      final above = marker.top - _cardGap - childSize.height;
+      y = above >= 0 ? above : math.min(y, size.height - childSize.height);
+    }
+    return Offset(x < 0 ? 0 : x, y < 0 ? 0 : y);
+  }
+
+  @override
+  bool shouldRelayout(_CardPlacement oldDelegate) =>
+      marker != oldDelegate.marker;
 }
 
 class _Marker extends StatelessWidget {
@@ -180,44 +209,42 @@ class _Marker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // `fontSize: ".75em"`, `verticalAlign: "super"` (composites.tsx:261-274).
+    // `fontSize: ".75em"`, `padding: "2px 6px"`, `margin: "0 2px"`
+    // (composites.tsx:261-274). Its `verticalAlign: "super"` is on a flex
+    // item of the `inline-flex` span, where vertical-align does nothing
+    // (CSS Flexbox 1 §3): the pill sits on the line, not raised.
     final fontSize = base * .75;
-    final marker = Semantics(
-      button: true,
-      label: 'Source $label',
-      expanded: open,
-      onTap: onPressed,
-      child: ExcludeSemantics(
-        child: Activatable(
-          onActivate: onPressed,
-          borderRadius: BorderRadius.circular(9999),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: theme.color(A2uiColorToken.surfaceSecondary),
-              borderRadius: BorderRadius.circular(9999),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              child: Text(
-                label,
-                style: TextStyle(
-                  fontSize: fontSize,
-                  height: 1,
-                  fontWeight: FontWeight.w500,
-                  color: theme.color(A2uiColorToken.textSecondary),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: Semantics(
+        button: true,
+        label: 'Source $label',
+        expanded: open,
+        onTap: onPressed,
+        child: ExcludeSemantics(
+          child: Activatable(
+            onActivate: onPressed,
+            borderRadius: BorderRadius.circular(9999),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: theme.color(A2uiColorToken.surfaceSecondary),
+                borderRadius: BorderRadius.circular(9999),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: fontSize,
+                    height: 1,
+                    fontWeight: FontWeight.w500,
+                    color: theme.color(A2uiColorToken.textSecondary),
+                  ),
                 ),
               ),
             ),
           ),
         ),
-      ),
-    );
-    // Raise the pill like CSS `vertical-align: super` (~0.3em).
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 2),
-      child: Transform.translate(
-        offset: Offset(0, -fontSize * .3),
-        child: marker,
       ),
     );
   }
@@ -252,82 +279,63 @@ class _Card extends StatelessWidget {
       height: xsHeight,
       color: theme.color(A2uiColorToken.textSecondary),
     );
-    // Cap at 280px (composites.tsx:287). A Column with start alignment
-    // shrinks to its widest child; IntrinsicWidth is avoided because a
-    // network favicon can report an infinite max-intrinsic width and
-    // force the card out to the 280 cap.
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      // `role="dialog"` (composites.tsx:280).
-      namesRoute: true,
-      label: 'Citation',
-      // OverlayPortal gives the follower tight full-screen constraints.
-      // Align loosens them; ConstrainedBox caps long copy; the inner
-      // width/height factors shrink-wrap the painted card to its content
-      // (Material Tooltip's pattern).
-      child: Align(
-        alignment: Alignment.topLeft,
-        widthFactor: 1,
-        heightFactor: 1,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 280),
-          child: Align(
-            alignment: Alignment.topLeft,
-            widthFactor: 1,
-            heightFactor: 1,
-            child: DecoratedBox(
-              key: const ValueKey('a2ui Citation card'),
-              decoration: BoxDecoration(
-                color: theme.color(A2uiColorToken.surfaceElevated),
-                borderRadius: BorderRadius.circular(radius),
-                border: Border.all(
-                  color: theme.color(A2uiColorToken.borderDefault),
-                ),
-                boxShadow: theme.shadow(A2uiShadowToken.md),
-              ),
-              child: Padding(
-                padding: EdgeInsets.all(theme.space(3)),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 4,
-                  children: [
-                    if (source.isNotEmpty)
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (host != null) ...[
-                            _Favicon(host: host!),
-                            const SizedBox(width: 6),
-                          ],
-                          Text(source, style: xsStyle),
-                        ],
-                      ),
-                    if (title != null)
-                      Text(
-                        title!,
-                        style: TextStyle(
-                          fontSize: base * smEm,
-                          height: smHeight,
-                          fontWeight: FontWeight.w500,
-                          color: theme.color(A2uiColorToken.textDefault),
-                        ),
-                      ),
-                    if (snippet != null)
-                      Text(
-                        snippet!,
-                        style: TextStyle(
-                          fontSize: base * smEm,
-                          height: smHeight,
-                          color: theme.color(A2uiColorToken.textSecondary),
-                        ),
-                      ),
-                    if (href != null)
-                      _OpenSource(href: href!, theme: theme, base: base),
-                  ],
-                ),
-              ),
+    // `role="dialog"` with no name (composites.tsx:280).
+    return withRole(
+      'dialog',
+      SizedBox(
+        key: const ValueKey('a2ui Citation card'),
+        width: _cardWidth,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: theme.color(A2uiColorToken.surfaceElevated),
+            borderRadius: BorderRadius.circular(radius),
+            border: Border.all(
+              color: theme.color(A2uiColorToken.borderDefault),
+            ),
+            boxShadow: theme.shadow(A2uiShadowToken.md),
+          ),
+          // Taller than the overlay (a long snippet at a large text
+          // scale), the card scrolls inside: the overlay can't scroll the
+          // page to it as a browser does (inventory INV-360).
+          child: SingleChildScrollView(
+            padding: EdgeInsets.all(theme.space(3)),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 4,
+              children: [
+                if (source.isNotEmpty)
+                  // `display: flex`, `alignItems: center`, `gap: 6`
+                  // (composites.tsx:298-306): a long source wraps.
+                  Row(
+                    spacing: 6,
+                    children: [
+                      if (host != null) FaviconImage(host: host!),
+                      Flexible(child: Text(source, style: xsStyle)),
+                    ],
+                  ),
+                if (title != null)
+                  Text(
+                    title!,
+                    style: TextStyle(
+                      fontSize: base * smEm,
+                      height: smHeight,
+                      fontWeight: FontWeight.w500,
+                      color: theme.color(A2uiColorToken.textDefault),
+                    ),
+                  ),
+                if (snippet != null)
+                  Text(
+                    snippet!,
+                    style: TextStyle(
+                      fontSize: base * smEm,
+                      height: smHeight,
+                      color: theme.color(A2uiColorToken.textSecondary),
+                    ),
+                  ),
+                if (href != null)
+                  _OpenSource(href: href!, theme: theme, base: base),
+              ],
             ),
           ),
         ),
@@ -351,9 +359,11 @@ class _OpenSource extends StatelessWidget {
   Widget build(BuildContext context) {
     final (xsEm, xsHeight) = textScale(A2uiTextSize.xs);
     void open() => unawaited(openSafeUrl(context, href));
+    // A plain `<a target="_blank">` (composites.tsx:330-336): its name is
+    // its text.
     return Semantics(
       link: true,
-      label: 'Open source (opens in a new tab)',
+      label: 'Open source',
       onTap: open,
       child: ExcludeSemantics(
         child: Activatable(
@@ -371,30 +381,6 @@ class _OpenSource extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Favicon extends StatelessWidget {
-  const _Favicon({required this.host});
-
-  final String host;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    width: 16,
-    height: 16,
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(3),
-      child: Image.network(
-        faviconSrc(host),
-        width: 16,
-        height: 16,
-        fit: BoxFit.cover,
-        excludeFromSemantics: true,
-        webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
-        errorBuilder: (context, error, stackTrace) => const SizedBox.expand(),
-      ),
-    ),
-  );
 }
 
 // PORT STATUS: confidence=high todos=0 upstream=packages/react-core/src/v2/generative-ui/standard/composites.tsx
