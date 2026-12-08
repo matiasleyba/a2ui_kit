@@ -1111,11 +1111,12 @@ class _SearchState extends State<_Search> {
     final halo = ring.withValues(alpha: ring.a * .5);
     final input = domainInputBorder(tokens, dark: dark);
     final radius = BorderRadius.circular(10);
-    // `h-7.5` (30px): fixed in CSS. Grow with the text scale so scaled
-    // type still fits (`py-1` + 12.5px), but never stretch with a tall
-    // parent (scrollables / Expanded that tighten height).
+    // `h-7.5` (30px, border box): fixed in CSS. Grow with the text scale so
+    // scaled type still fits (the 1px border and `py-1` round a line of
+    // 1em), but never stretch with a tall parent (scrollables / Expanded
+    // that tighten height).
     final fontSize = MediaQuery.textScalerOf(context).scale(12.5);
-    final height = math.max(30, fontSize + 8).toDouble();
+    final height = math.max(30, fontSize + 2 + 8).toDouble();
     final field = TextField(
       controller: widget.controller,
       focusNode: widget.focus,

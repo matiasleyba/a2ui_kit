@@ -246,20 +246,25 @@ class _Disc extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    // Centre the initials in the disc (as ProfileCard does
-                    // and as CSS `flex items-center justify-center` does).
-                    // softWrap: false keeps one line at large text scale;
-                    // ClipOval crops what does not fit.
-                    Center(
+                    // `flex items-center justify-center`: the initials'
+                    // own box, centred in the disc. They never wrap (one
+                    // word): at a large text scale they stay on one line,
+                    // still centred, and the disc clips both sides. The
+                    // zero minimums matter: an OverflowBox passes the
+                    // disc's tight minimum on, and the paragraph then fills
+                    // the disc and paints at its top left.
+                    OverflowBox(
+                      minWidth: 0,
+                      minHeight: 0,
+                      maxWidth: double.infinity,
+                      maxHeight: double.infinity,
                       child: Text(
                         _initials(name),
                         maxLines: 1,
                         softWrap: false,
-                        textAlign: TextAlign.center,
                         style: playgroundText(
                           fontSize,
                           weight: FontWeight.w500,
-                          height: 1,
                           color: ink,
                         ),
                       ),
@@ -383,17 +388,20 @@ class _StackState extends State<_Stack> {
                 child: SizedBox(
                   width: diameter,
                   height: diameter,
-                  // One line, centred, as `+N` lays out in CSS.
-                  child: Center(
+                  // One line, centred, as `+N` lays out in CSS (zero
+                  // minimums: see the initials above).
+                  child: OverflowBox(
+                    minWidth: 0,
+                    minHeight: 0,
+                    maxWidth: double.infinity,
+                    maxHeight: double.infinity,
                     child: Text(
                       '+${widget.extra}',
                       maxLines: 1,
                       softWrap: false,
-                      textAlign: TextAlign.center,
                       style: playgroundText(
                         11,
                         weight: FontWeight.w500,
-                        height: 1,
                         color: widget.tokens.mutedForeground,
                         tabular: true,
                       ),

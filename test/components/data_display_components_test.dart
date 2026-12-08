@@ -270,6 +270,54 @@ void main() {
       expect(_paragraph(tester, 'AL').textScaler.scale(12), 24);
     });
 
+    // AvatarFallback and AvatarGroupCount are `flex items-center
+    // justify-center`: the text's own box sits in the middle of the disc,
+    // and one too wide for it overflows both sides alike.
+    for (final scale in [1.0, 3.0]) {
+      testWidgets('the initials and +N sit centred in their discs at text '
+          'scale $scale', (tester) async {
+        await pumpComponents(tester, theme: _light, textScale: scale, [
+          _root({
+            'component': 'Column',
+            'children': ['one', 'group'],
+          }),
+          {'id': 'one', 'component': 'Avatar', 'name': 'Ada Lovelace'},
+          {
+            'id': 'group',
+            'component': 'AvatarGroup',
+            'max': 1,
+            'people': [
+              {'name': 'Grace Hopper'},
+              {'name': 'Alan Turing'},
+            ],
+          },
+        ]);
+        expect(tester.takeException(), isNull);
+        for (final text in ['AL', 'GH', '+1']) {
+          final label = find.text(text);
+          final disc = find
+              .ancestor(of: label, matching: find.byType(SizedBox))
+              .first;
+          // The paragraph keeps its own size, never the disc's: narrower
+          // than the disc at scale 1, wider at scale 3.
+          final paragraph = tester.renderObject<RenderParagraph>(label);
+          expect(
+            tester.getSize(label).width,
+            paragraph.getMaxIntrinsicWidth(double.infinity),
+            reason: text,
+          );
+          expect(
+            tester.getSize(label).width,
+            scale == 1
+                ? lessThan(tester.getSize(disc).width)
+                : greaterThan(tester.getSize(disc).width),
+            reason: text,
+          );
+          expect(tester.getCenter(label), tester.getCenter(disc), reason: text);
+        }
+      });
+    }
+
     testWidgets('a photo is the shared loader over the initials', (
       tester,
     ) async {
@@ -1208,8 +1256,11 @@ void main() {
                   .first,
             )
             .height,
-        12.5 * 2 + 8,
+        // A 25px line, `py-1` and the 1px border on each side.
+        12.5 * 2 + 8 + 2,
       );
+      // The line itself is not squeezed inside the border.
+      expect(tester.getSize(find.byType(EditableText)).height, 12.5 * 2);
     });
 
     testWidgets('the search works in an app that is not a MaterialApp', (
