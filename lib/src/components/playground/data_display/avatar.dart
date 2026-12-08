@@ -33,10 +33,10 @@ Widget buildAvatar(
   final showText =
       (given != null && given.isNotEmpty) ||
       (view.subtitle != null && view.subtitle!.isNotEmpty);
+  // `flex items-center` (data.tsx:808): the disc beside the middle of the
+  // text column.
   return Row(
     mainAxisSize: MainAxisSize.min,
-    // Keep the disc top-aligned with the name when the subtitle wraps.
-    crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       _Disc(
         tokens: tokens,
@@ -83,11 +83,11 @@ Widget buildAvatar(
                 ),
               ),
               if (view.subtitle != null && view.subtitle!.isNotEmpty)
+                // `truncate` (data.tsx:851): one line, an ellipsis.
                 Text(
                   view.subtitle!,
-                  // Role / one-line bio often wraps on narrow cards; keep
-                  // wrapping instead of a single ellipsized line.
-                  softWrap: true,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: playgroundText(11.5, color: tokens.mutedForeground),
                 ),
             ],

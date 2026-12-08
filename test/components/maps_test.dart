@@ -3,6 +3,7 @@
 import 'package:a2ui_kit/a2ui_kit.dart';
 import 'package:flutter/material.dart' show ColorScheme;
 import 'package:flutter/widgets.dart';
+import 'package:flutter_map/flutter_map.dart' show FlutterMap;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/harness.dart';
@@ -36,6 +37,38 @@ void main() {
       expect(find.text('Belém Tower'), findsOneWidget);
       expect(find.text('LX Factory'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    // `<Marker anchor="bottom">` (map-canvas.tsx): the bottom of the pin,
+    // its shadow ellipse, is on the place. One marker centres the camera
+    // on it, so that is the middle of the map.
+    testWidgets('a pin stands on its place, the ellipse under the diamond', (
+      tester,
+    ) async {
+      await pumpComponents(tester, catalog: _catalog(), width: 420, [
+        {
+          'id': 'root',
+          'component': 'MapView',
+          'height': 240,
+          'markers': [
+            {'name': 'Belém Tower', 'lat': 38.6916, 'lon': -9.216},
+          ],
+        },
+      ]);
+      expect(tester.takeException(), isNull);
+      final pin = find.byWidgetPredicate(
+        (widget) => widget.runtimeType.toString() == '_PinGlyph',
+      );
+      expect(pin, findsOneWidget);
+      final ellipse = tester.getRect(
+        find.descendant(of: pin, matching: find.byType(ImageFiltered)),
+      );
+      final map = tester.getCenter(find.byType(FlutterMap));
+      expect(ellipse.bottomCenter.dx, closeTo(map.dx, .5));
+      expect(ellipse.bottomCenter.dy, closeTo(map.dy, .5));
+      // `mt-[3px]`: 3px under the 26px diamond box, centred 20px down the
+      // pin's 40px slot.
+      expect(ellipse.top - tester.getRect(pin).top, 20 + 13 + 3);
     });
   });
 
