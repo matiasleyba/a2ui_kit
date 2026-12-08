@@ -324,10 +324,7 @@ class _A2uiMapCanvasState extends State<A2uiMapCanvas>
     required LatLngBounds bounds,
     required EdgeInsets padding,
   }) {
-    final maxZoom = math.max(
-      _kMapMinZoom,
-      widget.zoom ?? widget.maxFitZoom,
-    );
+    final maxZoom = math.max(_kMapMinZoom, widget.zoom ?? widget.maxFitZoom);
     return CameraFit.bounds(
       bounds: bounds,
       padding: padding,
