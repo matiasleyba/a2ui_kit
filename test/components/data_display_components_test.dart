@@ -1117,73 +1117,70 @@ void main() {
       );
     });
 
-    testWidgets(
-      'the search stays h-7.5 under a host InputDecorationTheme '
-      'in a scrollable',
-      (tester) async {
-        final surfaces = TestSurfaces()
-          ..create([
-            _root({
-              'component': 'DataTable',
-              'searchable': true,
-              'columns': [
-                {'key': 'name', 'label': 'Name'},
-              ],
-              'rows': [
-                {'name': 'Ada'},
-              ],
-            }),
-          ]);
-        addTearDown(surfaces.dispose);
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: ThemeData(
-              extensions: [_light],
-              // Material 3 hosts often set a 48–56px field; the search
-              // must keep `h-7.5` anyway (common when the table sits in a
-              // SingleChildScrollView outside the gallery).
-              inputDecorationTheme: const InputDecorationTheme(
-                isDense: false,
-                contentPadding: EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 20,
-                ),
-                constraints: BoxConstraints(minHeight: 56),
+    testWidgets('the search stays h-7.5 under a host InputDecorationTheme '
+        'in a scrollable', (tester) async {
+      final surfaces = TestSurfaces()
+        ..create([
+          _root({
+            'component': 'DataTable',
+            'searchable': true,
+            'columns': [
+              {'key': 'name', 'label': 'Name'},
+            ],
+            'rows': [
+              {'name': 'Ada'},
+            ],
+          }),
+        ]);
+      addTearDown(surfaces.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(
+            extensions: [_light],
+            // Material 3 hosts often set a 48–56px field; the search
+            // must keep `h-7.5` anyway (common when the table sits in a
+            // SingleChildScrollView outside the gallery).
+            inputDecorationTheme: const InputDecorationTheme(
+              isDense: false,
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 20,
               ),
+              constraints: BoxConstraints(minHeight: 56),
             ),
-            home: MediaQuery.withClampedTextScaling(
-              minScaleFactor: 1,
-              maxScaleFactor: 1,
-              child: Scaffold(
-                body: SingleChildScrollView(
-                  child: Align(
-                    alignment: Alignment.topLeft,
-                    child: SizedBox(
-                      width: 640,
-                      child: A2uiSurface(surface: surfaces.surface),
-                    ),
+          ),
+          home: MediaQuery.withClampedTextScaling(
+            minScaleFactor: 1,
+            maxScaleFactor: 1,
+            child: Scaffold(
+              body: SingleChildScrollView(
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: SizedBox(
+                    width: 640,
+                    child: A2uiSurface(surface: surfaces.surface),
                   ),
                 ),
               ),
             ),
           ),
-        );
-        await tester.pump();
-        expect(
-          tester
-              .getSize(
-                find
-                    .ancestor(
-                      of: find.byType(TextField),
-                      matching: find.byType(AnimatedContainer),
-                    )
-                    .first,
-              )
-              .height,
-          30,
-        );
-      },
-    );
+        ),
+      );
+      await tester.pump();
+      expect(
+        tester
+            .getSize(
+              find
+                  .ancestor(
+                    of: find.byType(TextField),
+                    matching: find.byType(AnimatedContainer),
+                  )
+                  .first,
+            )
+            .height,
+        30,
+      );
+    });
 
     testWidgets('the search grows with text scale, capped to the type size', (
       tester,
