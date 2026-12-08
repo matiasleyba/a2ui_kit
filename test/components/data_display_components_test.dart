@@ -1118,7 +1118,8 @@ void main() {
     });
 
     testWidgets(
-      'the search stays h-7.5 under a host InputDecorationTheme in a scrollable',
+      'the search stays h-7.5 under a host InputDecorationTheme '
+      'in a scrollable',
       (tester) async {
         final surfaces = TestSurfaces()
           ..create([

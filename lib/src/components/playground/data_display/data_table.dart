@@ -1130,8 +1130,9 @@ class _SearchState extends State<_Search> {
           color: tokens.mutedForeground,
         ),
         // Ignore a host InputDecorationTheme's min size (Material 3
-        // fields are often 48–56px tall).
-        constraints: const BoxConstraints(minWidth: 0, minHeight: 0),
+        // fields are often 48–56px tall). Non-null so the theme's
+        // constraints do not apply; mins stay at their defaults (0).
+        constraints: const BoxConstraints(),
       ),
     );
     // `focus-visible:ring-3 ring-ring/50`: a 3px ring round the border box,
