@@ -51,7 +51,7 @@ Widget buildQuote(
           ),
         ),
         Padding(
-          // 16 (icon inset) + 32 (icon) + 8 (gap) so lines never run under the mark.
+          // Clear the 32px mark (inset 16 + icon + gap).
           padding: const EdgeInsets.fromLTRB(20, 16, 56, 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
