@@ -228,43 +228,46 @@ class _Disc extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          DecoratedBox(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: fill,
-              border: Border.all(color: tokens.line),
-              // `ring-2` (data.tsx:878): a fixed 2px.
-              boxShadow: ring == null
-                  ? null
-                  : [BoxShadow(spreadRadius: 2, color: ring!)],
-            ),
-            child: ClipOval(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  // The initials never wrap (one word, no break inside it):
-                  // at a large text scale they stay on one line, centred,
-                  // and the disc clips them.
-                  OverflowBox(
-                    maxWidth: double.infinity,
-                    maxHeight: double.infinity,
-                    child: Text(
-                      _initials(name),
-                      maxLines: 1,
-                      softWrap: false,
-                      style: playgroundText(
-                        fontSize,
-                        weight: FontWeight.w500,
-                        color: ink,
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: fill,
+                border: Border.all(color: tokens.line),
+                // `ring-2` (data.tsx:878): a fixed 2px.
+                boxShadow: ring == null
+                    ? null
+                    : [BoxShadow(spreadRadius: 2, color: ring!)],
+              ),
+              child: ClipOval(
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    // Centre the initials in the disc (as ProfileCard does
+                    // and as CSS `flex items-center justify-center` does).
+                    // softWrap: false keeps one line at large text scale;
+                    // ClipOval crops what does not fit.
+                    Center(
+                      child: Text(
+                        _initials(name),
+                        maxLines: 1,
+                        softWrap: false,
+                        textAlign: TextAlign.center,
+                        style: playgroundText(
+                          fontSize,
+                          weight: FontWeight.w500,
+                          height: 1,
+                          color: ink,
+                        ),
                       ),
                     ),
-                  ),
-                  // AvatarImage over AvatarFallback: the initials show
-                  // until the image loads, and again when it fails, as
-                  // ProfileCard's avatar does (the shared image loader).
-                  if (photo != null && photo.isNotEmpty)
-                    DomainCover(src: photo, alt: name),
-                ],
+                    // AvatarImage over AvatarFallback: the initials show
+                    // until the image loads, and again when it fails, as
+                    // ProfileCard's avatar does (the shared image loader).
+                    if (photo != null && photo.isNotEmpty)
+                      DomainCover(src: photo, alt: name),
+                  ],
+                ),
               ),
             ),
           ),
@@ -378,16 +381,16 @@ class _StackState extends State<_Stack> {
                   width: diameter,
                   height: diameter,
                   // One line, centred, as `+N` lays out in CSS.
-                  child: OverflowBox(
-                    maxWidth: double.infinity,
-                    maxHeight: double.infinity,
+                  child: Center(
                     child: Text(
                       '+${widget.extra}',
                       maxLines: 1,
                       softWrap: false,
+                      textAlign: TextAlign.center,
                       style: playgroundText(
                         11,
                         weight: FontWeight.w500,
+                        height: 1,
                         color: widget.tokens.mutedForeground,
                         tabular: true,
                       ),

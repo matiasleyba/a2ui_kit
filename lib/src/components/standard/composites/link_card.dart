@@ -16,10 +16,11 @@ import 'package:flutter/widgets.dart';
 /// The standard `LinkCard`: a preview of a URL (composites.tsx).
 ///
 /// It shows the favicon and domain, the title (two lines) and the
-/// description (two lines), and a 96px thumbnail when `image` is set. A
-/// click opens `href` in a new tab. When `onClick` is bound the card is a
-/// button and the click sends that action instead. Only an http or https
-/// `href` opens; `domain` defaults to that URL's host.
+/// description (as many lines as it needs; the card grows with it), and a
+/// 96px thumbnail when `image` is set. A click opens `href` in a new tab.
+/// When `onClick` is bound the card is a button and the click sends that
+/// action instead. Only an http or https `href` opens; `domain` defaults
+/// to that URL's host.
 ///
 /// A thumbnail or favicon that fails to load keeps its box and draws
 /// nothing in it: Flutter has no broken-image glyph, and both images are
@@ -139,10 +140,10 @@ Widget _body(
         style: _style(context, theme, A2uiTextSize.md, weight: FontWeight.w500),
       ),
       if (description != null)
+        // Grow with the copy (no line clamp): a long description must
+        // raise the card instead of overflowing a fixed-height row.
         Text(
           description,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
           style: _style(context, theme, A2uiTextSize.sm, secondary: true),
         ),
     ],
@@ -201,7 +202,8 @@ class _Thumbnail extends StatelessWidget {
 }
 
 /// Lays the card out at the full available width (`width: 100%`) without a
-/// LayoutBuilder, so a grid measuring it does not throw.
+/// LayoutBuilder, so a grid measuring it does not throw. Height follows the
+/// content (a stretched parent must not crush or inflate the inner column).
 class _FillWidth extends SingleChildRenderObjectWidget {
   const _FillWidth({required super.child});
 
@@ -210,10 +212,26 @@ class _FillWidth extends SingleChildRenderObjectWidget {
 }
 
 class _RenderFillWidth extends RenderProxyBox {
+  // Same idea as EntityCard's width box: tight width, loose min height so
+  // the card sizes to its copy; CssFlex/CssGrid can still measure dry.
   BoxConstraints _inner(BoxConstraints constraints) {
-    if (!constraints.hasBoundedWidth) return constraints;
-    return constraints.tighten(width: constraints.maxWidth);
+    if (!constraints.hasBoundedWidth) {
+      return BoxConstraints(maxHeight: constraints.maxHeight);
+    }
+    return BoxConstraints(
+      minWidth: constraints.maxWidth,
+      maxWidth: constraints.maxWidth,
+      maxHeight: constraints.maxHeight,
+    );
   }
+
+  Size _sizeOf(Size childSize, BoxConstraints constraints) =>
+      constraints.constrain(
+        Size(
+          constraints.hasBoundedWidth ? constraints.maxWidth : childSize.width,
+          childSize.height,
+        ),
+      );
 
   @override
   void performLayout() {
@@ -223,14 +241,14 @@ class _RenderFillWidth extends RenderProxyBox {
       return;
     }
     child.layout(_inner(constraints), parentUsesSize: true);
-    size = constraints.constrain(child.size);
+    size = _sizeOf(child.size, constraints);
   }
 
   @override
   Size computeDryLayout(BoxConstraints constraints) {
     final child = this.child;
     if (child == null) return constraints.smallest;
-    return constraints.constrain(child.getDryLayout(_inner(constraints)));
+    return _sizeOf(child.getDryLayout(_inner(constraints)), constraints);
   }
 
   @override
@@ -244,6 +262,14 @@ class _RenderFillWidth extends RenderProxyBox {
     return child.getDryBaseline(inner, baseline) ??
         child.getDryLayout(inner).height;
   }
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      child?.getMinIntrinsicHeight(width) ?? 0;
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      child?.getMaxIntrinsicHeight(width) ?? 0;
 }
 
 // PORT STATUS: confidence=high todos=0 upstream=packages/react-core/src/v2/generative-ui/standard/composites.tsx
