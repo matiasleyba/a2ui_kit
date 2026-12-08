@@ -56,6 +56,17 @@ class A2uiMapPin {
   final VoidCallback? onTap;
 }
 
+// Pinch floor/ceiling. Floor also stops world-tile wrap on mobile.
+const double _kMapMinZoom = 2;
+const double _kMapMaxZoom = 18;
+
+// Numbered/plain pin box: rotated 26px square + active ring/scale headroom.
+const double _kPinBoxWidth = 48;
+const double _kPinBoxHeight = 56;
+// The tip is the diamond's 4px-rounded corner, the diamond centered at y=20
+// of the 40px slot at the top of the box.
+const double _kPinTipY = 20 + 13 * math.sqrt2 - 4 * (math.sqrt2 - 1);
+
 /// Shared playground map: tiles, pins, optional route, fit bounds.
 class A2uiMapCanvas extends StatefulWidget {
   /// Builds a canvas.
@@ -258,10 +269,9 @@ class _A2uiMapCanvasState extends State<A2uiMapCanvas>
     } on Exception {
       return;
     }
-    final fitted = CameraFit.bounds(
+    final fitted = _boundsFit(
       bounds: bounds,
       padding: widget.fitPadding,
-      maxZoom: widget.zoom ?? widget.maxFitZoom,
     ).fit(cam);
     await _animateTo(
       fitted.center,
@@ -274,7 +284,7 @@ class _A2uiMapCanvasState extends State<A2uiMapCanvas>
     final points = widget.points;
     if (points.isEmpty) return;
     if (points.length == 1) {
-      final z = widget.zoom ?? 14.5;
+      final z = (widget.zoom ?? 14.5).clamp(_kMapMinZoom, _kMapMaxZoom);
       if (animated) {
         unawaited(
           _animateTo(
@@ -298,15 +308,32 @@ class _A2uiMapCanvasState extends State<A2uiMapCanvas>
     }
     try {
       _controller.fitCamera(
-        CameraFit.bounds(
+        _boundsFit(
           bounds: LatLngBounds.fromPoints(points),
           padding: widget.fitPadding,
-          maxZoom: widget.zoom ?? widget.maxFitZoom,
         ),
       );
     } on Exception {
       // Not attached yet.
     }
+  }
+
+  /// [CameraFit.bounds] whose maxZoom is never below [_kMapMinZoom] — otherwise
+  /// `boundsZoom.clamp(min, max)` throws when MapOptions.minZoom > fit maxZoom.
+  CameraFit _boundsFit({
+    required LatLngBounds bounds,
+    required EdgeInsets padding,
+  }) {
+    final maxZoom = math.max(
+      _kMapMinZoom,
+      widget.zoom ?? widget.maxFitZoom,
+    );
+    return CameraFit.bounds(
+      bounds: bounds,
+      padding: padding,
+      minZoom: _kMapMinZoom,
+      maxZoom: maxZoom,
+    );
   }
 
   void _followSelection() {
@@ -453,24 +480,28 @@ class _A2uiMapCanvasState extends State<A2uiMapCanvas>
             for (final pin in widget.pins)
               Marker(
                 point: pin.point,
-                // Rotated 26px square needs ≥37px box or the tip clips.
                 width:
                     pin.kind == A2uiMapPinKind.numbered ||
                         pin.kind == A2uiMapPinKind.plain
-                    // Active ring (spread 4) + scale 1.18 needs extra width.
-                    ? (pin.active ? 48 : 44)
+                    ? _kPinBoxWidth
                     : 28,
                 height:
                     pin.kind == A2uiMapPinKind.numbered ||
                         pin.kind == A2uiMapPinKind.plain
-                    // Pin + mt-3 + blurred 3px ellipse.
-                    ? (pin.active ? 56 : 50)
+                    ? _kPinBoxHeight
                     : 28,
+                // flutter_map places the whole box relative to the point
+                // (bottomCenter = below it), so anchor the tip pixel itself.
                 alignment:
                     pin.kind == A2uiMapPinKind.routeStart ||
                         pin.kind == A2uiMapPinKind.routeEnd
                     ? Alignment.center
-                    : Alignment.bottomCenter,
+                    : Marker.computePixelAlignment(
+                        width: _kPinBoxWidth,
+                        height: _kPinBoxHeight,
+                        left: _kPinBoxWidth / 2,
+                        top: _kPinTipY,
+                      ),
                 child: _PinGlyph(
                   label: pin.label,
                   active: pin.active,
@@ -494,12 +525,19 @@ class _A2uiMapCanvasState extends State<A2uiMapCanvas>
       mapController: _controller,
       options: MapOptions(
         initialCenter: initial,
-        initialZoom: widget.zoom ?? (widget.points.length <= 1 ? 14.5 : 1),
+        // Keep ≥ minZoom: multi-pin maps used to start at 1 (below the floor).
+        initialZoom:
+            (widget.zoom ?? (widget.points.length <= 1 ? 14.5 : _kMapMinZoom))
+                .clamp(_kMapMinZoom, _kMapMaxZoom),
+        // Mobile pinch otherwise zooms out until world tiles wrap/repeat.
+        // Do not use CameraConstraint.containLatitude — on tall viewports at
+        // low zoom it returns null / a moved camera and MapOptions asserts.
+        minZoom: _kMapMinZoom,
+        maxZoom: _kMapMaxZoom,
         initialCameraFit: widget.points.length >= 2
-            ? CameraFit.bounds(
+            ? _boundsFit(
                 bounds: LatLngBounds.fromPoints(widget.points),
                 padding: fitPad,
-                maxZoom: widget.zoom ?? widget.maxFitZoom,
               )
             : null,
         interactionOptions: InteractionOptions(
@@ -781,49 +819,51 @@ class _NumberedPin extends StatelessWidget {
       ),
     ];
     // Official Pin: 26px teardrop, tip down, then mt-[3px] blurred ellipse.
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SizedBox(
-          width: 44,
-          height: 40,
-          child: Stack(
-            alignment: Alignment.center,
-            clipBehavior: Clip.none,
-            children: [
-              // Official pulse: absolute bottom-0 left-1/2 size-5 violet-400/50.
-              if (active && pulse != null)
-                AnimatedBuilder(
-                  animation: pulse!,
-                  builder: (context, _) {
-                    final t = pulse!.value;
-                    final s = 0.6 + t * 1.8;
-                    final opacity = (1 - t) * 0.7;
-                    return Align(
-                      alignment: Alignment.bottomCenter,
-                      child: Transform.scale(
-                        scale: s,
-                        child: Opacity(
-                          opacity: opacity.clamp(0, 1),
-                          child: Container(
-                            width: 20,
-                            height: 20,
-                            decoration: BoxDecoration(
-                              color: accentActive.withValues(alpha: .5),
-                              shape: BoxShape.circle,
+    // Scale from the tip, the marker's anchor, so active/hover stays on lat/lon.
+    return AnimatedScale(
+      scale: scale,
+      alignment: const FractionalOffset(0.5, _kPinTipY / _kPinBoxHeight),
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeOut,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: 44,
+            height: 40,
+            child: Stack(
+              alignment: Alignment.center,
+              clipBehavior: Clip.none,
+              children: [
+                // Official pulse: absolute bottom-0 left-1/2 size-5 violet-400/50.
+                if (active && pulse != null)
+                  AnimatedBuilder(
+                    animation: pulse!,
+                    builder: (context, _) {
+                      final t = pulse!.value;
+                      final s = 0.6 + t * 1.8;
+                      final opacity = (1 - t) * 0.7;
+                      return Align(
+                        alignment: Alignment.bottomCenter,
+                        child: Transform.scale(
+                          scale: s,
+                          child: Opacity(
+                            opacity: opacity.clamp(0, 1),
+                            child: Container(
+                              width: 20,
+                              height: 20,
+                              decoration: BoxDecoration(
+                                color: accentActive.withValues(alpha: .5),
+                                shape: BoxShape.circle,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    );
-                  },
-                ),
-              Transform.rotate(
-                angle: math.pi / 4,
-                child: AnimatedScale(
-                  scale: scale,
-                  duration: const Duration(milliseconds: 200),
-                  curve: Curves.easeOut,
+                      );
+                    },
+                  ),
+                Transform.rotate(
+                  angle: math.pi / 4,
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
                     curve: Curves.easeOut,
@@ -872,24 +912,24 @@ class _NumberedPin extends StatelessWidget {
                     ),
                   ),
                 ),
-              ),
-            ],
-          ),
-        ),
-        // Official: mt-[3px] h-[3px] w-2.5 rounded-full bg-black/50 blur-[1px]
-        const SizedBox(height: 3),
-        ImageFiltered(
-          imageFilter: ui.ImageFilter.blur(sigmaX: 1, sigmaY: 1),
-          child: Container(
-            width: 10,
-            height: 3,
-            decoration: BoxDecoration(
-              color: const Color(0xff000000).withValues(alpha: .5),
-              borderRadius: BorderRadius.circular(999),
+              ],
             ),
           ),
-        ),
-      ],
+          // Official: mt-[3px] h-[3px] w-2.5 rounded-full bg-black/50 blur-[1px]
+          const SizedBox(height: 3),
+          ImageFiltered(
+            imageFilter: ui.ImageFilter.blur(sigmaX: 1, sigmaY: 1),
+            child: Container(
+              width: 10,
+              height: 3,
+              decoration: BoxDecoration(
+                color: const Color(0xff000000).withValues(alpha: .5),
+                borderRadius: BorderRadius.circular(999),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

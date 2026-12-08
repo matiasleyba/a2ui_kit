@@ -35,6 +35,8 @@ Widget buildAvatar(
       (view.subtitle != null && view.subtitle!.isNotEmpty);
   return Row(
     mainAxisSize: MainAxisSize.min,
+    // Keep the disc top-aligned with the name when the subtitle wraps.
+    crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       _Disc(
         tokens: tokens,
@@ -83,8 +85,9 @@ Widget buildAvatar(
               if (view.subtitle != null && view.subtitle!.isNotEmpty)
                 Text(
                   view.subtitle!,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  // Role / one-line bio often wraps on narrow cards; keep
+                  // wrapping instead of a single ellipsized line.
+                  softWrap: true,
                   style: playgroundText(11.5, color: tokens.mutedForeground),
                 ),
             ],

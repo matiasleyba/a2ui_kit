@@ -9,9 +9,10 @@ import 'package:flutter/widgets.dart';
 
 /// The playground `Quote`: a pull quote with optional attribution.
 ///
-/// A bordered figure with a violet 7% corner gradient, padding 20×16, a
-/// faint 32px quote icon at the top-right, 15px medium quote text, and a
-/// 12px caption "**author**, role" when `author` is set.
+/// A bordered figure with a violet 7% corner gradient, padding 20×16 (56 on
+/// the right so copy clears the 32px mark at `right: 16`), a faint quote
+/// icon at the top-right, 15px medium quote text, and a 12px caption
+/// "**author**, role" when `author` is set.
 Widget buildQuote(
   BuildContext context,
   KitNode node,
@@ -49,17 +50,9 @@ Widget buildQuote(
             ),
           ),
         ),
-        Positioned(
-          top: 12,
-          right: 16,
-          child: LucideGlyph(
-            lucideImport('Quote', LucideRelease.playground),
-            size: 32,
-            color: mark.withValues(alpha: .15),
-          ),
-        ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+          // 16 (icon inset) + 32 (icon) + 8 (gap) so lines never run under the mark.
+          padding: const EdgeInsets.fromLTRB(20, 16, 56, 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -95,6 +88,19 @@ Widget buildQuote(
                 ),
               ],
             ],
+          ),
+        ),
+        // After the text so the mark stays a top-right watermark instead of
+        // sitting under wrapping lines (Stack paints later children on top).
+        Positioned(
+          top: 12,
+          right: 16,
+          child: IgnorePointer(
+            child: LucideGlyph(
+              lucideImport('Quote', LucideRelease.playground),
+              size: 32,
+              color: mark.withValues(alpha: .15),
+            ),
           ),
         ),
       ],
