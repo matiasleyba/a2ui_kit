@@ -33,6 +33,8 @@ Widget buildAvatar(
   final showText =
       (given != null && given.isNotEmpty) ||
       (view.subtitle != null && view.subtitle!.isNotEmpty);
+  // `flex items-center` (data.tsx:808): the disc beside the middle of the
+  // text column.
   return Row(
     mainAxisSize: MainAxisSize.min,
     children: [
@@ -81,6 +83,7 @@ Widget buildAvatar(
                 ),
               ),
               if (view.subtitle != null && view.subtitle!.isNotEmpty)
+                // `truncate` (data.tsx:851): one line, an ellipsis.
                 Text(
                   view.subtitle!,
                   maxLines: 1,
@@ -228,43 +231,51 @@ class _Disc extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          DecoratedBox(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: fill,
-              border: Border.all(color: tokens.line),
-              // `ring-2` (data.tsx:878): a fixed 2px.
-              boxShadow: ring == null
-                  ? null
-                  : [BoxShadow(spreadRadius: 2, color: ring!)],
-            ),
-            child: ClipOval(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  // The initials never wrap (one word, no break inside it):
-                  // at a large text scale they stay on one line, centred,
-                  // and the disc clips them.
-                  OverflowBox(
-                    maxWidth: double.infinity,
-                    maxHeight: double.infinity,
-                    child: Text(
-                      _initials(name),
-                      maxLines: 1,
-                      softWrap: false,
-                      style: playgroundText(
-                        fontSize,
-                        weight: FontWeight.w500,
-                        color: ink,
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: fill,
+                border: Border.all(color: tokens.line),
+                // `ring-2` (data.tsx:878): a fixed 2px.
+                boxShadow: ring == null
+                    ? null
+                    : [BoxShadow(spreadRadius: 2, color: ring!)],
+              ),
+              child: ClipOval(
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    // `flex items-center justify-center`: the initials'
+                    // own box, centred in the disc. They never wrap (one
+                    // word): at a large text scale they stay on one line,
+                    // still centred, and the disc clips both sides. The
+                    // zero minimums matter: an OverflowBox passes the
+                    // disc's tight minimum on, and the paragraph then fills
+                    // the disc and paints at its top left.
+                    OverflowBox(
+                      minWidth: 0,
+                      minHeight: 0,
+                      maxWidth: double.infinity,
+                      maxHeight: double.infinity,
+                      child: Text(
+                        _initials(name),
+                        maxLines: 1,
+                        softWrap: false,
+                        style: playgroundText(
+                          fontSize,
+                          weight: FontWeight.w500,
+                          color: ink,
+                        ),
                       ),
                     ),
-                  ),
-                  // AvatarImage over AvatarFallback: the initials show
-                  // until the image loads, and again when it fails, as
-                  // ProfileCard's avatar does (the shared image loader).
-                  if (photo != null && photo.isNotEmpty)
-                    DomainCover(src: photo, alt: name),
-                ],
+                    // AvatarImage over AvatarFallback: the initials show
+                    // until the image loads, and again when it fails, as
+                    // ProfileCard's avatar does (the shared image loader).
+                    if (photo != null && photo.isNotEmpty)
+                      DomainCover(src: photo, alt: name),
+                  ],
+                ),
               ),
             ),
           ),
@@ -377,8 +388,11 @@ class _StackState extends State<_Stack> {
                 child: SizedBox(
                   width: diameter,
                   height: diameter,
-                  // One line, centred, as `+N` lays out in CSS.
+                  // One line, centred, as `+N` lays out in CSS (zero
+                  // minimums: see the initials above).
                   child: OverflowBox(
+                    minWidth: 0,
+                    minHeight: 0,
                     maxWidth: double.infinity,
                     maxHeight: double.infinity,
                     child: Text(

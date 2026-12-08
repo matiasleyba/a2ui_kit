@@ -270,6 +270,54 @@ void main() {
       expect(_paragraph(tester, 'AL').textScaler.scale(12), 24);
     });
 
+    // AvatarFallback and AvatarGroupCount are `flex items-center
+    // justify-center`: the text's own box sits in the middle of the disc,
+    // and one too wide for it overflows both sides alike.
+    for (final scale in [1.0, 3.0]) {
+      testWidgets('the initials and +N sit centred in their discs at text '
+          'scale $scale', (tester) async {
+        await pumpComponents(tester, theme: _light, textScale: scale, [
+          _root({
+            'component': 'Column',
+            'children': ['one', 'group'],
+          }),
+          {'id': 'one', 'component': 'Avatar', 'name': 'Ada Lovelace'},
+          {
+            'id': 'group',
+            'component': 'AvatarGroup',
+            'max': 1,
+            'people': [
+              {'name': 'Grace Hopper'},
+              {'name': 'Alan Turing'},
+            ],
+          },
+        ]);
+        expect(tester.takeException(), isNull);
+        for (final text in ['AL', 'GH', '+1']) {
+          final label = find.text(text);
+          final disc = find
+              .ancestor(of: label, matching: find.byType(SizedBox))
+              .first;
+          // The paragraph keeps its own size, never the disc's: narrower
+          // than the disc at scale 1, wider at scale 3.
+          final paragraph = tester.renderObject<RenderParagraph>(label);
+          expect(
+            tester.getSize(label).width,
+            paragraph.getMaxIntrinsicWidth(double.infinity),
+            reason: text,
+          );
+          expect(
+            tester.getSize(label).width,
+            scale == 1
+                ? lessThan(tester.getSize(disc).width)
+                : greaterThan(tester.getSize(disc).width),
+            reason: text,
+          );
+          expect(tester.getCenter(label), tester.getCenter(disc), reason: text);
+        }
+      });
+    }
+
     testWidgets('a photo is the shared loader over the initials', (
       tester,
     ) async {
@@ -724,6 +772,86 @@ void main() {
       expect(badge.width, label.width + 8 * 2 + 2);
     });
 
+    // toneFromText (data.tsx): same substring lists and order as CopilotKit.
+    testWidgets(
+      'badge tones follow toneFromText, with accent soft at 14%/26%',
+      (tester) async {
+        final tokens = _light.playground;
+        Future<BoxDecoration> decorationOf(String label) async {
+          await pumpComponents(tester, theme: _light, width: 320, [
+            _root({
+              'component': 'DataTable',
+              'columns': [
+                {'key': 'status', 'label': 'Status', 'format': 'badge'},
+              ],
+              'rows': [
+                {'status': label},
+              ],
+            }),
+          ]);
+          return tester
+                  .widget<Container>(
+                    find
+                        .ancestor(
+                          of: find.text(label),
+                          matching: find.byType(Container),
+                        )
+                        .first,
+                  )
+                  .decoration!
+              as BoxDecoration;
+        }
+
+        final active = await decorationOf('Active');
+        expect(
+          active.color,
+          tokens.toneColor(A2uiTone.positive).withValues(alpha: .13),
+        );
+        expect(
+          active.border?.top.color,
+          tokens.toneColor(A2uiTone.positive).withValues(alpha: .24),
+        );
+
+        final overdue = await decorationOf('Overdue');
+        expect(
+          overdue.color,
+          tokens.toneColor(A2uiTone.negative).withValues(alpha: .13),
+        );
+
+        final pending = await decorationOf('Pending');
+        expect(
+          pending.color,
+          tokens.toneColor(A2uiTone.warning).withValues(alpha: .13),
+        );
+
+        // "approved" contains "pro" but positive wins (PORT_PLAN quirk).
+        final approved = await decorationOf('approved');
+        expect(
+          approved.color,
+          tokens.toneColor(A2uiTone.positive).withValues(alpha: .13),
+        );
+
+        final enterprise = await decorationOf('Enterprise');
+        expect(
+          enterprise.color,
+          tokens.toneColor(A2uiTone.accent).withValues(alpha: .14),
+        );
+        expect(
+          enterprise.border?.top.color,
+          tokens.toneColor(A2uiTone.accent).withValues(alpha: .26),
+        );
+
+        final starter = await decorationOf('Starter');
+        expect(
+          starter.color,
+          tokens.toneColor(A2uiTone.info).withValues(alpha: .13),
+        );
+
+        final other = await decorationOf('Custom');
+        expect(other.color, const Color(0xff000000).withValues(alpha: .06));
+      },
+    );
+
     testWidgets('the header is 36px and a row 40px, lines included; rows '
         'grow at text scale 2', (tester) async {
       Future<double> height(double scale) async {
@@ -1035,6 +1163,104 @@ void main() {
         tester.renderObject(halo),
         paints..something(paintedRRect(color: _darkInput30)),
       );
+    });
+
+    testWidgets('the search stays h-7.5 under a host InputDecorationTheme '
+        'in a scrollable', (tester) async {
+      final surfaces = TestSurfaces()
+        ..create([
+          _root({
+            'component': 'DataTable',
+            'searchable': true,
+            'columns': [
+              {'key': 'name', 'label': 'Name'},
+            ],
+            'rows': [
+              {'name': 'Ada'},
+            ],
+          }),
+        ]);
+      addTearDown(surfaces.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(
+            extensions: [_light],
+            // Material 3 hosts often set a 48–56px field; the search
+            // must keep `h-7.5` anyway (common when the table sits in a
+            // SingleChildScrollView outside the gallery).
+            inputDecorationTheme: const InputDecorationTheme(
+              isDense: false,
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 20,
+              ),
+              constraints: BoxConstraints(minHeight: 56),
+            ),
+          ),
+          home: MediaQuery.withClampedTextScaling(
+            minScaleFactor: 1,
+            maxScaleFactor: 1,
+            child: Scaffold(
+              body: SingleChildScrollView(
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: SizedBox(
+                    width: 640,
+                    child: A2uiSurface(surface: surfaces.surface),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(
+        tester
+            .getSize(
+              find
+                  .ancestor(
+                    of: find.byType(TextField),
+                    matching: find.byType(AnimatedContainer),
+                  )
+                  .first,
+            )
+            .height,
+        30,
+      );
+    });
+
+    testWidgets('the search grows with text scale, capped to the type size', (
+      tester,
+    ) async {
+      await pumpComponents(tester, theme: _light, width: 640, textScale: 2, [
+        _root({
+          'component': 'DataTable',
+          'searchable': true,
+          'columns': [
+            {'key': 'name', 'label': 'Name'},
+          ],
+          'rows': [
+            {'name': 'Ada'},
+          ],
+        }),
+      ]);
+      expect(
+        tester
+            .getSize(
+              find
+                  .ancestor(
+                    of: find.byType(TextField),
+                    matching: find.byType(AnimatedContainer),
+                  )
+                  .first,
+            )
+            .height,
+        // A 25px line, `py-1` and the 1px border on each side.
+        12.5 * 2 + 8 + 2,
+      );
+      // The line itself is not squeezed inside the border.
+      expect(tester.getSize(find.byType(EditableText)).height, 12.5 * 2);
     });
 
     testWidgets('the search works in an app that is not a MaterialApp', (

@@ -405,11 +405,14 @@ class _TableState extends State<_Table> {
                     ),
                     if (widget.searchable)
                       // `relative w-full max-w-56 min-w-0` (data.tsx:512).
+                      // alignSelf keeps `h-7.5` when a scrollable or
+                      // stretched parent would otherwise inflate the field.
                       CssFlexItem(
                         style: const A2uiFlexItemStyle(
                           width: A2uiLength.percent(1),
                           maxWidth: A2uiLength.px(224),
                           minWidth: A2uiLength.zero,
+                          alignSelf: A2uiAlign.center,
                         ),
                         child: _Search(
                           controller: _search,
@@ -958,29 +961,58 @@ String _numberText(Object? value) {
   return formatPlaygroundValue(loose);
 }
 
+/// CopilotKit's `toneFromText` (data.tsx): substring matches, in this order.
+/// "approved" contains "pro" but positive wins first; "pro" alone is accent.
 A2uiTone _toneFromText(String text) {
   final lower = text.toLowerCase();
   if (RegExp(
-    'paid|active|done|complete|success|healthy|online|approved|'
-    'shipped|live|won|pass',
+    '(paid|active|done|complete|success|healthy|online|approved|'
+    'shipped|live|won|pass)',
   ).hasMatch(lower)) {
     return A2uiTone.positive;
   }
   if (RegExp(
-    'fail|overdue|error|declined|cancel|churn|lost|blocked|down|critical',
+    '(fail|overdue|error|declined|cancel|churn|lost|blocked|down|critical)',
   ).hasMatch(lower)) {
     return A2uiTone.negative;
   }
   if (RegExp(
-    'pending|trial|review|waiting|draft|at risk|due|paused|late',
+    '(pending|trial|review|waiting|draft|at risk|due|paused|late)',
   ).hasMatch(lower)) {
     return A2uiTone.warning;
   }
-  if (RegExp('enterprise|pro|scale|premium').hasMatch(lower)) {
+  if (RegExp('(enterprise|pro|scale|premium)').hasMatch(lower)) {
     return A2uiTone.accent;
   }
-  if (RegExp('new|info|beta|starter').hasMatch(lower)) return A2uiTone.info;
+  if (RegExp('(new|info|beta|starter)').hasMatch(lower)) {
+    return A2uiTone.info;
+  }
   return A2uiTone.default_;
+}
+
+/// Soft chip colours for a tone (`TONE[tone].soft` in data.tsx): 13% fill /
+/// 24% border, accent 14%/26%; default is black/white at 6%/8%.
+(Color fill, Color foreground, Color border) _badgeSoft(
+  A2uiPlaygroundTokens tokens,
+  A2uiTone tone, {
+  required bool dark,
+}) {
+  if (tone == A2uiTone.default_) {
+    final ink = dark ? const Color(0xffffffff) : const Color(0xff000000);
+    return (
+      ink.withValues(alpha: .06),
+      tokens.foreground.withValues(alpha: tokens.foreground.a * .85),
+      ink.withValues(alpha: .08),
+    );
+  }
+  final color = tokens.toneColor(tone);
+  final fillAlpha = tone == A2uiTone.accent ? .14 : .13;
+  final borderAlpha = tone == A2uiTone.accent ? .26 : .24;
+  return (
+    color.withValues(alpha: fillAlpha),
+    color,
+    color.withValues(alpha: borderAlpha),
+  );
 }
 
 class _Badge extends StatelessWidget {
@@ -993,22 +1025,7 @@ class _Badge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = A2uiKitScope.themeOf(context).brightness == Brightness.dark;
-    final ink = dark ? const Color(0xffffffff) : const Color(0xff000000);
-    final Color fill;
-    final Color foreground;
-    final Color border;
-    if (tone == A2uiTone.default_) {
-      fill = ink.withValues(alpha: .06);
-      foreground = tokens.foreground.withValues(
-        alpha: tokens.foreground.a * .85,
-      );
-      border = ink.withValues(alpha: .08);
-    } else {
-      final color = tokens.toneColor(tone);
-      fill = color.withValues(alpha: .13);
-      foreground = color;
-      border = color.withValues(alpha: .24);
-    }
+    final (fill, foreground, border) = _badgeSoft(tokens, tone, dark: dark);
     final scale = MediaQuery.textScalerOf(context).scale(1);
     // `w-fit`: no `alignment` on the Container (that expands to the cell).
     return Container(
@@ -1094,65 +1111,83 @@ class _SearchState extends State<_Search> {
     final halo = ring.withValues(alpha: ring.a * .5);
     final input = domainInputBorder(tokens, dark: dark);
     final radius = BorderRadius.circular(10);
+    // `h-7.5` (30px, border box): fixed in CSS. Grow with the text scale so
+    // scaled type still fits (the 1px border and `py-1` round a line of
+    // 1em), but never stretch with a tall parent (scrollables / Expanded
+    // that tighten height).
+    final fontSize = MediaQuery.textScalerOf(context).scale(12.5);
+    final height = math.max(30, fontSize + 2 + 8).toDouble();
     final field = TextField(
       controller: widget.controller,
       focusNode: widget.focus,
       onChanged: widget.onChanged,
-      style: playgroundText(12.5, color: tokens.foreground),
+      style: playgroundText(12.5, height: 1, color: tokens.foreground),
       cursorColor: tokens.foreground,
       decoration: InputDecoration.collapsed(
         hintText: 'Search rows',
-        hintStyle: playgroundText(12.5, color: tokens.mutedForeground),
+        hintStyle: playgroundText(
+          12.5,
+          height: 1,
+          color: tokens.mutedForeground,
+        ),
+        // Ignore a host InputDecorationTheme's min size (Material 3
+        // fields are often 48–56px tall). Non-null so the theme's
+        // constraints do not apply; mins stay at their defaults (0).
+        constraints: const BoxConstraints(),
       ),
     );
     // `focus-visible:ring-3 ring-ring/50`: a 3px ring round the border box,
     // drawn at once (`transition-colors` leaves box-shadow alone). Always
     // here, so the field keeps one tree shape (RULEBOOK section 2).
-    return DecoratedBox(
-      position: DecorationPosition.foreground,
-      decoration: focused
-          ? BoxDecoration(
-              borderRadius: radius,
-              border: Border.all(
-                width: 3,
-                color: halo,
-                strokeAlign: BorderSide.strokeAlignOutside,
+    // heightFactor keeps the box content-tall when a parent stretches it.
+    return Align(
+      alignment: Alignment.centerLeft,
+      heightFactor: 1,
+      child: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: focused
+            ? BoxDecoration(
+                borderRadius: radius,
+                border: Border.all(
+                  width: 3,
+                  color: halo,
+                  strokeAlign: BorderSide.strokeAlignOutside,
+                ),
+              )
+            : const BoxDecoration(),
+        // `border-input`, `bg-transparent dark:bg-input/30`,
+        // `focus-visible:border-ring`, `transition-colors` (150ms).
+        child: AnimatedContainer(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 150),
+          curve: const Cubic(.4, 0, .2, 1),
+          height: height,
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          decoration: BoxDecoration(
+            color: dark ? input.withValues(alpha: input.a * .3) : null,
+            borderRadius: radius,
+            border: Border.all(color: focused ? ring : input),
+          ),
+          child: Row(
+            children: [
+              // The icon at 10px from the border box's edge, the text at
+              // `pl-8` (32px) inside the 1px border, `pr-2.5` on the right.
+              const SizedBox(width: 9),
+              if (icon != null)
+                LucideGlyph(icon, size: 14, color: tokens.mutedForeground)
+              else
+                const SizedBox(width: 14),
+              const SizedBox(width: 9),
+              Expanded(
+                child: withMaterialLocalizations(
+                  context,
+                  Material(type: MaterialType.transparency, child: field),
+                ),
               ),
-            )
-          : const BoxDecoration(),
-      // `h-7.5` (30px with its 1px border and `py-1`), taller only when the
-      // text needs it; `border-input`, `bg-transparent dark:bg-input/30`,
-      // `focus-visible:border-ring`, `transition-colors` (150ms).
-      child: AnimatedContainer(
-        duration: MediaQuery.disableAnimationsOf(context)
-            ? Duration.zero
-            : const Duration(milliseconds: 150),
-        curve: const Cubic(.4, 0, .2, 1),
-        constraints: const BoxConstraints(minHeight: 30),
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        decoration: BoxDecoration(
-          color: dark ? input.withValues(alpha: input.a * .3) : null,
-          borderRadius: radius,
-          border: Border.all(color: focused ? ring : input),
-        ),
-        child: Row(
-          children: [
-            // The icon at 10px from the border box's edge, the text at
-            // `pl-8` (32px) inside the 1px border, `pr-2.5` on the right.
-            const SizedBox(width: 9),
-            if (icon != null)
-              LucideGlyph(icon, size: 14, color: tokens.mutedForeground)
-            else
-              const SizedBox(width: 14),
-            const SizedBox(width: 9),
-            Expanded(
-              child: withMaterialLocalizations(
-                context,
-                Material(type: MaterialType.transparency, child: field),
-              ),
-            ),
-            const SizedBox(width: 10),
-          ],
+              const SizedBox(width: 10),
+            ],
+          ),
         ),
       ),
     );

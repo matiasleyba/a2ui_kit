@@ -10,8 +10,9 @@ import 'package:flutter/widgets.dart';
 /// The playground `Quote`: a pull quote with optional attribution.
 ///
 /// A bordered figure with a violet 7% corner gradient, padding 20×16, a
-/// faint 32px quote icon at the top-right, 15px medium quote text, and a
-/// 12px caption "**author**, role" when `author` is set.
+/// faint 32px quote icon at the top-right, painted over the text, 15px
+/// medium quote text, and a 12px caption "**author**, role" when `author`
+/// is set.
 Widget buildQuote(
   BuildContext context,
   KitNode node,
@@ -49,16 +50,9 @@ Widget buildQuote(
             ),
           ),
         ),
-        Positioned(
-          top: 12,
-          right: 16,
-          child: LucideGlyph(
-            lucideImport('Quote', LucideRelease.playground),
-            size: 32,
-            color: mark.withValues(alpha: .15),
-          ),
-        ),
         Padding(
+          // `px-5 py-4` (content.tsx:147): long lines run under the mark,
+          // a 15% watermark, as they do in CopilotKit.
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -95,6 +89,20 @@ Widget buildQuote(
                 ),
               ],
             ],
+          ),
+        ),
+        // After the text: CSS paints a positioned element (the `absolute`
+        // QuoteIcon) above the block's in-flow text, wherever it stands in
+        // the source.
+        Positioned(
+          top: 12,
+          right: 16,
+          child: IgnorePointer(
+            child: LucideGlyph(
+              lucideImport('Quote', LucideRelease.playground),
+              size: 32,
+              color: mark.withValues(alpha: .15),
+            ),
           ),
         ),
       ],
