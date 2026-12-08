@@ -137,8 +137,8 @@ void main() {
         '(${look.name})', (tester) async {
       const title = 'A title long enough to wrap onto a second line';
       const description =
-          'A description that keeps going across several lines so the card '
-          'grows with the copy instead of overflowing its row.';
+          'A description that keeps going so the second line ellipsizes '
+          'instead of leaving the card.';
       for (final scale in [1.0, 2.0]) {
         await renderStandard(
           tester,
@@ -162,7 +162,6 @@ void main() {
         );
         expect(tester.takeException(), isNull);
         expect(tester.widget<Text>(find.text(title)).maxLines, 2);
-        expect(tester.widget<Text>(find.text(description)).maxLines, isNull);
         final card = tester.getRect(
           find
               .ancestor(of: find.text(title), matching: find.byType(Padding))
@@ -172,42 +171,6 @@ void main() {
       }
     });
   }
-
-  testWidgets('a long description grows the card instead of overflowing', (
-    tester,
-  ) async {
-    const short = 'One short line.';
-    const long =
-        'A protocol for agents to describe a UI as JSON a client renders, '
-        'including tables, charts, forms and cards an agent can emit on its '
-        'own, plus enough extra copy that three or four lines are needed at '
-        'a narrow width so the card must grow with the description.';
-    Future<double> heightOf(String description) async {
-      await renderStandard(tester, [
-        {
-          'id': 'root',
-          'component': 'LinkCard',
-          'href': 'https://example.com',
-          'title': 'A2UI',
-          'description': description,
-          'image': 'https://example.com/cover.png',
-        },
-      ], width: 280);
-      expect(tester.takeException(), isNull);
-      return tester
-          .getSize(
-            find
-                .ancestor(of: find.text('A2UI'), matching: find.byType(Padding))
-                .last,
-          )
-          .height;
-    }
-
-    final shortHeight = await heightOf(short);
-    final longHeight = await heightOf(long);
-    expect(longHeight, greaterThan(shortHeight));
-    expect(longHeight, greaterThan(96));
-  });
 
   // A Row's items and a Grid's `auto` track ask their children for
   // intrinsic widths (a LayoutBuilder in the card throws there); a Grid of
