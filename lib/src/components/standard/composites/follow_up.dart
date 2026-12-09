@@ -6,6 +6,7 @@ import 'package:a2ui_kit/src/document/props.g.dart';
 import 'package:a2ui_kit/src/foundation/interaction/actions.dart';
 import 'package:a2ui_kit/src/foundation/node_watch.dart';
 import 'package:a2ui_kit/src/foundation/scope.dart';
+import 'package:a2ui_kit/src/foundation/text/text_styles.dart';
 import 'package:a2ui_kit/src/theme/a2ui_kit_theme.dart';
 import 'package:a2ui_kit/src/theme/tokens.dart';
 import 'package:flutter/widgets.dart';
@@ -32,7 +33,7 @@ Widget buildFollowUp(
     spacing: theme.space(2),
     children: [
       if (title != null && title.isNotEmpty)
-        Text(title, style: _text(theme, secondary: true)),
+        Text(title, style: _text(context, theme, secondary: true)),
       Wrap(
         spacing: theme.space(2),
         runSpacing: theme.space(2),
@@ -95,7 +96,7 @@ class _Pill extends StatelessWidget {
             child: Text(
               label,
               textAlign: TextAlign.start,
-              style: _text(theme, weight: FontWeight.w500),
+              style: _text(context, theme, weight: FontWeight.w500),
             ),
           ),
         ),
@@ -121,18 +122,23 @@ class _Pill extends StatelessWidget {
   return (label: text, message: sent);
 }
 
-/// Body text at `sm` (14/20), the pill and title size.
+/// `textFont("sm")` on the title and pills (composites.tsx `PILL_BUTTON`):
+/// inherits the host base size, medium weight on the pills.
 TextStyle _text(
+  BuildContext context,
   A2uiKitTheme theme, {
   bool secondary = false,
   FontWeight? weight,
-}) => TextStyle(
-  fontSize: 14,
-  height: 1.429,
-  fontWeight: weight,
-  color: theme.color(
-    secondary ? A2uiColorToken.textSecondary : A2uiColorToken.textDefault,
-  ),
-);
+}) {
+  final (em, lineHeight) = textScale(A2uiTextSize.sm);
+  return TextStyle(
+    fontSize: baseFontSize(context) * em,
+    height: lineHeight,
+    fontWeight: weight,
+    color: theme.color(
+      secondary ? A2uiColorToken.textSecondary : A2uiColorToken.textDefault,
+    ),
+  );
+}
 
 // PORT STATUS: confidence=high todos=0 upstream=packages/react-core/src/v2/generative-ui/standard/composites.tsx
