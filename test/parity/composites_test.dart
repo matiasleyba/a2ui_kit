@@ -408,9 +408,7 @@ void main() {
       expect(tester.getSize(card).width, tester.getSize(parent).width / 2);
     });
 
-    testWidgets('EntityCard in a Grid answers intrinsic width without throwing', (
-      tester,
-    ) async {
+    testWidgets('EntityCard in a Grid answers intrinsic width', (tester) async {
       await renderStandard(tester, [
         {
           'id': 'root',

@@ -14,6 +14,7 @@ import 'package:a2ui_kit/src/components/standard/inputs/controls.dart';
 import 'package:a2ui_kit/src/components/standard/text/math.dart';
 import 'package:a2ui_kit/src/document/props.g.dart';
 import 'package:a2ui_kit/src/foundation/icons/lucide.dart';
+import 'package:a2ui_kit/src/foundation/media/network_image.dart';
 import 'package:a2ui_kit/src/foundation/node_watch.dart';
 import 'package:a2ui_kit/src/foundation/scope.dart';
 import 'package:a2ui_kit/src/foundation/text/inline_text.dart';
@@ -641,19 +642,24 @@ class _MarkdownImage extends StatelessWidget {
     if (scheme != 'http' && scheme != 'https') {
       return Text(alt ?? '');
     }
-    return Image.network(
-      uri.toString(),
-      semanticLabel: alt,
-      webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
-      errorBuilder: (context, error, stack) => Text(
-        alt ?? '',
-        style: TextStyle(
-          color: A2uiKitScope.themeOf(
-            context,
-          ).color(A2uiColorToken.textSecondary),
-          fontSize: baseFontSize(context) * .875,
-        ),
+    final url = uri.toString();
+    Widget altText(BuildContext context) => Text(
+      alt ?? '',
+      style: TextStyle(
+        color: A2uiKitScope.themeOf(
+          context,
+        ).color(A2uiColorToken.textSecondary),
+        fontSize: baseFontSize(context) * .875,
       ),
+    );
+    if (KitImageFailures.hasFailed(url)) return altText(context);
+    return Image(
+      image: kitNetworkImage(context, url),
+      semanticLabel: alt,
+      errorBuilder: (context, error, stack) {
+        KitImageFailures.markFailed(url);
+        return altText(context);
+      },
     );
   }
 }

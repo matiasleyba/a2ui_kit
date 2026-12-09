@@ -10,6 +10,7 @@ import 'package:a2ui_kit/src/foundation/format/chart_format.dart';
 import 'package:a2ui_kit/src/foundation/format/currency.dart';
 import 'package:a2ui_kit/src/foundation/icons/lucide.dart';
 import 'package:a2ui_kit/src/foundation/interaction/links.dart';
+import 'package:a2ui_kit/src/foundation/media/network_image.dart';
 import 'package:a2ui_kit/src/foundation/scope.dart';
 import 'package:a2ui_kit/src/functions/calc.dart';
 import 'package:a2ui_kit/src/functions/formatting.dart'
@@ -199,14 +200,24 @@ class DomainCover extends StatefulWidget {
   ///
   /// Loaded as the shared image loader loads one (`standard/media/image.dart`):
   /// a network image, relative URLs against the page on the web, and an
-  /// `<img>` fallback there for an image without CORS headers.
-  const DomainCover({required this.src, required this.alt, super.key});
+  /// `<img>` fallback there for an image without CORS headers. It is decoded
+  /// no larger than it shows ([kitNetworkImage]): pass [decodeBox] when the
+  /// cover's size is fixed, as an avatar's is.
+  const DomainCover({
+    required this.src,
+    required this.alt,
+    this.decodeBox,
+    super.key,
+  });
 
   /// The image's URL.
   final String src;
 
   /// The accessible name.
   final String alt;
+
+  /// The cover's size in logical pixels, when it is fixed.
+  final Size? decodeBox;
 
   @override
   State<DomainCover> createState() => _DomainCoverState();
@@ -216,6 +227,7 @@ class _DomainCoverState extends State<DomainCover> {
   String? _failed;
 
   void _markFailed(String src) {
+    KitImageFailures.markFailed(src);
     if (_failed != src) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && _failed != src) setState(() => _failed = src);
@@ -225,7 +237,9 @@ class _DomainCoverState extends State<DomainCover> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.src.isEmpty || _failed == widget.src) {
+    if (widget.src.isEmpty ||
+        _failed == widget.src ||
+        KitImageFailures.hasFailed(widget.src)) {
       return const SizedBox.shrink();
     }
     Widget onError(BuildContext context, Object error, StackTrace? stack) {
@@ -234,10 +248,7 @@ class _DomainCoverState extends State<DomainCover> {
     }
 
     return Image(
-      image: NetworkImage(
-        widget.src,
-        webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
-      ),
+      image: kitNetworkImage(context, widget.src, box: widget.decodeBox),
       fit: BoxFit.cover,
       width: double.infinity,
       height: double.infinity,

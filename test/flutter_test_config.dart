@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:a2ui_kit/src/foundation/media/network_image.dart';
 import 'package:alchemist/alchemist.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,6 +22,9 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) {
       platformGoldensConfig: PlatformGoldensConfig(enabled: false),
     ),
     run: () async {
+      // Every test fails every network image (flutter_test answers 400), so
+      // the failures one test remembers must not reach the next.
+      setUp(KitImageFailures.reset);
       await testMain();
     },
   );

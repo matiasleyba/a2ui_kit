@@ -3,7 +3,6 @@ import 'package:a2ui_kit/src/foundation/format/decimal.dart';
 import 'package:a2ui_kit/src/foundation/scope.dart';
 import 'package:a2ui_kit/src/functions/calc.dart';
 import 'package:a2ui_kit/src/theme/playground_tokens.dart';
-import 'package:flutter/painting.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
@@ -13,11 +12,12 @@ Color kitAccent(A2uiPlaygroundTokens tokens) =>
 
 /// Foreground on an accent fill (black or white by luminance).
 ///
-/// Uses Material's [ThemeData.estimateBrightnessForColor] threshold so pastel
+/// Uses Material's `ThemeData.estimateBrightnessForColor` threshold so pastel
 /// accents (chat pink/peach) get black ink instead of low-contrast white.
 Color kitAccentOn(Color accent) {
   final luminance = accent.computeLuminance();
-  // `(L + 0.05)^2 > 0.15` — same cutoff as ThemeData.estimateBrightnessForColor.
+  // `(L + 0.05)^2 > 0.15`: the cutoff of
+  // ThemeData.estimateBrightnessForColor.
   final lightFill = (luminance + 0.05) * (luminance + 0.05) > 0.15;
   return lightFill ? const Color(0xff000000) : const Color(0xffffffff);
 }

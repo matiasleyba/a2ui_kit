@@ -8,6 +8,7 @@ import 'package:a2ui_kit/src/foundation/css/css_length.dart';
 import 'package:a2ui_kit/src/foundation/interaction/actions.dart';
 import 'package:a2ui_kit/src/foundation/interaction/focus_visible.dart';
 import 'package:a2ui_kit/src/foundation/interaction/links.dart';
+import 'package:a2ui_kit/src/foundation/media/network_image.dart';
 import 'package:a2ui_kit/src/foundation/node_watch.dart';
 import 'package:a2ui_kit/src/foundation/scope.dart';
 import 'package:a2ui_kit/src/functions/calc.dart'
@@ -281,15 +282,43 @@ Future<void> _button(
   await runActionWithArgs(node, props, 'onAction', {'label': action.label});
 }
 
+/// The square thumbnail's side in logical pixels.
+const double _squareSide = 120;
+
 Widget _image(String url, String title, {bool square = false, double? aspect}) {
-  final image = Image.network(
-    url,
-    fit: BoxFit.cover,
-    semanticLabel: title,
-    errorBuilder: (context, error, stackTrace) => const SizedBox.expand(),
+  final image = _EntityImage(
+    url: url,
+    title: title,
+    decodeBox: square ? const Size.square(_squareSide) : null,
   );
-  if (square) return SizedBox(width: 120, height: 120, child: image);
+  if (square) {
+    return SizedBox(width: _squareSide, height: _squareSide, child: image);
+  }
   return AspectRatio(aspectRatio: aspect ?? 4 / 3, child: image);
+}
+
+/// The card's picture, decoded no larger than it shows; a URL that failed
+/// lately draws the empty box without fetching again ([KitImageFailures]).
+class _EntityImage extends StatelessWidget {
+  const _EntityImage({required this.url, required this.title, this.decodeBox});
+
+  final String url;
+  final String title;
+  final Size? decodeBox;
+
+  @override
+  Widget build(BuildContext context) {
+    if (KitImageFailures.hasFailed(url)) return const SizedBox.expand();
+    return Image(
+      image: kitNetworkImage(context, url, box: decodeBox),
+      fit: BoxFit.cover,
+      semanticLabel: title,
+      errorBuilder: (context, error, stackTrace) {
+        KitImageFailures.markFailed(url);
+        return const SizedBox.expand();
+      },
+    );
+  }
 }
 
 Widget _rating(A2uiKitTheme theme, double rating, double? count) {
