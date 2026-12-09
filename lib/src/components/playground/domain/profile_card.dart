@@ -275,6 +275,9 @@ class _Contact {
   final String href;
 }
 
+/// The avatar's diameter in logical pixels.
+const double _avatarSize = 64;
+
 class _Avatar extends StatelessWidget {
   const _Avatar({required this.src, required this.name, required this.ring});
 
@@ -290,8 +293,8 @@ class _Avatar extends StatelessWidget {
       TailwindPalette.violet[domainDark(context) ? 200 : 800]!,
     );
     return Container(
-      width: 64,
-      height: 64,
+      width: _avatarSize,
+      height: _avatarSize,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         boxShadow: [BoxShadow(spreadRadius: 4, color: ring)],
@@ -309,7 +312,11 @@ class _Avatar extends StatelessWidget {
               ),
             ),
             if (src != null && src!.isNotEmpty)
-              DomainCover(src: src!, alt: name),
+              DomainCover(
+                src: src!,
+                alt: name,
+                decodeBox: const Size.square(_avatarSize),
+              ),
           ],
         ),
       ),

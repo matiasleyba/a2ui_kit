@@ -12,6 +12,7 @@ import 'package:a2ui_kit/src/foundation/interaction/envelope.dart';
 import 'package:a2ui_kit/src/foundation/interaction/lightbox.dart';
 import 'package:a2ui_kit/src/foundation/interaction/links.dart';
 import 'package:a2ui_kit/src/foundation/layout/replaced_box.dart';
+import 'package:a2ui_kit/src/foundation/media/network_image.dart';
 import 'package:a2ui_kit/src/foundation/node_watch.dart';
 import 'package:a2ui_kit/src/foundation/scope.dart';
 import 'package:a2ui_kit/src/theme/tokens.dart';
@@ -81,6 +82,9 @@ class _ImageViewState extends State<_ImageView> {
   bool _hovered = false;
 
   // On the web, an image without CORS headers falls back to an <img>.
+  // Decoded at full size, unlike the kit's other pictures
+  // ([kitNetworkImage]): its natural size lays it out, as CSS does, and the
+  // lightbox shows it at that size.
   ImageProvider get _provider => NetworkImage(
     widget.url,
     webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
@@ -103,6 +107,13 @@ class _ImageViewState extends State<_ImageView> {
   }
 
   void _resolve() {
+    if (KitImageFailures.hasFailed(widget.url)) {
+      // It failed lately: draw the failure without fetching it again.
+      _stream?.removeListener(_listener);
+      _stream = null;
+      _failed = true;
+      return;
+    }
     final stream = _provider.resolve(createLocalImageConfiguration(context));
     if (stream.key == _stream?.key) return;
     _stream?.removeListener(_listener);
@@ -116,6 +127,7 @@ class _ImageViewState extends State<_ImageView> {
   }
 
   void _onError(Object error, StackTrace? stackTrace) {
+    KitImageFailures.markFailed(widget.url);
     if (!mounted) return;
     setState(() => _failed = true);
   }
