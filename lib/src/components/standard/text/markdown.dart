@@ -779,6 +779,7 @@ class _MarkdownImage extends StatelessWidget {
     if (KitImageFailures.hasFailed(url)) return altText(context);
     return Image(
       image: kitNetworkImage(context, url),
+      gaplessPlayback: true,
       semanticLabel: alt,
       errorBuilder: (context, error, stack) {
         KitImageFailures.markFailed(url);

@@ -19,6 +19,10 @@ import 'package:flutter/widgets.dart';
 ///
 /// An image already smaller than that is decoded as it is. On the web, an
 /// image without CORS headers falls back to an `<img>` element, as before.
+///
+/// The screen's width counts in steps of 256 device pixels, so resizing a
+/// window rarely changes the provider; the kit's pictures also keep their
+/// old frame while a new one decodes (`gaplessPlayback`).
 ImageProvider kitNetworkImage(BuildContext context, String url, {Size? box}) {
   final ImageProvider provider = NetworkImage(
     url,
@@ -28,7 +32,11 @@ ImageProvider kitNetworkImage(BuildContext context, String url, {Size? box}) {
   final size = MediaQuery.maybeSizeOf(context);
   final ratio = MediaQuery.maybeDevicePixelRatioOf(context);
   if (size == null || ratio == null) return provider;
-  final screenWidth = (size.width * ratio).ceil();
+  // Rounded up to a multiple of [_screenStep]: the decode size is part of
+  // the image's cache key, so a window dragged wider on the web or a
+  // desktop decodes each picture again only every 256 device pixels, not
+  // on every frame of the drag.
+  final screenWidth = (size.width * ratio / _screenStep).ceil() * _screenStep;
   if (box != null && box.isFinite && !box.isEmpty) {
     final side = math.min(
       (box.longestSide * 2 * ratio).ceil(),
@@ -48,6 +56,9 @@ ImageProvider kitNetworkImage(BuildContext context, String url, {Size? box}) {
     policy: ResizeImagePolicy.fit,
   );
 }
+
+/// The step, in device pixels, the screen's width is rounded up to.
+const int _screenStep = 256;
 
 /// The image URLs that failed to load in the last [retryAfter].
 ///

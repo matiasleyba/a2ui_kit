@@ -68,8 +68,9 @@ void main() {
         box: const Size(900, 300),
       );
       final resize = provider as ResizeImage;
-      expect(resize.width, 1200);
-      expect(resize.height, 1200);
+      // 1200 device pixels, rounded up to a multiple of 256.
+      expect(resize.width, 1280);
+      expect(resize.height, 1280);
     });
 
     testWidgets('without a box, caps only the width at the screen', (
@@ -81,9 +82,32 @@ void main() {
         ratio: 2,
       );
       final resize = provider as ResizeImage;
-      expect(resize.width, 800);
+      // 800 device pixels, rounded up to a multiple of 256.
+      expect(resize.width, 1024);
       expect(resize.height, isNull);
       expect(resize.policy, ResizeImagePolicy.fit);
+    });
+
+    testWidgets('a window resized within 256 device pixels keeps the '
+        'same decode size, so its pictures are not decoded again', (
+      tester,
+    ) async {
+      final sizes = <int?>[];
+      for (final width in [1030.0, 1100.0, 1280.0]) {
+        final provider = await _providerUnder(
+          tester,
+          size: Size(width, 800),
+          ratio: 1,
+        );
+        sizes.add((provider as ResizeImage).width);
+      }
+      expect(sizes, [1280, 1280, 1280]);
+      final wider = await _providerUnder(
+        tester,
+        size: const Size(1281, 800),
+        ratio: 1,
+      );
+      expect((wider as ResizeImage).width, 1536);
     });
   });
 

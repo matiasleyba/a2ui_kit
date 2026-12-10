@@ -355,6 +355,7 @@ class _EntityImage extends StatelessWidget {
     if (KitImageFailures.hasFailed(url)) return const SizedBox.expand();
     return Image(
       image: kitNetworkImage(context, url, box: decodeBox),
+      gaplessPlayback: true,
       fit: BoxFit.cover,
       semanticLabel: title,
       errorBuilder: (context, error, stackTrace) {

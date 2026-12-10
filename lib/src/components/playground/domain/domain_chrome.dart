@@ -230,6 +230,7 @@ class _DomainCoverState extends State<DomainCover> {
 
     return Image(
       image: kitNetworkImage(context, widget.src, box: widget.decodeBox),
+      gaplessPlayback: true,
       fit: BoxFit.cover,
       width: double.infinity,
       height: double.infinity,
